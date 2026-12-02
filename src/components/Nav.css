@@ -25,6 +25,9 @@
   letter-spacing: -0.01em;
   text-transform: uppercase;
   text-decoration: none;
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
 }
 
 .nav__links {

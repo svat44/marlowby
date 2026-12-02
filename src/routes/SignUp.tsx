@@ -103,7 +103,7 @@ function ErrorText({ id, message }: { id: string; message?: string }) {
   if (!message) return null
   return (
     <p id={id} className="signup__error">
-      <span aria-hidden="true">! </span>
+      <span aria-hidden="true">!</span>{' '}
       {message}
     </p>
   )
@@ -303,7 +303,7 @@ export default function SignUp() {
                 {summaryKeys.length > 0 && (
                   <div className="signup__alert" role="alert">
                     <p className="signup__alert-title">
-                      <span aria-hidden="true">! </span>
+                      <span aria-hidden="true">!</span>{' '}
                       {summaryKeys.length === 1
                         ? 'Fix 1 problem to start your box:'
                         : `Fix ${summaryKeys.length} problems to start your box:`}

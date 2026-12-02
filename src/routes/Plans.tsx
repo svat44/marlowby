@@ -70,7 +70,7 @@ export default function Plans() {
   usePageTitle('Plans and pricing')
 
   return (
-    <main className="page plans">
+    <section className="page plans">
       <PageHeader
         eyebrow="Plans and pricing"
         title="Choose how much city you want"
@@ -142,6 +142,6 @@ export default function Plans() {
           How it works
         </Link>
       </div>
-    </main>
+    </section>
   )
 }

@@ -24,7 +24,7 @@ export default function Cities() {
   }
 
   return (
-    <main className="page">
+    <section className="page">
       <PageHeader
         eyebrow="Featured cities"
         title="A different city every month"
@@ -103,6 +103,7 @@ export default function Cities() {
               type="button"
               className="card cities__tile"
               aria-pressed={i === index}
+              aria-label={`${box.city}, ${box.month}`}
               onClick={() => selectCity(i)}
             >
               <span className="cities__tile-bar" style={{ background: box.accent }} aria-hidden="true" />
@@ -123,6 +124,6 @@ export default function Cities() {
           Previous city boxes
         </Link>
       </div>
-    </main>
+    </section>
   )
 }

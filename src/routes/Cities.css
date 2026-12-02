@@ -48,6 +48,10 @@
 }
 
 .cities__square-coords {
+  display: inline-block;
+  padding: 0.2rem 0.5rem;
+  background-color: rgb(10 54 52 / 0.72);
+  border-radius: var(--radius);
   font-family: var(--font-mono);
   font-size: var(--step--1);
   letter-spacing: 0.04em;

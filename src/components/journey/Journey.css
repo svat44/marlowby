@@ -123,6 +123,7 @@
   .journey__rail { display: none; }
   .journey__transport { right: auto; left: 50%; transform: translateX(-50%); bottom: 2.1rem; white-space: nowrap; }
   .journey__cue { margin-bottom: 5.5rem; }
+  .journey__credits { bottom: calc(2.1rem + 44px + 0.5rem); }
 }
 
 @media (pointer: coarse) {

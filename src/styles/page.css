@@ -45,6 +45,15 @@
   margin: 0;
 }
 
+/* inside cream cards: muted ink, 6.5:1 on cream */
+.card .page__note {
+  color: #4a5452;
+}
+
+.card--dark .page__note {
+  color: var(--cream-muted);
+}
+
 .page__section {
   margin-top: clamp(3rem, 6vw, 5rem);
 }
