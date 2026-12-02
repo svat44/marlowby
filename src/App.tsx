@@ -1,10 +1,16 @@
-import { Route, Routes } from 'react-router-dom'
+import { Navigate, Route, Routes } from 'react-router-dom'
 import { MotionConfig } from 'motion/react'
 import Nav from './components/Nav'
 import Footer from './components/Footer'
 import Home from './routes/Home'
 import Upcoming from './routes/Upcoming'
-import Journey from './routes/Journey'
+import PastBoxes from './routes/PastBoxes'
+import HowItWorks from './routes/HowItWorks'
+import Plans from './routes/Plans'
+import Cities from './routes/Cities'
+import Partners from './routes/Partners'
+import About from './routes/About'
+import SignUp from './routes/SignUp'
 
 export default function App() {
   return (
@@ -14,8 +20,14 @@ export default function App() {
       <main id="main" tabIndex={-1}>
         <Routes>
           <Route path="/" element={<Home />} />
-          <Route path="/journey" element={<Journey />} />
-          <Route path="/subscribe" element={<Upcoming title="Subscribe" />} />
+          <Route path="/journey" element={<Navigate to="/" replace />} />
+          <Route path="/boxes" element={<PastBoxes />} />
+          <Route path="/how-it-works" element={<HowItWorks />} />
+          <Route path="/plans" element={<Plans />} />
+          <Route path="/cities" element={<Cities />} />
+          <Route path="/partners" element={<Partners />} />
+          <Route path="/about" element={<About />} />
+          <Route path="/subscribe" element={<SignUp />} />
           <Route path="*" element={<Upcoming title="Page not found" notFound />} />
         </Routes>
       </main>

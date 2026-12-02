@@ -8,8 +8,12 @@ export default function Footer() {
         <p className="footer__line">Marlowby: Explore Your City, One Box at a Time</p>
         <nav aria-label="Footer">
           <ul className="footer__links">
-            <li><a href="/#box">The box</a></li>
-            <li><a href="/#how">How it works</a></li>
+            <li><Link to="/how-it-works">How it works</Link></li>
+            <li><Link to="/plans">Plans</Link></li>
+            <li><Link to="/cities">Cities</Link></li>
+            <li><Link to="/boxes">Previous boxes</Link></li>
+            <li><Link to="/partners">Partners</Link></li>
+            <li><Link to="/about">About</Link></li>
             <li><Link to="/subscribe">Subscribe</Link></li>
           </ul>
         </nav>

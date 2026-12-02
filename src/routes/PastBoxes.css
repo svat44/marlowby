@@ -1,0 +1,187 @@
+.past {
+  padding: 8rem var(--gutter) var(--section);
+  background: var(--ground);
+}
+
+.past__head {
+  display: grid;
+  gap: 1rem;
+  max-width: 60rem;
+}
+
+.past__eyebrow {
+  color: var(--cream-muted); /* 6.3:1 on teal; coral is 3.1:1, too low for small text */
+  font-size: var(--step--1);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.past__title {
+  font-family: var(--font-heading);
+  word-spacing: normal;
+  font-size: var(--step-4);
+  font-weight: 500;
+  line-height: 1.02;
+  letter-spacing: -0.02em;
+  text-transform: none;
+}
+
+.past__title span span {
+  display: inline-block;
+}
+
+.past__lede {
+  font-family: var(--font-serif);
+  font-style: italic;
+  font-size: var(--step-2);
+  max-width: 28ch;
+}
+
+.past__note {
+  color: var(--cream-muted);
+  font-size: var(--step--1);
+}
+
+.past__grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: clamp(1.25rem, 3vw, 2.5rem);
+  margin-top: clamp(3rem, 6vw, 5rem);
+}
+
+/* --- One past box --- */
+.past__card {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(9rem, 42%);
+  align-items: center;
+  gap: clamp(1rem, 2.5vw, 2rem);
+  padding: clamp(1.25rem, 2.6vw, 2rem);
+  border-radius: var(--radius-lg);
+  background: var(--cream);
+  color: var(--ink);
+  box-shadow: var(--elev-1);
+  overflow: hidden;
+}
+
+
+/* the sketch's stepped ladder: month, then city, then contents, each a step further in */
+.past__text {
+  display: grid;
+  align-content: center;
+  gap: 0.35rem;
+}
+
+.past__month {
+  font-size: var(--step--1);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.past__month span {
+  color: var(--coral-ink);
+}
+
+.past__city {
+  padding-left: clamp(0.5rem, 1.5vw, 1.25rem);
+  font-family: var(--font-heading);
+  word-spacing: normal;
+  font-size: var(--step-2);
+  font-weight: 500;
+  line-height: 1.05;
+  letter-spacing: -0.015em;
+  text-transform: none;
+}
+
+.past__items {
+  display: grid;
+  gap: 0.3rem;
+  margin: 0.75rem 0 0;
+  padding: 0 0 0 clamp(1rem, 3vw, 2.5rem);
+  list-style: none;
+  font-size: var(--step--1);
+  line-height: 1.35;
+}
+
+.past__items li {
+  position: relative;
+  padding-left: 1rem;
+}
+
+.past__items li::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 0.5em;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--city-accent);
+}
+
+/* the square that holds the city's symbol */
+.past__art {
+  position: relative;
+  aspect-ratio: 1;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  border-radius: var(--radius);
+  background: var(--city-accent);
+}
+
+.past__coords {
+  margin-bottom: 0.4rem;
+  font-size: var(--step--1); /* ink on cream, 13.9:1 */
+  letter-spacing: 0.02em;
+}
+
+.past__render {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.past__object {
+  --w: clamp(84px, 9vw, 150px);
+  --h: calc(var(--w) * 0.56);
+  --d: calc(var(--w) * 0.74);
+  position: relative;
+  display: grid;
+  place-items: center;
+  margin-top: calc(var(--d) * 0.3);
+  perspective: 900px;
+  perspective-origin: 50% 10%;
+}
+
+.past__object .box__shadow {
+  position: absolute;
+  left: 50%;
+  bottom: calc(var(--d) * -0.55);
+  width: calc(var(--w) * 1.4);
+  height: calc(var(--d) * 0.5);
+  transform: translateX(-50%);
+  background: radial-gradient(closest-side, rgb(20 34 33 / 0.35), transparent);
+}
+
+.past__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  margin-top: clamp(3rem, 6vw, 5rem);
+}
+
+@media (max-width: 900px) {
+  .past__grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 440px) {
+  .past__card {
+    grid-template-columns: 1fr;
+  }
+
+  .past__art {
+    aspect-ratio: 16 / 10;
+  }
+}

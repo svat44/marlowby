@@ -32,7 +32,13 @@ export function Rail({ p, onJump }: { p: MotionValue<number>; onJump: (at: numbe
  * Scrolls the page through the story at a steady, filmed pace, so it can be presented hands-free.
  * Any scroll, touch, click or key press hands control straight back.
  */
-export function usePlayStory(section: { current: HTMLElement | null }, p: MotionValue<number>) {
+export function usePlayStory(
+  section: { current: HTMLElement | null },
+  /** Progress through the 3D story, 0 to 1. */
+  p: MotionValue<number>,
+  /** The real footage that opens the section: its share of the scroll, and how long Play spends on it. */
+  lead = { share: 0, seconds: 0 },
+) {
   const [playing, setPlaying] = useState(false)
   const frame = useRef(0)
 
@@ -44,12 +50,15 @@ export function usePlayStory(section: { current: HTMLElement | null }, p: Motion
   const play = useCallback(
     (fromStart: boolean) => {
       const el = section.current!
-      let time = fromStart ? 0 : storyTime(p.get())
+      // negative time is the footage lead-in; from 0 on, the story's own timing takes over
+      let time = fromStart || p.get() <= 0 ? -lead.seconds : storyTime(p.get())
       let before = performance.now()
+      const at = (t: number) =>
+        t < 0 ? lead.share * (1 + t / lead.seconds) : lead.share + (1 - lead.share) * storyAt(t)
       const tick = (now: number) => {
         time += Math.min((now - before) / 1000, 0.1)
         before = now
-        window.scrollTo({ top: el.offsetTop + (el.offsetHeight - window.innerHeight) * storyAt(time), behavior: 'instant' })
+        window.scrollTo({ top: el.offsetTop + (el.offsetHeight - window.innerHeight) * at(time), behavior: 'instant' })
         if (time < PLAY_SECONDS) frame.current = requestAnimationFrame(tick)
         else setPlaying(false)
       }
@@ -57,7 +66,7 @@ export function usePlayStory(section: { current: HTMLElement | null }, p: Motion
       setPlaying(true)
       frame.current = requestAnimationFrame(tick)
     },
-    [section, p],
+    [section, p, lead.share, lead.seconds],
   )
 
   useEffect(() => {

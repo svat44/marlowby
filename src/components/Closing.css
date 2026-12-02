@@ -16,12 +16,12 @@
   grid-area: title;
   align-self: end;
   font-size: var(--step-4);
-  font-family: var(--font-display);
-  word-spacing: var(--display-word-space);
-  font-weight: 900;
-  line-height: 0.98;
-  letter-spacing: -0.035em;
-  text-transform: uppercase;
+  font-family: var(--font-heading);
+  word-spacing: normal;
+  font-weight: 500;
+  line-height: 1.04;
+  letter-spacing: -0.02em;
+  text-transform: none;
   max-width: 12ch;
 }
 

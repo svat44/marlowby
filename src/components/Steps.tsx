@@ -1,4 +1,6 @@
 import { motion } from 'motion/react'
+import { Link } from 'react-router-dom'
+import { ArrowRight } from './Icons'
 import './Steps.css'
 
 const STEPS = [
@@ -10,9 +12,21 @@ const STEPS = [
 export default function Steps() {
   return (
     <section id="how" className="steps" aria-labelledby="how-title">
-      <h2 id="how-title" className="steps__title">
-        How it works
-      </h2>
+      <div className="steps__head">
+        <h2 id="how-title" className="steps__title">
+          How it works
+        </h2>
+        <motion.div
+          initial={{ opacity: 0, x: 24 }}
+          whileInView={{ opacity: 1, x: 0 }}
+          viewport={{ once: true, amount: 0.8 }}
+          transition={{ duration: 0.8, delay: 0.2, ease: [0.16, 1, 0.3, 1] }}
+        >
+          <Link to="/boxes" className="btn steps__archive">
+            View previous city boxes <ArrowRight />
+          </Link>
+        </motion.div>
+      </div>
       <ol className="steps__list">
         {STEPS.map((s, i) => (
           <motion.li

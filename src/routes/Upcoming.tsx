@@ -23,12 +23,10 @@ export default function Upcoming({ title, notFound = false }: { title: string; n
       <h1
         style={{
           fontSize: 'var(--step-4)',
-          fontFamily: 'var(--font-display)',
-          wordSpacing: 'var(--display-word-space)',
-          fontWeight: 900,
-          lineHeight: 0.95,
-          letterSpacing: '-0.035em',
-          textTransform: 'uppercase',
+          fontFamily: 'var(--font-heading)',
+          fontWeight: 500,
+          lineHeight: 1.02,
+          letterSpacing: '-0.02em',
         }}
       >
         {title}

@@ -2,6 +2,7 @@
 import { CatmullRomCurve3, MathUtils, Matrix4, Quaternion, Vector3 } from 'three'
 import city from './data/city-meta.json'
 import { T } from './data'
+import { buildFall } from './lib/skydive'
 import { seg, through, v } from './lib/util'
 
 const { lerp, clamp } = MathUtils
@@ -83,13 +84,23 @@ export const labelFit = (aspect: number) => clamp(1.2 / aspect, 1, 2.7)
 
 /* ---------- in the air ---------- */
 
+/** Scroll plays the simulated fall in real time order: freefall and the canopy opening fill the 3 s before the float-up. */
+const SECONDS_PER_P = 3 / (T.floatAt - T.drop)
+/** The plane crosses 16 units over the flight; the box leaves it at the same forward speed. */
+const PLANE_SPEED = 16 / (T.planeEnd - T.explainEnd) / SECONDS_PER_P
+/** Drops 6.6 units below the plane, the depth the camera already follows it through. */
+const skydive = buildFall(6.6, PLANE_SPEED)
+
 export function flightPath(p: number) {
   const fly = seg(p, T.explainEnd, T.planeEnd)
+  // smoothed, for the camera's change of attention; the box itself moves by the physics below
   const fall = seg(p, T.drop, T.planeEnd)
   const planeX = lerp(-7, 9, fly)
   const releaseX = lerp(-7, 9, seg(T.drop, T.explainEnd, T.planeEnd))
-  const box = p < T.drop ? v(planeX, 0.7, 0) : v(releaseX + fall * 0.9, 0.7 - fall * 6.6, fall * 0.7)
-  return { fall, fly, planeX, box }
+  const time = Math.max(0, p - T.drop) * SECONDS_PER_P
+  const d = skydive(time)
+  const box = p < T.drop ? v(planeX, 0.7, 0) : v(releaseX + d.x, 0.7 + d.y, d.z)
+  return { fall, fly, planeX, box, time, deploy: p < T.drop ? 0 : d.deploy }
 }
 
 /** The flight camera. It is worked out here so the falling box can steer straight into the lens. */

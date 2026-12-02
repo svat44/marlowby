@@ -24,7 +24,7 @@ export default function Closing() {
         transition={{ duration: 1, ease: [0.16, 1, 0.3, 1] }}
       >
         <KraftBox
-          no="No. 002"
+          no="No. 007"
           city="Next city"
           coords="Ships next month"
           boxTransform="rotateX(-20deg) rotateY(24deg)"

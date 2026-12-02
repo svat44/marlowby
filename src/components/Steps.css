@@ -4,14 +4,34 @@
   color: var(--ink);
 }
 
+.steps__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1.5rem 2rem;
+}
+
+/* Ink outline on coral; fills with ink on hover */
+.steps__archive {
+  color: var(--ink);
+  box-shadow: inset 0 0 0 2px var(--ink);
+}
+
+.steps__archive:hover {
+  background: var(--ink);
+  color: var(--cream);
+  box-shadow: inset 0 0 0 2px var(--ink);
+}
+
 .steps__title {
   font-size: var(--step-4);
-  font-family: var(--font-display);
-  word-spacing: var(--display-word-space);
-  font-weight: 900;
-  line-height: 0.95;
-  letter-spacing: -0.035em;
-  text-transform: uppercase;
+  font-family: var(--font-heading);
+  word-spacing: normal;
+  font-weight: 500;
+  line-height: 1.02;
+  letter-spacing: -0.02em;
+  text-transform: none;
 }
 
 .steps__list {
@@ -53,11 +73,10 @@
 
 .steps__name {
   margin-top: 1.25rem;
-  font-family: var(--font-display);
-  word-spacing: var(--display-word-space);
+  font-family: var(--font-body);
   font-size: var(--step-2);
-  font-weight: 700;
-  letter-spacing: -0.02em;
+  font-weight: 600;
+  letter-spacing: -0.01em;
   line-height: 1.1;
 }
 

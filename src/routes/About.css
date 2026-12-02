@@ -1,0 +1,53 @@
+/* About and mission page. Flat: solid colors, no gradients, no blur. */
+
+.about__lead {
+  font-family: var(--font-serif);
+  font-size: var(--step-1);
+  line-height: 1.4;
+  max-width: 42ch;
+  margin: 0;
+}
+
+.about__list {
+  display: grid;
+  gap: 1rem;
+  padding-left: 1.5rem;
+  max-width: 48ch;
+  line-height: 1.5;
+}
+
+.about__list li::marker {
+  font-family: var(--font-mono);
+  color: var(--cream-muted);
+}
+
+.about__who {
+  display: grid;
+  gap: 1rem;
+  max-width: 48rem;
+}
+
+.about__who p {
+  margin: 0;
+}
+
+.about__slogan {
+  font-family: var(--font-serif);
+  font-style: italic;
+  font-size: var(--step-2);
+  line-height: 1.25;
+}
+
+.about .page__actions .btn {
+  min-height: 44px;
+}
+
+.about .page__actions .btn svg {
+  vertical-align: middle;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .about .btn {
+    transition: none;
+  }
+}

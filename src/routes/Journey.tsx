@@ -1,11 +1,18 @@
 import { Fragment, lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react'
 import { motion, useMotionValue, useMotionValueEvent, useReducedMotion, useScroll, useSpring, useTransform, type MotionValue } from 'motion/react'
 import { Link } from 'react-router-dom'
+import { useProgress } from '@react-three/drei'
 import { CITIES, T } from '../components/journey/data'
 import { Rail, usePlayStory } from '../components/journey/StoryControls'
+import { Footage } from '../components/journey/Footage'
 import '../components/journey/Journey.css'
 
 const JourneyCanvas = lazy(() => import('../components/journey/JourneyScene'))
+
+/** Share of the scroll given to the real footage before the 3D journey starts. */
+const INTRO = 0.1
+/** Scroll position (0 to 1 down the section) for a point in the 3D story. */
+const toScroll = (story: number) => INTRO + (1 - INTRO) * story
 
 /** A caption tied to a stretch of the scroll. Its words animate in each time it arrives. */
 function Beat({ p, from, to, ready = true, className = '', children }: { p: MotionValue<number>; from: number; to: number; ready?: boolean; className?: string; children: React.ReactNode }) {
@@ -60,15 +67,22 @@ function Title({ chapter, text }: { chapter: string; text: string }) {
   )
 }
 
-/** Draft of the full scroll story, at /journey. The homepage is unchanged. */
+/** The homepage scroll story: real footage, the 3D journey, then the sample boxes. */
 export default function Journey() {
   const ref = useRef<HTMLElement>(null)
   const reduced = useReducedMotion()
+  const { progress: loaded } = useProgress()
   const { scrollYProgress } = useScroll({ target: ref, offset: ['start start', 'end end'] })
   // glides after the scroll, and settles all the way so it never snaps the last little bit
   const spring = useSpring(scrollYProgress, { stiffness: 90, damping: 24, mass: 0.5, restDelta: 0.00005, restSpeed: 0.0005 })
   const still = useMotionValue(0.93)
-  const p = reduced ? still : spring
+  // the real footage plays out over the first stretch; the 3D story gets the rest, on its own timings
+  const intro = useTransform(spring, (s) => s / INTRO)
+  const story = useTransform(spring, (s) => Math.min(Math.max((s - INTRO) / (1 - INTRO), 0), 1))
+  const p = reduced ? still : story
+  // the loading screen waits behind the footage, and only shows if the 3D isn't ready once the footage ends
+  const [inFootage, setInFootage] = useState(!reduced)
+  useMotionValueEvent(intro, 'change', (x) => setInFootage(!reduced && x < 0.95))
   const [choosing, setChoosing] = useState(!!reduced)
   const [picked, setPicked] = useState<number | null>(null)
   const [ready, setReady] = useState(false)
@@ -76,7 +90,7 @@ export default function Journey() {
   const jumpTimer = useRef(0)
   /** Which item card is being pointed at, so the real item in the box can answer. */
   const focus = useRef<number | null>(null)
-  const { playing, play, stop } = usePlayStory(ref, spring)
+  const { playing, play, stop } = usePlayStory(ref, p, { share: INTRO, seconds: 4 })
   const onReady = useCallback(() => setReady(true), [])
 
   useMotionValueEvent(p, 'change', (x) => {
@@ -98,8 +112,9 @@ export default function Journey() {
     setJumping(true)
     jumpTimer.current = window.setTimeout(() => {
       const s = ref.current!
-      window.scrollTo({ top: s.offsetTop + (s.offsetHeight - window.innerHeight) * at, behavior: 'instant' })
-      spring.jump(at)
+      const to = toScroll(at)
+      window.scrollTo({ top: s.offsetTop + (s.offsetHeight - window.innerHeight) * to, behavior: 'instant' })
+      spring.jump(to)
       jumpTimer.current = window.setTimeout(() => setJumping(false), 90)
     }, 240)
   }
@@ -108,7 +123,7 @@ export default function Journey() {
 
   const togglePlay = () => {
     if (playing) return stop()
-    if (spring.get() < 0.9) return play(false)
+    if (p.get() < 0.9) return play(false)
     // from the end, cut back to the opening and run it again
     setJumping(true)
     jumpTimer.current = window.setTimeout(() => {
@@ -125,10 +140,12 @@ export default function Journey() {
 
   return (
     <section ref={ref} className={`journey${reduced ? ' journey--still' : ''}`} aria-label="How a city gets to your door">
+      {/* the nav's "The box" link lands on the sample boxes */}
+      <span id="box" className="journey__anchor" aria-hidden="true" />
       <div className="journey__stage">
-        <div className={`journey__loading${ready ? ' is-done' : ''}`} role="status" aria-hidden={ready}>
-          <p>Building the city…</p>
-          <i />
+        <div className={`journey__loading${ready || inFootage ? ' is-done' : ''}`} role="status" aria-hidden={ready || inFootage}>
+          <p>Building the city… {Math.round(loaded)}%</p>
+          <i style={{ '--load': loaded / 100 } as React.CSSProperties} />
         </div>
         <Suspense fallback={null}>
           <JourneyCanvas progress={p} picked={picked} focus={focus} onReady={onReady} onPick={(i) => { if (p.get() >= T.chooseAt - 0.02) setPicked(i) }} />
@@ -136,15 +153,16 @@ export default function Journey() {
 
         {!reduced && (
           <>
+            <Footage intro={intro} />
             <motion.div className="journey__bar journey__bar--top" style={{ scaleY: bars }} aria-hidden="true" />
             <motion.div className="journey__bar journey__bar--bottom" style={{ scaleY: bars }} aria-hidden="true" />
-            <Beat p={p} from={-0.02} to={0.062} ready={ready} className="journey__beat--top journey__beat--opening">
+            <Beat p={p} from={-0.02} to={0.062} ready={ready || inFootage} className="journey__beat--top journey__beat--opening">
               <div>
                 <p className="journey__chapter">Marlowby</p>
                 <h1 className="journey__title"><Words text="Explore Your City, One Box at a Time" after={900} /></h1>
               </div>
             </Beat>
-            <Beat p={p} from={-0.02} to={0.045} ready={ready} className="journey__beat--low">
+            <Beat p={p} from={-0.02} to={0.045} ready={ready || inFootage} className="journey__beat--low">
               <p className="journey__cue">Scroll, or press Play</p>
             </Beat>
             <Beat p={p} from={0.098} to={0.19} className="journey__beat--top">
@@ -188,7 +206,6 @@ export default function Journey() {
                       onFocus={() => { focus.current = i }}
                       onBlur={() => { focus.current = null }}
                     >
-                      <span aria-hidden="true">0{i + 1}</span>
                       {item}
                     </li>
                   ))}
@@ -198,7 +215,7 @@ export default function Journey() {
             )}
             <div className="journey__buttons">
               {CITIES.map((c, i) => (
-                <button key={c.label.name} type="button" className={`btn ${picked === i ? 'btn--primary' : 'btn--ghost'}`} aria-pressed={picked === i} onClick={() => setPicked(i)}>
+                <button key={c.label.name} type="button" className="btn journey__city" aria-pressed={picked === i} onClick={() => setPicked(i)}>
                   {c.label.name}
                 </button>
               ))}
@@ -237,7 +254,7 @@ export default function Journey() {
           <p>
             Licence texts: <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noreferrer">CC BY 4.0</a>,{' '}
             <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noreferrer">CC BY-SA 4.0</a>,{' '}
-            <a href="https://sketchfab.com/licenses" target="_blank" rel="noreferrer">Sketchfab Standard</a>. Draft preview.
+            <a href="https://sketchfab.com/licenses" target="_blank" rel="noreferrer">Sketchfab Standard</a>.
           </p>
         </details>
       </div>

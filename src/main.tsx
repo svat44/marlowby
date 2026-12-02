@@ -7,6 +7,7 @@ import '@fontsource-variable/literata/opsz-italic.css'
 import '@fontsource/dm-mono/400.css'
 import './styles/tokens.css'
 import './styles/global.css'
+import './styles/page.css'
 import App from './App'
 
 createRoot(document.getElementById('root')!).render(

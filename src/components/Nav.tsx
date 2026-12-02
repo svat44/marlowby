@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { Link, useLocation } from 'react-router-dom'
+import { Link, NavLink, useLocation } from 'react-router-dom'
 import './Nav.css'
 
 export default function Nav() {
@@ -22,8 +22,11 @@ export default function Nav() {
       </Link>
       <nav aria-label="Primary">
         <ul className="nav__links">
-          <li><a href="/#box">The box</a></li>
-          <li><a href="/#how">How it works</a></li>
+          <li><NavLink to="/how-it-works">How it works</NavLink></li>
+          <li><NavLink to="/plans">Plans</NavLink></li>
+          <li><NavLink to="/cities">Cities</NavLink></li>
+          <li><NavLink to="/partners">Partners</NavLink></li>
+          <li><NavLink to="/about">About</NavLink></li>
         </ul>
       </nav>
       <Link to="/subscribe" className="btn btn--primary nav__cta">

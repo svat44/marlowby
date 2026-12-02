@@ -1,4 +1,4 @@
-import { useMemo, useRef } from 'react'
+import { Suspense, useMemo, useRef } from 'react'
 import { useFrame } from '@react-three/fiber'
 import type { MotionValue } from 'motion/react'
 import {
@@ -11,6 +11,7 @@ import { puff } from '../lib/textures'
 import { rng, seg } from '../lib/util'
 import { Aircraft } from '../parts/Aircraft'
 import { Carton } from '../parts/Carton'
+import { DROP } from '../lib/skydive'
 import { flightPath, flightShot, labelFit } from '../path'
 
 /** The delivery box in the air. */
@@ -228,15 +229,15 @@ export function FlightScene({ progress }: { progress: MotionValue<number> }) {
     d.visible = out > 0.001
     d.position.copy(f.box)
     d.scale.setScalar(MathUtils.lerp(0.35, 1, out))
-    // it tumbles for a beat, the canopy catches it, and it swings like a pendulum until it settles
-    const opening = MathUtils.clamp((p - T.drop - 0.011) / 0.03, 0, 1)
-    const loose = seg(p, T.drop, T.drop + 0.009) * (1 - seg(p, T.drop + 0.012, T.drop + 0.026))
-    const swung = MathUtils.clamp((p - T.drop - 0.022) / 0.062, 0, 1)
-    const swing = Math.sin(swung * Math.PI * 3) * (1 - swung) ** 1.5
+    // the skydive physics: it tumbles in freefall, then the canopy's snap sets it swinging like a pendulum that settles
+    const opening = f.deploy
+    const opened = Math.max(0, f.time - DROP.deployAt)
+    const tumble = f.time * 2.4 * (1 - f.deploy)
+    const swing = 0.32 * f.deploy * Math.exp(-opened / 1.8) * Math.sin(opened * 2.9)
     d.rotation.set(
-      Math.sin(t * 1.9) * 0.05 + loose * 0.5,
+      Math.sin(tumble) * 0.5 * (1 - f.deploy) + Math.sin(t * 1.9) * 0.04,
       -0.45 + f.fall * 0.9,
-      Math.sin(f.fall * 11) * 0.07 + swing * 0.36 - loose * 0.4,
+      swing + Math.cos(tumble) * 0.35 * (1 - f.deploy),
     )
     const float = seg(p, T.floatAt, T.planeEnd - 0.012)
     if (float > 0) {
@@ -252,7 +253,7 @@ export function FlightScene({ progress }: { progress: MotionValue<number> }) {
       d.quaternion.slerp(steer.turn.copy(steer.lens), seg(float, 0, 0.82))
       d.position.copy(steer.label).applyQuaternion(d.quaternion).multiplyScalar(-1).add(now)
     }
-    // the canopy streams out long and thin, then bursts wide with a little overshoot
+    // the canopy streams out long and thin, then bursts wide with a little overshoot, paced by the physics' inflation
     const wide = opening > 0 ? 1 + 2.9 * (opening - 1) ** 3 + 1.9 * (opening - 1) ** 2 : 0
     const breathe = 1 + Math.sin(t * 3.1) * 0.016
     const spread = Math.max(0.001, (0.16 * Math.min(1, opening * 5) + 0.84 * wide) * breathe)
@@ -267,7 +268,10 @@ export function FlightScene({ progress }: { progress: MotionValue<number> }) {
         <CloudBanks />
       </group>
       <group ref={plane}>
-        <Aircraft />
+        {/* the plane streams in; the clouds and contrails show meanwhile */}
+        <Suspense fallback={null}>
+          <Aircraft />
+        </Suspense>
         {contrail.map((s) => (
           <primitive key={s.uuid} object={s} />
         ))}

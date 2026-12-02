@@ -25,9 +25,9 @@
   padding: 0;
   list-style: none;
   font-size: var(--step--1);
-  font-weight: 600;
-  text-transform: uppercase;
-  letter-spacing: 0.04em;
+  font-weight: 500;
+  text-transform: none;
+  letter-spacing: 0.01em;
 }
 
 .footer__links a {
@@ -38,6 +38,14 @@
 
 .footer__links a:hover {
   text-decoration: underline;
+}
+
+@media (pointer: coarse) {
+  .footer__links a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+  }
 }
 
 .footer__mark {
