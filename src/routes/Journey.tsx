@@ -1,26 +1,63 @@
-import { lazy, Suspense, useEffect, useRef, useState } from 'react'
+import { Fragment, lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react'
 import { motion, useMotionValue, useMotionValueEvent, useReducedMotion, useScroll, useSpring, useTransform, type MotionValue } from 'motion/react'
 import { Link } from 'react-router-dom'
 import { CITIES, T } from '../components/journey/data'
+import { Rail, usePlayStory } from '../components/journey/StoryControls'
 import '../components/journey/Journey.css'
 
 const JourneyCanvas = lazy(() => import('../components/journey/JourneyScene'))
 
-function Beat({ p, from, to, className = '', children }: { p: MotionValue<number>; from: number; to: number; className?: string; children: React.ReactNode }) {
-  const opacity = useTransform(p, [from, from + 0.015, to - 0.015, to], [0, 1, 1, 0])
-  const y = useTransform(p, [from, from + 0.02], [24, 0])
+/** A caption tied to a stretch of the scroll. Its words animate in each time it arrives. */
+function Beat({ p, from, to, ready = true, className = '', children }: { p: MotionValue<number>; from: number; to: number; ready?: boolean; className?: string; children: React.ReactNode }) {
+  const opacity = useTransform(p, [from, from + 0.014, to - 0.014, to], [0, 1, 1, 0])
+  const y = useTransform(p, [from, from + 0.02, to - 0.02, to], [18, 0, 0, -18])
   const visibility = useTransform(opacity, (o) => (o < 0.02 ? 'hidden' : 'visible'))
+  const inside = (x: number) => x > from + 0.003 && x < to - 0.006
+  const [on, setOn] = useState(() => inside(p.get()))
+  useMotionValueEvent(p, 'change', (x) => setOn(inside(x)))
   return (
-    <motion.div className={`journey__beat ${className}`} style={{ opacity, y, visibility }}>
+    <motion.div className={`journey__beat ${className}${on && ready ? ' is-on' : ''}`} style={{ opacity, y, visibility }}>
       {children}
     </motion.div>
   )
 }
 
-/** Soft fade to cover each change of scene. */
-function Cut({ p, at, color }: { p: MotionValue<number>; at: number; color: string }) {
-  const opacity = useTransform(p, [at - 0.02, at - 0.003, at + 0.003, at + 0.022], [0, 1, 1, 0])
-  return <motion.div className="journey__cut" style={{ opacity, backgroundColor: color }} aria-hidden="true" />
+/** Words that rise into place one after another. */
+function Words({ text, after = 0 }: { text: string; after?: number }) {
+  return (
+    <>
+      {text.split(' ').map((word, i) => (
+        <Fragment key={i}>
+          <span className="journey__word">
+            <span style={{ transitionDelay: `${after + i * 75}ms` }}>{word}</span>
+          </span>{' '}
+        </Fragment>
+      ))}
+    </>
+  )
+}
+
+/** Downloaded models, credited as their licences ask. */
+const CC = 'CC BY 4.0'
+const MODELS = [
+  { title: 'New York (Brooklyn, Lower Manhattan), USA', author: 'jack.simmons', source: 'https://sketchfab.com/3d-models/new-york-brooklyn-lower-manhattan-usa-54cebe9b2c1745dca59bbb0c4e4b24a0', change: 'simplified, with new surfaces, streets and water', license: CC },
+  { title: 'Dirty_car_061220', author: '3D Error 404', source: 'https://sketchfab.com/3d-models/dirty-car-061220-890c5f098d8e4edfaf67aa837705fd99', change: 'textures made smaller', license: CC },
+  { title: 'Yellow Taxi/Cab - PS1 Car', author: 'MoiDev', source: 'https://sketchfab.com/3d-models/yellow-taxicab-ps1-car-056735b2dc7349938089d57ee9fde738', change: 'unchanged', license: 'CC BY-SA 4.0' },
+  { title: 'Airplane | aircraft', author: 'Best top', source: 'https://sketchfab.com/3d-models/airplane-aircraft-6fb9a186c8884e679e56189d486169e8', change: 'repainted', license: CC },
+  { title: 'Parachute Simple', author: 'sxnneh', source: 'https://sketchfab.com/3d-models/parachute-simple-030a235d6f314a86bebc33f322c0e71c', change: 'repainted white', license: CC },
+  { title: 'Ration cardboard box', author: 'Sousinho', source: 'https://sketchfab.com/3d-models/ration-cardboard-box-29e117f496344efca7ae99ad69a11468', change: 'printing removed and relabelled', license: CC },
+  { title: 'Truck', author: 'ROY', source: 'https://sketchfab.com/3d-models/truck-eda924f23ba04cd5b1e5160abf2320fa', change: 'shortened and repainted, with a new load box that opens', license: CC },
+  { title: 'Wooden box', author: 'PrafullSingh', source: 'https://sketchfab.com/3d-models/wooden-box-fcfae1d44a6f4b75b5f393dd374f21bf', change: 'mesh and textures made lighter', license: CC },
+  { title: 'Loft 16 interior', author: 'dasy444', source: 'https://sketchfab.com/3d-models/loft-16-interior-6fcba30b42d94581b068b448b6da85a2', change: 'table cleared and artwork replaced', license: 'Sketchfab Standard' },
+]
+
+function Title({ chapter, text }: { chapter: string; text: string }) {
+  return (
+    <div>
+      <p className="journey__chapter">{chapter}</p>
+      <h2 className="journey__title"><Words text={text} after={120} /></h2>
+    </div>
+  )
 }
 
 /** Draft of the full scroll story, at /journey. The homepage is unchanged. */
@@ -28,11 +65,19 @@ export default function Journey() {
   const ref = useRef<HTMLElement>(null)
   const reduced = useReducedMotion()
   const { scrollYProgress } = useScroll({ target: ref, offset: ['start start', 'end end'] })
-  const spring = useSpring(scrollYProgress, { stiffness: 110, damping: 30, mass: 0.4 })
-  const still = useMotionValue(0.9)
+  // glides after the scroll, and settles all the way so it never snaps the last little bit
+  const spring = useSpring(scrollYProgress, { stiffness: 90, damping: 24, mass: 0.5, restDelta: 0.00005, restSpeed: 0.0005 })
+  const still = useMotionValue(0.93)
   const p = reduced ? still : spring
   const [choosing, setChoosing] = useState(!!reduced)
   const [picked, setPicked] = useState<number | null>(null)
+  const [ready, setReady] = useState(false)
+  const [jumping, setJumping] = useState(false)
+  const jumpTimer = useRef(0)
+  /** Which item card is being pointed at, so the real item in the box can answer. */
+  const focus = useRef<number | null>(null)
+  const { playing, play, stop } = usePlayStory(ref, spring)
+  const onReady = useCallback(() => setReady(true), [])
 
   useMotionValueEvent(p, 'change', (x) => {
     const on = x >= T.chooseAt - 0.02
@@ -46,37 +91,68 @@ export default function Journey() {
     return () => window.removeEventListener('keydown', esc)
   }, [])
 
-  const skip = () => {
-    const s = ref.current!
-    window.scrollTo({ top: s.offsetTop + (s.offsetHeight - window.innerHeight) * 0.9, behavior: 'instant' })
-    spring.jump(0.9)
+  // jumping dips through a dark frame, so it reads as an edit and not a glitch
+  const jump = (at: number) => {
+    stop()
+    window.clearTimeout(jumpTimer.current)
+    setJumping(true)
+    jumpTimer.current = window.setTimeout(() => {
+      const s = ref.current!
+      window.scrollTo({ top: s.offsetTop + (s.offsetHeight - window.innerHeight) * at, behavior: 'instant' })
+      spring.jump(at)
+      jumpTimer.current = window.setTimeout(() => setJumping(false), 90)
+    }, 240)
+  }
+  useEffect(() => () => window.clearTimeout(jumpTimer.current), [])
+  useEffect(() => { focus.current = null }, [picked])
+
+  const togglePlay = () => {
+    if (playing) return stop()
+    if (spring.get() < 0.9) return play(false)
+    // from the end, cut back to the opening and run it again
+    setJumping(true)
+    jumpTimer.current = window.setTimeout(() => {
+      window.scrollTo({ top: ref.current!.offsetTop, behavior: 'instant' })
+      spring.jump(0)
+      setJumping(false)
+      play(true)
+    }, 240)
   }
 
   const city = picked === null ? null : CITIES[picked]
+  // widescreen bars slide in for the story and away again when it is the visitor's turn
+  const bars = useTransform(p, [0.015, 0.06, T.chooseAt - 0.07, T.chooseAt - 0.025], [0, 1, 1, 0])
 
   return (
     <section ref={ref} className={`journey${reduced ? ' journey--still' : ''}`} aria-label="How a city gets to your door">
       <div className="journey__stage">
-        <p className="journey__loading">Building the city…</p>
+        <div className={`journey__loading${ready ? ' is-done' : ''}`} role="status" aria-hidden={ready}>
+          <p>Building the city…</p>
+          <i />
+        </div>
         <Suspense fallback={null}>
-          <JourneyCanvas progress={p} picked={picked} onPick={(i) => { if (p.get() >= T.chooseAt - 0.02) setPicked(i) }} />
+          <JourneyCanvas progress={p} picked={picked} focus={focus} onReady={onReady} onPick={(i) => { if (p.get() >= T.chooseAt - 0.02) setPicked(i) }} />
         </Suspense>
 
         {!reduced && (
           <>
-            {/* into the haze, down through the clouds, and in through the warm doorway */}
-            <Cut p={p} at={T.explainEnd} color="#e9c4ae" />
-            <Cut p={p} at={T.planeEnd} color="#eef5fb" />
-            <Cut p={p} at={T.insideAt} color="#e9b676" />
-            <Beat p={p} from={-0.02} to={0.05} className="journey__beat--low">
-              <p className="journey__cue">Scroll to fly through the city ↓</p>
+            <motion.div className="journey__bar journey__bar--top" style={{ scaleY: bars }} aria-hidden="true" />
+            <motion.div className="journey__bar journey__bar--bottom" style={{ scaleY: bars }} aria-hidden="true" />
+            <Beat p={p} from={-0.02} to={0.062} ready={ready} className="journey__beat--top journey__beat--opening">
+              <div>
+                <p className="journey__chapter">Marlowby</p>
+                <h1 className="journey__title"><Words text="Explore Your City, One Box at a Time" after={900} /></h1>
+              </div>
             </Beat>
-            <Beat p={p} from={0.12} to={0.215} className="journey__beat--top">
-              <h1 className="journey__title">Imagine all of this in one box.</h1>
+            <Beat p={p} from={-0.02} to={0.045} ready={ready} className="journey__beat--low">
+              <p className="journey__cue">Scroll, or press Play</p>
             </Beat>
-            <Beat p={p} from={0.225} to={0.325} className="journey__beat--left">
+            <Beat p={p} from={0.098} to={0.19} className="journey__beat--top">
+              <h2 className="journey__title"><Words text="Imagine all of this in one box." /></h2>
+            </Beat>
+            <Beat p={p} from={0.196} to={0.29} className="journey__beat--left">
               <div className="journey__panel">
-                <h2>That’s Marlowby.</h2>
+                <h2><Words text="That’s Marlowby." /></h2>
                 <p>A subscription box that brings you a different U.S. city every month.</p>
                 <ol>
                   <li>We pick the month’s city.</li>
@@ -85,19 +161,39 @@ export default function Journey() {
                 </ol>
               </div>
             </Beat>
-            <Beat p={p} from={0.35} to={0.47} className="journey__beat--top"><h2 className="journey__title">A city, on its way.</h2></Beat>
-            <Beat p={p} from={0.49} to={0.59} className="journey__beat--top"><h2 className="journey__title">Across town.</h2></Beat>
-            <Beat p={p} from={0.62} to={0.7} className="journey__beat--top"><h2 className="journey__title">Special delivery.</h2></Beat>
+            <Beat p={p} from={T.explainEnd + 0.03} to={T.drop + 0.052} className="journey__beat--top"><Title chapter="One · In the air" text="A city, on its way." /></Beat>
+            <Beat p={p} from={T.planeEnd + 0.036} to={T.driveEnd - 0.012} className="journey__beat--top"><Title chapter="Two · On the road" text="Across town." /></Beat>
+            <Beat p={p} from={T.driveEnd + 0.008} to={T.landAt + 0.026} className="journey__beat--top"><Title chapter="Three · At your door" text="Special delivery." /></Beat>
           </>
         )}
 
         {choosing && (
-          <div className="journey__chooser">
-            <h2 className="journey__title">{city ? `Inside: ${city.label.name}` : 'Peek inside a sample box.'}</h2>
+          <div className={`journey__chooser${city ? ' journey__chooser--open' : ''}`}>
+            {/* keyed by city, so the words arrive again each time a different box is opened */}
+            <header key={city ? city.label.name : 'all'} className="journey__heading">
+              <p className="journey__chapter">{city ? 'A sample box from' : 'Yours to open'}</p>
+              <h2 className="journey__title">{city ? city.label.name : 'Peek inside a sample box.'}</h2>
+              <p className="journey__hint">{city ? city.label.coords : 'Choose a box and lift the lid.'}</p>
+            </header>
             {city && (
-              <div className="journey__contents" aria-live="polite">
-                <ul>{city.items.map((item) => <li key={item}>{item}</li>)}</ul>
-                <p>Sample ideas for illustration. We choose each month’s city.</p>
+              <div key={`in-${city.label.name}`} className="journey__contents" aria-live="polite">
+                <ul>
+                  {city.items.map((item, i) => (
+                    <li
+                      key={item}
+                      style={{ '--n': i } as React.CSSProperties}
+                      tabIndex={0}
+                      onPointerEnter={() => { focus.current = i }}
+                      onPointerLeave={() => { focus.current = null }}
+                      onFocus={() => { focus.current = i }}
+                      onBlur={() => { focus.current = null }}
+                    >
+                      <span aria-hidden="true">0{i + 1}</span>
+                      {item}
+                    </li>
+                  ))}
+                </ul>
+                <p>Point at or tap a card to lift it out. Sample ideas for illustration; we choose each month’s city.</p>
               </div>
             )}
             <div className="journey__buttons">
@@ -112,8 +208,38 @@ export default function Journey() {
           </div>
         )}
 
-        {!choosing && <button type="button" className="journey__skip" onClick={skip}>Skip to boxes</button>}
-        <p className="journey__draft">Draft preview</p>
+        {!reduced && (
+          <>
+            <Rail p={p} onJump={jump} />
+            <div className="journey__transport">
+              {!choosing && (
+                <>
+                  <button type="button" className="journey__play" data-play onClick={togglePlay}>
+                    <i aria-hidden="true" className={playing ? 'is-pause' : ''} />
+                    {playing ? 'Pause' : 'Play the story'}
+                  </button>
+                  <button type="button" className="journey__skip" onClick={() => jump(0.93)}>Skip to boxes</button>
+                </>
+              )}
+            </div>
+            <div className={`journey__jump${jumping ? ' is-on' : ''}`} aria-hidden="true" />
+          </>
+        )}
+        <details className="journey__credits">
+          <summary>3D credits</summary>
+          <ul>
+            {MODELS.map((m) => (
+              <li key={m.source}>
+                <a href={m.source} target="_blank" rel="noreferrer">“{m.title}”</a> by {m.author}, {m.change} ({m.license}).
+              </li>
+            ))}
+          </ul>
+          <p>
+            Licence texts: <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noreferrer">CC BY 4.0</a>,{' '}
+            <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noreferrer">CC BY-SA 4.0</a>,{' '}
+            <a href="https://sketchfab.com/licenses" target="_blank" rel="noreferrer">Sketchfab Standard</a>. Draft preview.
+          </p>
+        </details>
       </div>
     </section>
   )

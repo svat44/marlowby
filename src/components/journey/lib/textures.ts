@@ -1,4 +1,4 @@
-/* Every surface in the journey is painted here in code, so nothing needs to be downloaded or credited. */
+/* The journey's surfaces are painted here in code. The downloaded 3D models are listed in docs/CREDITS.md. */
 import { CanvasTexture, NoColorSpace, RepeatWrapping, SRGBColorSpace, type Texture } from 'three'
 import { rng } from './util'
 
@@ -306,6 +306,55 @@ export const puff = (seed: number) =>
     g.putImageData(img, 0, 0)
   })
 
+/** A heaped cumulus cloud: round billows with crisp tops, sunlit above and rosy in the folds. */
+export const cumulus = (seed: number) =>
+  tex(`cumulus-${seed}`, 384, 384, (g, w, h) => {
+    const img = g.createImageData(w, h)
+    const noise = valueNoise(seed * 131 + 9)
+    const r = rng(seed * 53 + 11)
+    // a row of billows along the bottom, with smaller ones piled on top
+    const lobes: [number, number, number][] = []
+    for (let i = 0; i < 6; i++) lobes.push([-0.55 + i * 0.22 + (r() - 0.5) * 0.12, 0.2 + (r() - 0.5) * 0.1, 0.23 + r() * 0.1])
+    for (let i = 0; i < 7; i++) lobes.push([(r() - 0.5) * 0.85, -0.02 - r() * 0.28, 0.17 + r() * 0.15])
+    for (let i = 0; i < 5; i++) lobes.push([(r() - 0.5) * 0.55, -0.28 - r() * 0.18, 0.12 + r() * 0.1])
+    for (let y = 0; y < h; y++)
+      for (let x = 0; x < w; x++) {
+        const dx = (x / w) * 2 - 1
+        const dy = (y / h) * 2 - 1
+        let n = 0
+        let amp = 0.5
+        let f = 4.2
+        for (let o = 0; o < 4; o++) {
+          n += noise((dx + 2) * f, (dy + 2) * f) * amp
+          amp *= 0.52
+          f *= 2.15
+        }
+        const rough = (n - 0.5) * 0.17
+        let depth = -1
+        let weight = 0
+        let light = 0
+        for (const [cx, cy, size] of lobes) {
+          const ox = (dx - cx) / size
+          const oy = (dy - cy) / size
+          const inside = (1 - Math.hypot(ox, oy)) * size
+          if (inside > depth) depth = inside
+          // each billow is lit as a ball, and the balls are blended softly into one another
+          const k = Math.exp(Math.min(inside + rough, 0.2) * 24)
+          const tall = Math.sqrt(Math.max(0, 1 - ox * ox - oy * oy))
+          light += k * Math.max(0, -ox * 0.35 - oy * 0.82 + tall * 0.45)
+          weight += k
+        }
+        const edge = Math.max(0, Math.min(1, (depth + rough) / 0.055))
+        const lit = Math.max(0, Math.min(1, (light / weight) * 0.92 + 0.12 - dy * 0.22 + (n - 0.5) * 0.35))
+        const i = (y * w + x) * 4
+        img.data[i] = 190 + 65 * lit
+        img.data[i + 1] = 156 + 90 * lit
+        img.data[i + 2] = 178 + 58 * lit
+        img.data[i + 3] = edge * edge * (3 - 2 * edge) * 255
+      }
+    g.putImageData(img, 0, 0)
+  })
+
 export const softShadow = () =>
   tex('soft-shadow', 256, 256, (g, w) => {
     const grad = g.createRadialGradient(w / 2, w / 2, 0, w / 2, w / 2, w / 2)
@@ -575,6 +624,67 @@ export const decal = (text: string, color: string, size = 130) =>
     g.fillText(text, w / 2, h / 2 + 6)
   })
 
+export const softDot = () =>
+  tex('soft-dot', 64, 64, (g, w) => {
+    const grad = g.createRadialGradient(w / 2, w / 2, 0, w / 2, w / 2, w / 2)
+    grad.addColorStop(0, 'rgba(255,255,255,1)')
+    grad.addColorStop(0.35, 'rgba(255,255,255,0.55)')
+    grad.addColorStop(1, 'rgba(255,255,255,0)')
+    g.fillStyle = grad
+    g.fillRect(0, 0, w, w)
+  })
+
+/** City name card for the table. */
+export const plaque = (city: string) =>
+  tex(`plaque-${city}`, 700, 136, (g, w, h) => {
+    g.fillStyle = '#10211f'
+    g.fillRect(0, 0, w, h)
+    g.strokeStyle = '#b8924f'
+    g.lineWidth = 4
+    g.strokeRect(10, 10, w - 20, h - 20)
+    g.textAlign = 'center'
+    g.textBaseline = 'middle'
+    g.fillStyle = '#f3e2bd'
+    fit(g, city.toUpperCase(), w - 90, 60, (size) => `900 ${size}px ${DISPLAY}`)
+    g.fillText(city.toUpperCase(), w / 2, h / 2 + 3)
+  })
+
+/** Warm limestone blocks, pale enough to be tinted. */
+export const stone = () =>
+  tex('stone', 512, 512, (g, w, h) => {
+    g.fillStyle = '#b9ac95'
+    g.fillRect(0, 0, w, h)
+    const r = rng(412)
+    const course = h / 6
+    for (let row = 0; row < 6; row++) {
+      for (let x = -(row % 2) * 60; x < w; ) {
+        const wide = 90 + r() * 90
+        const k = 0.9 + r() * 0.16
+        g.fillStyle = `rgb(${236 * k},${226 * k},${206 * k})`
+        g.fillRect(x + 3, row * course + 3, wide - 6, course - 6)
+        x += wide
+      }
+    }
+    mottle(g, w, h, 413, 260, ['255,250,238', '120,100,74'], [6, 40], 0.16)
+    speckle(g, w, h, 414, 5000, ['rgba(90,72,50,0.22)', 'rgba(255,250,236,0.35)'])
+  }, { repeat: true })
+
+/** The lettering down both sides of the delivery truck. */
+export const truckSide = () =>
+  tex('truck-side', 1536, 566, (g, w) => {
+    g.textAlign = 'center'
+    g.fillStyle = '#0d544f'
+    fit(g, 'MARLOWBY', w - 130, 230, (s) => `900 ${s}px ${DISPLAY}`)
+    g.fillText('MARLOWBY', w / 2, 262)
+    g.fillStyle = '#142221'
+    fit(g, 'Explore Your City, One Box at a Time.', w - 190, 60, (s) => `400 ${s}px ${MONO}`)
+    g.fillText('Explore Your City, One Box at a Time.', w / 2, 366)
+    g.fillStyle = '#dd5c42'
+    g.fillRect(0, 448, w, 46)
+    g.fillStyle = '#0d544f'
+    g.fillRect(0, 512, w, 18)
+  })
+
 export const welcomeMat = () =>
   tex('mat', 512, 256, (g, w, h) => {
     g.fillStyle = '#7a5630'
@@ -653,45 +763,3 @@ export const outdoorView = () =>
     g.filter = 'none'
   })
 
-/** Painted aircraft skin. Canvas x runs tail to nose; y wraps round the body (0.75 is the near side). */
-export const livery = () =>
-  tex('livery', 2048, 1024, (g, w, h) => {
-    g.fillStyle = '#f5efe2'
-    g.fillRect(0, 0, w, h)
-    g.strokeStyle = 'rgba(60,70,80,0.16)'
-    g.lineWidth = 2
-    for (let x = 90; x < w - 160; x += 130) {
-      g.beginPath()
-      g.moveTo(x, 0)
-      g.lineTo(x, h)
-      g.stroke()
-    }
-    g.fillStyle = '#0e4a47'
-    g.fillRect(0, 0, w, h * 0.14)
-    g.fillRect(0, h * 0.86, w, h * 0.14)
-    for (const side of [0.25, 0.75]) {
-      const dir = side === 0.75 ? 1 : -1
-      g.fillStyle = '#e8664e'
-      g.fillRect(0, h * (side + dir * 0.045), w * 0.93, 26)
-      g.fillStyle = '#0e4a47'
-      g.fillRect(0, h * (side + dir * 0.078), w * 0.9, 9)
-      g.save()
-      g.translate(w * 0.54, h * (side - dir * 0.025))
-      if (dir < 0) g.rotate(Math.PI)
-      g.scale(-1, 1)
-      g.fillStyle = '#0e4a47'
-      g.textAlign = 'center'
-      g.textBaseline = 'middle'
-      g.font = `900 70px ${DISPLAY}`
-      g.fillText('MARLOWBY', 0, 0)
-      g.restore()
-      g.fillStyle = '#1c2b38'
-      g.beginPath()
-      g.roundRect(w * 0.905, h * (side - dir * 0.04) - 24, 74, 48, 14)
-      g.fill()
-    }
-    g.strokeStyle = 'rgba(20,30,30,0.5)'
-    g.lineWidth = 5
-    g.strokeRect(w * 0.37, -4, w * 0.12, h * 0.07)
-    g.strokeRect(w * 0.37, h * 0.93, w * 0.12, h * 0.08)
-  })

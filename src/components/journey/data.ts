@@ -1,13 +1,15 @@
 /** Scroll ranges for the draft journey. Scene and copy both read these. */
 export const T = {
-  droneEnd: 0.17, // fly-through, then pull out
-  explainEnd: 0.34,
-  planeEnd: 0.48,
-  drop: 0.405,
-  driveEnd: 0.6,
-  flingEnd: 0.68,
-  insideAt: 0.76,
-  chooseAt: 0.83,
+  droneEnd: 0.15, // along the avenue, then climbing away
+  explainEnd: 0.3, // the clouds close over, and open on the plane
+  drop: 0.37, // the plane lets go of the box
+  floatAt: 0.405, // the box drifts up toward the lens
+  planeEnd: 0.474, // the white canopy fills the screen, and we are beside the truck
+  driveEnd: 0.6, // parked at the house
+  doorsEnd: 0.642, // ramp down, doors open
+  landAt: 0.752, // the box has rolled to the front step
+  insideAt: 0.812,
+  chooseAt: 0.865,
 } as const
 
 /** Placeholder contents: generic on purpose until the team confirms real businesses. */

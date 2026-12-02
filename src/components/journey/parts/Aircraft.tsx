@@ -1,174 +1,88 @@
 import { useMemo, useRef } from 'react'
 import { useFrame } from '@react-three/fiber'
-import { ExtrudeGeometry, LatheGeometry, MathUtils, Shape, Vector2, type Group } from 'three'
-import { decal, livery } from '../lib/textures'
-import type { V3 } from '../lib/util'
+import { useGLTF } from '@react-three/drei'
+import { Euler, Matrix4, Mesh, MeshPhysicalMaterial, Vector3, type MeshStandardMaterial } from 'three'
+import { DecalGeometry } from 'three/examples/jsm/geometries/DecalGeometry.js'
+import { pieces } from '../lib/model'
+import { decal } from '../lib/textures'
 
-const LENGTH = 5.8
-const RADIUS = 0.5
+/* "Airplane | aircraft" by Best top (CC BY 4.0), repainted in Marlowby colours. See docs/CREDITS.md. */
+const MODEL = '/models/airplane-marlowby.glb'
+/** Brings the model to 5.8 units long, upright, nose toward +x. */
+const SIZE = 0.0044
+const FIT = new Matrix4()
+  .makeScale(SIZE, SIZE, SIZE)
+  .multiply(new Matrix4().makeTranslation(159.5, -5, 0))
+  .multiply(new Matrix4().makeRotationX(-Math.PI / 2))
 
-function fuselageGeometry() {
-  const steps = 90
-  const profile = Array.from({ length: steps + 1 }, (_, i) => {
-    const t = i / steps
-    let r = 1
-    if (t < 0.3) r = 0.1 + 0.9 * Math.sin((t / 0.3) * (Math.PI / 2))
-    if (t > 0.84) r = Math.sqrt(Math.max(1 - ((t - 0.84) / 0.16) ** 2, 0.0004))
-    return new Vector2(r * RADIUS, (t - 0.5) * LENGTH)
-  })
-  const g = new LatheGeometry(profile, 64, Math.PI / 2)
-  const uv = g.attributes.uv
-  for (let i = 0; i < uv.count; i++) uv.setXY(i, uv.getY(i), uv.getX(i))
-  g.rotateZ(-Math.PI / 2)
-  const pos = g.attributes.position
-  for (let i = 0; i < pos.count; i++) {
-    const t = pos.getX(i) / LENGTH + 0.5
-    const upsweep = t < 0.34 ? (1 - t / 0.34) ** 2 * 0.36 : 0
-    const droop = t > 0.84 ? -(((t - 0.84) / 0.16) ** 2) * 0.09 : 0
-    pos.setY(i, pos.getY(i) + upsweep + droop)
-  }
-  g.computeVertexNormals()
-  return g
-}
-
-/** A thin, rounded-edge slab cut to an outline: wings, fins and stabilisers. */
-function blade(points: [number, number][], thickness: number, bevel: number) {
-  const shape = new Shape()
-  points.forEach(([x, y], i) => (i ? shape.lineTo(x, y) : shape.moveTo(x, y)))
-  const g = new ExtrudeGeometry(shape, {
-    depth: thickness, bevelThickness: bevel, bevelSize: bevel, bevelOffset: -bevel, bevelSegments: 5,
-  })
-  g.translate(0, 0, -thickness / 2)
-  return g
-}
-
-function Paint({ color }: { color: string }) {
-  return <meshPhysicalMaterial color={color} roughness={0.34} metalness={0.25} clearcoat={0.8} clearcoatRoughness={0.18} />
-}
-
-function Engine({ at }: { at: V3 }) {
-  const fan = useRef<Group>(null)
-  const nacelle = useMemo(() => {
-    const g = new LatheGeometry(
-      [[0.13, -0.5], [0.2, -0.36], [0.255, -0.08], [0.262, 0.2], [0.245, 0.34], [0.222, 0.385], [0.198, 0.37], [0.188, 0.18]].map(
-        ([r, y]) => new Vector2(r, y),
-      ),
-      48,
-    )
-    g.rotateZ(-Math.PI / 2)
-    return g
-  }, [])
-  useFrame((_, dt) => {
-    if (fan.current) fan.current.rotation.x += dt * 16
-  })
-  return (
-    <group position={at}>
-      <mesh geometry={nacelle} castShadow>
-        <meshPhysicalMaterial color="#0e4a47" roughness={0.3} metalness={0.4} clearcoat={1} side={2} />
-      </mesh>
-      <mesh position={[0.372, 0, 0]} rotation={[0, Math.PI / 2, 0]}>
-        <torusGeometry args={[0.212, 0.019, 12, 48]} />
-        <meshStandardMaterial color="#d9dde0" metalness={1} roughness={0.18} />
-      </mesh>
-      <mesh position={[0.2, 0, 0]} rotation={[0, Math.PI / 2, 0]}>
-        <circleGeometry args={[0.192, 40]} />
-        <meshStandardMaterial color="#101416" roughness={0.9} />
-      </mesh>
-      <group ref={fan} position={[0.27, 0, 0]}>
-        {Array.from({ length: 18 }, (_, i) => (
-          <group key={i} rotation={[(i / 18) * Math.PI * 2, 0, 0]}>
-            <mesh position={[0, 0.108, 0]} rotation={[0, 0.6, 0]}>
-              <boxGeometry args={[0.008, 0.15, 0.046]} />
-              <meshStandardMaterial color="#6d757c" metalness={0.9} roughness={0.35} />
-            </mesh>
-          </group>
-        ))}
-        <mesh position={[0.05, 0, 0]} rotation={[0, 0, -Math.PI / 2]}>
-          <coneGeometry args={[0.056, 0.13, 24]} />
-          <meshStandardMaterial color="#e8e4da" metalness={0.7} roughness={0.3} />
-        </mesh>
-      </group>
-      <mesh position={[-0.03, 0.25, 0]} rotation={[0, 0, -0.12]} castShadow>
-        <boxGeometry args={[0.38, 0.2, 0.055]} />
-        <Paint color="#dcd6c8" />
-      </mesh>
-    </group>
-  )
-}
-
-function Wing({ side }: { side: 1 | -1 }) {
-  const wing = useMemo(() => {
-    const g = blade([[0.8, 0], [-0.72, 3.4], [-1.14, 3.4], [-0.66, 1.2], [-0.62, 0]], 0.03, 0.032)
-    g.rotateX(Math.PI / 2)
-    return g
-  }, [])
-  const tip = useMemo(() => blade([[-0.7, 0], [-1.06, 0.46], [-1.24, 0.46], [-1.1, 0]], 0.016, 0.012), [])
-  const flap = useMemo(() => {
-    const g = blade([[-0.56, 0.5], [-0.66, 1.2], [-1.04, 2.9], [-0.93, 2.9], [-0.46, 0.5]], 0.008, 0.004)
-    g.rotateX(Math.PI / 2)
-    return g
-  }, [])
-  return (
-    <group scale={[1, 1, side]}>
-      <group position={[0.15, -0.16, 0.36]} rotation={[-0.075, 0, 0]}>
-        <mesh geometry={wing} castShadow receiveShadow>
-          <Paint color="#e9e4d8" />
-        </mesh>
-        <mesh geometry={flap} position={[0, 0.034, 0]}>
-          <Paint color="#bfbdb4" />
-        </mesh>
-        <mesh geometry={tip} position={[0, 0.01, 3.38]} rotation={[0.2, 0, 0]} castShadow>
-          <Paint color="#e8664e" />
-        </mesh>
-        <mesh position={[-0.9, 0.02, 3.43]}>
-          <sphereGeometry args={[0.028, 10, 10]} />
-          <meshStandardMaterial color={side > 0 ? '#38ff7a' : '#ff3b30'} emissive={side > 0 ? '#38ff7a' : '#ff3b30'} emissiveIntensity={4} />
-        </mesh>
-      </group>
-      <Engine at={[0.4, -0.52, 1.5]} />
-    </group>
-  )
-}
+const LIGHTS: { at: [number, number, number]; color: string; blink: boolean }[] = [
+  { at: [-1.12, 0.22, 3.17], color: '#38ff7a', blink: false },
+  { at: [-1.12, 0.22, -3.17], color: '#ff3b30', blink: false },
+  { at: [-1.16, 0.22, 3.19], color: '#ffffff', blink: true },
+  { at: [-1.16, 0.22, -3.19], color: '#ffffff', blink: true },
+  { at: [-0.4, 0.43, 0], color: '#ff5a3c', blink: true },
+]
 
 export function Aircraft() {
-  const body = useMemo(fuselageGeometry, [])
-  const fin = useMemo(() => blade([[-1.62, 0.34], [-2.55, 1.84], [-3.06, 1.84], [-2.76, 0.36]], 0.04, 0.026), [])
-  const stabiliser = useMemo(() => {
-    const g = blade([[-1.95, 0], [-2.7, 1.28], [-3.0, 1.28], [-2.62, 0]], 0.022, 0.018)
-    g.rotateX(Math.PI / 2)
-    return g
-  }, [])
+  const { scene } = useGLTF(MODEL)
+  const strobes = useRef<(Mesh | null)[]>([])
+
+  const { parts, lettering } = useMemo(() => {
+    const paint = new Map<MeshStandardMaterial, MeshPhysicalMaterial>()
+    const parts = pieces(scene, FIT).map(({ geometry, material }) => {
+      let glossy = paint.get(material)
+      if (!glossy) {
+        glossy = new MeshPhysicalMaterial({ map: material.map, roughness: 0.34, metalness: 0.18, clearcoat: 0.9, clearcoatRoughness: 0.14 })
+        glossy.name = material.name
+        paint.set(material, glossy)
+      }
+      return { geometry, material: glossy }
+    })
+    // the name is projected onto the curved fuselage, once on each side
+    const size = new Vector3(1.55, 0.29, 0.3)
+    const lettering = parts
+      .filter((part) => part.material.name.endsWith('body'))
+      .flatMap((part) => {
+        const target = new Mesh(part.geometry)
+        return [1, -1].map((side) =>
+          new DecalGeometry(target, new Vector3(0.78, 0.11, side * 0.3), new Euler(0, side > 0 ? 0 : Math.PI, 0), size),
+        )
+      })
+      .filter((geometry) => geometry.attributes.position.count > 0)
+    return { parts, lettering }
+  }, [scene])
+
+  useFrame(({ clock }) => {
+    const flash = clock.elapsedTime % 1.35
+    strobes.current.forEach((light) => {
+      if (light) light.visible = flash < 0.07 || (flash > 0.17 && flash < 0.23)
+    })
+  })
+
   return (
     <group>
-      <mesh geometry={body} castShadow receiveShadow>
-        <meshPhysicalMaterial map={livery()} roughness={0.32} metalness={0.2} clearcoat={0.85} clearcoatRoughness={0.15} />
-      </mesh>
-      {/* belly fairing where the wings join */}
-      <mesh position={[0.05, -0.24, 0]} scale={[1.5, 0.34, 0.56]} castShadow>
-        <sphereGeometry args={[1, 36, 20]} />
-        <Paint color="#dcd6c8" />
-      </mesh>
-      <Wing side={1} />
-      <Wing side={-1} />
-      <mesh geometry={fin} castShadow>
-        <Paint color="#e8664e" />
-      </mesh>
-      {[1, -1].map((s) => (
-        <mesh key={s} position={[-2.5, 1.2, s * 0.05]} rotation={[0, s > 0 ? 0 : Math.PI, MathUtils.degToRad(0)]}>
-          <planeGeometry args={[0.55, 0.42]} />
-          <meshStandardMaterial map={decal('M', '#f6eedf', 180)} transparent roughness={0.4} />
+      {parts.map((part, i) => (
+        <mesh key={i} geometry={part.geometry} material={part.material} castShadow />
+      ))}
+      {lettering.map((geometry, i) => (
+        <mesh key={i} geometry={geometry}>
+          <meshStandardMaterial map={decal('MARLOWBY', '#0d544f', 170)} transparent depthWrite={false} roughness={0.35} polygonOffset polygonOffsetFactor={-4} />
         </mesh>
       ))}
-      <group position={[0, 0.3, 0]}>
-        <mesh geometry={stabiliser} position={[0, 0, 0.14]} castShadow>
-          <Paint color="#e9e4d8" />
+      {LIGHTS.map((light, i) => (
+        <mesh
+          key={i}
+          position={light.at}
+          ref={(mesh) => {
+            if (light.blink) strobes.current[i] = mesh
+          }}
+        >
+          <sphereGeometry args={[light.blink ? 0.026 : 0.022, 10, 10]} />
+          <meshStandardMaterial color={light.color} emissive={light.color} emissiveIntensity={light.blink ? 14 : 4} />
         </mesh>
-        <group scale={[1, 1, -1]}>
-          <mesh geometry={stabiliser} position={[0, 0, 0.14]} castShadow>
-            <Paint color="#e9e4d8" />
-          </mesh>
-        </group>
-      </group>
+      ))}
     </group>
   )
 }
+
+useGLTF.preload(MODEL)

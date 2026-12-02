@@ -3,15 +3,20 @@ import { useFrame, type ThreeEvent } from '@react-three/fiber'
 import {
   AdditiveBlending, BoxGeometry, BufferGeometry, CylinderGeometry, Float32BufferAttribute, LatheGeometry, MathUtils, MeshStandardMaterial,
   PlaneGeometry, Vector2, type Group,
+  type Mesh, type MeshBasicMaterial as FlatMaterial,
 } from 'three'
 import { CITIES } from '../data'
-import { grain, outdoorView, plaster, poster, puff, rug, softShadow, tiled, wood } from '../lib/textures'
+import { beamMaterial } from '../lib/beam'
+import { grain, outdoorView, plaque, plaster, poster, puff, rug, softDot, softShadow, tiled, wood } from '../lib/textures'
 import { instanced, rng, type Inst } from '../lib/util'
 import { foliage } from '../parts/foliage'
-import { Parcel } from '../parts/Parcel'
+import { Loft } from '../parts/Loft'
 import { Solid } from '../parts/Solid'
+import { WoodBox } from '../parts/WoodBox'
 
-export const BOX_X = [-1.62, 0, 1.62]
+export const BOX_X = [-1.5, 0, 1.5]
+/** How large the three boxes are on the table. */
+const GROWN = 2.5
 export const TABLE_TOP = 0.9
 const FLOOR = -1
 
@@ -41,7 +46,8 @@ function WindowWall() {
     <group>
       <mesh position={[-4, 1.7, -2.28]}>
         <planeGeometry args={[1.7, 2.35]} />
-        <meshBasicMaterial map={outdoorView()} color="#ffffff" />
+        {/* dusk outside */}
+        <meshBasicMaterial map={outdoorView()} color="#4b4a86" />
       </mesh>
       {[-0.87, 0, 0.87].map((x) => (
         <Solid key={x} size={[x ? 0.12 : 0.05, 2.45, 0.1]} at={[-4 + x, 1.7, -2.24]} radius={0.015} color="#f3ead8" />
@@ -219,6 +225,73 @@ function Dust() {
   )
 }
 
+/** Seconds between walking in and each lamp coming on. */
+const cue = (i: number) => 0.25 + i * 0.42
+
+/** 0 to 1 as lamp `i` strikes, with one quick flicker the way a stage lamp does. */
+export function lampOn(t: number, i: number) {
+  const since = t - cue(i)
+  if (since <= 0) return 0
+  return MathUtils.smoothstep(since, 0, 0.14) * (since > 0.14 && since < 0.2 ? 0.35 : 1)
+}
+
+/** How high above its spot box `i` still is: it falls, bounces once or twice, and rests. */
+function dropHeight(t: number, i: number) {
+  const since = t - cue(i) - 0.12
+  if (since <= 0) return 0.62
+  return since < 0.34 ? 0.62 * (1 - (since / 0.34) ** 2) : Math.abs(Math.sin((since - 0.34) * 13)) * Math.exp(-(since - 0.34) * 7) * 0.12
+}
+
+type Entrance = { current: number }
+
+/** A shaft of light over each box, brighter for the one you are pointing at. */
+function BoxLights({ hover, enter }: { hover: { current: number | null }; enter: Entrance }) {
+  const pools = useRef<(Mesh | null)[]>([])
+  const beams = useMemo(() => BOX_X.map(() => beamMaterial('#ffdcae', 'top')), [])
+  useFrame((_, dt) => {
+    beams.forEach((beam, i) => {
+      const lit = lampOn(enter.current, i)
+      beam.uniforms.power.value = MathUtils.damp(beam.uniforms.power.value, (hover.current === i ? 0.34 : 0.17) * lit, 18, Math.min(dt, 0.05))
+      const pool = pools.current[i]
+      if (pool) (pool.material as FlatMaterial).opacity = 0.2 * lit
+    })
+  })
+  return (
+    <>
+      {BOX_X.map((x, i) => (
+        <group key={x}>
+          <mesh position={[x, TABLE_TOP + 1.75, 0]} material={beams[i]}>
+            <cylinderGeometry args={[0.09, 0.78, 3.5, 56, 1, true]} />
+          </mesh>
+          <mesh
+            position={[x, TABLE_TOP + 0.011, 0]}
+            rotation={[-Math.PI / 2, 0, 0]}
+            ref={(mesh) => {
+              pools.current[BOX_X.indexOf(x)] = mesh
+            }}
+          >
+            <planeGeometry args={[1.7, 1.45]} />
+            <meshBasicMaterial map={softDot()} color="#ffc47c" transparent opacity={0.2} depthWrite={false} blending={AdditiveBlending} />
+          </mesh>
+        </group>
+      ))}
+    </>
+  )
+}
+
+/** A little brass card naming the city. */
+function Plaque({ city }: { city: number }) {
+  return (
+    <group position={[BOX_X[city], TABLE_TOP + 0.062, 0.8]} rotation={[-0.5, 0, 0]}>
+      <Solid size={[0.74, 0.17, 0.024]} radius={0.01} color="#8a6a34" metal={0.85} rough={0.34} />
+      <mesh position={[0, 0, 0.0135]}>
+        <planeGeometry args={[0.7, 0.136]} />
+        <meshBasicMaterial map={plaque(CITIES[city].label.name)} color="#e9dcc4" />
+      </mesh>
+    </group>
+  )
+}
+
 function Room() {
   const maps = useMemo(
     () => ({ floor: tiled(wood('floor', [138, 94, 62], 8), 6, 4), wall: tiled(plaster(), 8, 4), bumps: tiled(grain(), 10, 6) }),
@@ -260,60 +333,80 @@ function Room() {
       <Bookshelf />
       <FloorPlant />
       <FloorLamp />
-      <Dust />
     </group>
   )
 }
 
-function RoomBox({ i, picked, onPick }: { i: number; picked: number | null; onPick: (i: number) => void }) {
+/** The outer two are angled in toward whoever is choosing. */
+const TURN = [0.24, 0, -0.24]
+
+type Pick = { onPick: (i: number) => void; hover: { current: number | null } }
+
+function RoomBox({ i, onPick, hover, enter }: Pick & { i: number; enter: Entrance }) {
   const group = useRef<Group>(null)
-  const open = useRef(0)
-  const hover = useRef(false)
+  const rest = useRef(0)
+  const turned = useRef(TURN[i])
 
   useEffect(() => () => { document.body.style.cursor = '' }, [])
 
-  useFrame((_, dt) => {
+  useFrame(({ clock }, dt) => {
     const step = Math.min(dt, 0.05)
-    open.current = MathUtils.damp(open.current, picked === i ? 1 : 0, 2.1, step)
     const g = group.current!
-    const lifted = hover.current && picked === null
-    g.position.y = MathUtils.damp(g.position.y, lifted ? 0.11 : 0, 8, step)
-    g.rotation.y = MathUtils.damp(g.rotation.y, picked === i ? 0 : [0.2, 0, -0.2][i] * (lifted ? 0.4 : 1), 5, step)
+    const lifted = hover.current === i
+    // the one you point at rises off the table and turns toward you
+    const float = lifted ? 0.17 + Math.sin(clock.elapsedTime * 2.1) * 0.022 : 0
+    rest.current = MathUtils.damp(rest.current, float, 7, step)
+    const above = dropHeight(enter.current, i)
+    g.visible = enter.current > cue(i) + 0.1
+    g.position.y = rest.current + above
+    // it is still turning as it falls, and squashes a touch where it lands
+    const since = enter.current - cue(i) - 0.46
+    const squash = since > 0 && since < 0.3 ? Math.sin((since / 0.3) * Math.PI) * 0.09 : 0
+    g.scale.set(GROWN * (1 + squash * 0.5), GROWN * (1 - squash), GROWN * (1 + squash * 0.5))
+    turned.current = MathUtils.damp(turned.current, lifted ? Math.sin(clock.elapsedTime * 0.9) * 0.16 : TURN[i], 4, step)
+    g.rotation.y = turned.current + above * 1.9
   })
 
   const point = (on: boolean) => {
-    hover.current = on
+    if (on) hover.current = i
+    else if (hover.current === i) hover.current = null
     document.body.style.cursor = on ? 'pointer' : ''
   }
 
   return (
     <group position={[BOX_X[i], TABLE_TOP, 0]}>
       <mesh position={[0, 0.006, 0]} rotation={[-Math.PI / 2, 0, 0]}>
-        <planeGeometry args={[1.65, 1.35]} />
+        <planeGeometry args={[1.5, 1.3]} />
         <meshBasicMaterial map={softShadow()} transparent depthWrite={false} />
       </mesh>
       <group
         ref={group}
-        scale={3}
+        scale={GROWN}
         onClick={(e: ThreeEvent<MouseEvent>) => {
           e.stopPropagation()
+          point(false)
           onPick(i)
         }}
         onPointerOver={() => point(true)}
         onPointerOut={() => point(false)}
       >
-        <Parcel city={i} filled open={() => open.current} />
+        <WoodBox city={i} />
       </group>
     </group>
   )
 }
 
-export function RoomScene({ picked, onPick }: { picked: number | null; onPick: (i: number) => void }) {
+export function RoomScene({ onPick, hover, enter }: Pick & { enter: Entrance }) {
   return (
     <group>
-      <Room />
+      <Loft tableTop={TABLE_TOP} otherwise={<Room />} />
+      <Dust />
+      <BoxLights hover={hover} enter={enter} />
       {CITIES.map((_, i) => (
-        <RoomBox key={i} i={i} picked={picked} onPick={onPick} />
+        <group key={i}>
+          <RoomBox i={i} onPick={onPick} hover={hover} enter={enter} />
+          <Plaque city={i} />
+        </group>
       ))}
     </group>
   )

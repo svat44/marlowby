@@ -2,20 +2,22 @@ import { useMemo, useRef } from 'react'
 import { useFrame } from '@react-three/fiber'
 import type { MotionValue } from 'motion/react'
 import {
-  BoxGeometry, BufferGeometry, CylinderGeometry, DoubleSide, Float32BufferAttribute, MeshStandardMaterial, type Group,
+  AdditiveBlending, BoxGeometry, BufferGeometry, CylinderGeometry, DoubleSide, Float32BufferAttribute, MathUtils, Matrix4, MeshStandardMaterial,
+  Quaternion, SpriteMaterial, Vector3, type Group, type Mesh, type MeshBasicMaterial,
 } from 'three'
 import { T } from '../data'
-import { asphalt, concrete, grain, lawn, softShadow, tiled } from '../lib/textures'
+import { asphalt, concrete, grain, lawn, puff, softDot, tiled } from '../lib/textures'
 import { instanced, rng, seg, type Inst, type V3 } from '../lib/util'
 import { foliage, type Clump } from '../parts/foliage'
-import { HeroHouse, NeighborHouse } from '../parts/House'
-import { Parcel } from '../parts/Parcel'
+import { NeighborHouse } from '../parts/House'
+import { Carton } from '../parts/Carton'
 import { Solid } from '../parts/Solid'
 import { Truck } from '../parts/Truck'
-import { streetBox, truckX } from '../path'
+import { Villa } from '../parts/Villa'
+import { BOX, boxPose, LANE, RAMP_FOOT, RAMP_TOP, ramp, ROLL_SCALE, ROLLS, rollTurns, thudAt, truckDoors, truckX } from '../path'
 
 const TREES: [number, number, number][] = [
-  [-33, -3, 1.1], [-27, -6, 1.25], [-24, -2.7, 0.95], [-16.4, -3.4, 1.05], [-9.5, -3.1, 1], [-4.5, -4.8, 1.2], [4.4, -3.2, 0.92],
+  [-33, -3, 1.1], [-27, -6, 1.25], [-24, -2.7, 0.95], [-16.4, -3.4, 1.05], [-9.8, -3.1, 1], [-5.75, -4.8, 1.15], [5.7, -3.3, 0.92],
   [10.6, -3.6, 1.15], [17.5, -2.9, 1], [25, -4.5, 1.2], [-38, -8, 1.5], [-19, -10, 1.6], [-8, -10.5, 1.7], [1, -11, 1.5],
   [9, -10, 1.7], [20, -9.5, 1.5], [32, -8, 1.4], [-30, 8.5, 1.2], [-17, 9.5, 1.35], [-3, 10, 1.2], [8, 8.5, 1.3], [19, 9, 1.2],
 ]
@@ -32,7 +34,7 @@ function Grass() {
     while (list.length < 26000) {
       const x = -13 + r() * 25
       const z = r() > 0.2 ? -7.5 + r() * 6.1 : 2.55 + r() * 2.6
-      const onHouse = Math.abs(x) < 2.75 && z < -2.1
+      const onHouse = (Math.abs(x) < 2.9 && z < -2.1) || (Math.abs(x) < 4.65 && z < -4.1)
       const onPath = Math.abs(x) < 0.8 && z > -2.5 && z < -1.3
       if (onHouse || onPath) continue
       const s = 0.65 + r() * 0.8
@@ -62,8 +64,12 @@ function Planting() {
       }
     }
     const bushes: Clump[] = []
-    for (const x of [-2.35, -1.92, 1.92, 2.35, -6.9 - 1.2, -6.9 + 1.2, 6.9 - 1.2, 6.9 + 1.2, -14.5, -12.3])
-      bushes.push({ at: [x, 0.27, Math.abs(x) < 3 ? -2.42 : -4.95], size: [0.34, 0.27, 0.3], cards: 90, card: 0.2 })
+    for (const x of [-2.5, -2.05, 2.05, 2.5, -3.2, 3.2, -4.15, 4.15, -6.9 - 1.2, -6.9 + 1.2, 6.9 - 1.2, 6.9 + 1.2, -14.5, -12.3])
+      bushes.push({ at: [x, 0.27, Math.abs(x) < 3 ? -2.36 : Math.abs(x) < 4.5 ? -4.12 : -4.95], size: [0.34, 0.27, 0.3], cards: 90, card: 0.2 })
+    // tall, narrow cypresses framing the house
+    for (const x of [-3.0, 3.0, -4.45, 4.45])
+      for (let i = 0; i < 6; i++)
+        bushes.push({ at: [x, 0.35 + i * 0.37, -3.75], size: [0.23 - i * 0.026, 0.3, 0.23 - i * 0.026], cards: 150 - i * 15, card: 0.16 - i * 0.011 })
     const bark = new MeshStandardMaterial({ color: '#5d4333', roughness: 1, bumpMap: tiled(grain(), 1, 3), bumpScale: 2 })
     const trunk = new CylinderGeometry(0.1, 0.17, 1.5, 12)
     return [
@@ -86,9 +92,9 @@ function Planting() {
 function Fences() {
   const mesh = useMemo(() => {
     const list: Inst[] = []
-    for (const [from, to] of [[-30, -17.5], [-15, -3.7], [3.7, 22]])
+    for (const [from, to] of [[-30, -17.5], [-15, -4.75], [4.75, 22]])
       for (let x = from; x < to; x += 0.19) list.push({ p: [x, 0.27, -1.52] })
-    for (const [from, to] of [[-30, -17.5], [-15, -3.7], [3.7, 22]])
+    for (const [from, to] of [[-30, -17.5], [-15, -4.75], [4.75, 22]])
       for (const y of [0.17, 0.39]) list.push({ p: [(from + to) / 2, y, -1.545], s: [(to - from) / 0.07, 0.09, 0.7] })
     return instanced(new BoxGeometry(0.07, 0.52, 0.03), new MeshStandardMaterial({ color: '#f4ecdc', roughness: 0.75 }), list, { cast: true, receive: true })
   }, [])
@@ -174,24 +180,174 @@ function Hills() {
   )
 }
 
+/** Specks of pollen catching the low sun. */
+function Motes() {
+  const group = useRef<Group>(null)
+  const geometry = useMemo(() => {
+    const r = rng(71)
+    const at: number[] = []
+    for (let i = 0; i < 520; i++) at.push(-17 + r() * 27, 0.2 + r() * r() * 3.4, -4 + r() * 9)
+    return new BufferGeometry().setAttribute('position', new Float32BufferAttribute(at, 3))
+  }, [])
+  useFrame(({ clock }) => {
+    const t = clock.elapsedTime
+    group.current!.position.set(Math.sin(t * 0.13) * 0.5, Math.sin(t * 0.31) * 0.12, Math.cos(t * 0.17) * 0.25)
+  })
+  return (
+    <group ref={group}>
+      <points geometry={geometry}>
+        <pointsMaterial map={softDot()} color="#ffd28a" size={0.045} transparent opacity={0.75} depthWrite={false} blending={AdditiveBlending} />
+      </points>
+    </group>
+  )
+}
+
+/** The delivery ramp: it slides out from the tailgate down to the front walk. */
+function Ramp({ progress }: { progress: MotionValue<number> }) {
+  const slide = useRef<Group>(null)
+  const frame = useMemo(() => {
+    const down = RAMP_FOOT.clone().sub(RAMP_TOP)
+    const long = down.length()
+    const along = down.normalize()
+    const side = new Vector3().crossVectors(along, new Vector3(0, 1, 0)).normalize()
+    const up = new Vector3().crossVectors(side, along)
+    return { long, turn: new Quaternion().setFromRotationMatrix(new Matrix4().makeBasis(along, up, side)) }
+  }, [])
+  const wide = BOX.long * ROLL_SCALE + 0.12
+  useFrame(() => {
+    const out = ramp(progress.get())
+    slide.current!.visible = out > 0.002
+    slide.current!.scale.x = Math.max(0.002, out)
+  })
+  return (
+    <group position={RAMP_TOP} quaternion={frame.turn}>
+      <group ref={slide}>
+        <Solid size={[frame.long, 0.028, wide]} at={[frame.long / 2, -0.016, 0]} radius={0.008} color="#9ea4a6" metal={0.85} rough={0.38} />
+        {[1, -1].map((s) => (
+          <Solid key={s} size={[frame.long, 0.06, 0.03]} at={[frame.long / 2, 0.006, (s * wide) / 2]} radius={0.01} color="#e8664e" rough={0.42} />
+        ))}
+        {/* grip strips */}
+        {Array.from({ length: 13 }, (_, i) => ((i + 0.6) * frame.long) / 13.4).map((x) => (
+          <Solid key={x} size={[0.026, 0.006, wide - 0.07]} at={[x, -0.001, 0]} color="#4a5154" metal={0.7} rough={0.55} />
+        ))}
+      </group>
+    </group>
+  )
+}
+
+/** When, in scroll, each quarter turn of the box comes down. */
+const THUDS = (() => {
+  const when: number[] = []
+  for (let p = T.doorsEnd; p <= T.landAt + 0.001 && when.length < ROLLS; p += 0.0002)
+    if (rollTurns(p) >= Math.min(when.length + 1, ROLLS - 0.012)) when.push(p)
+  return when
+})()
+
+/** A small puff of dust wherever the box comes down, and a bigger one when it settles. */
+function Thuds({ progress }: { progress: MotionValue<number> }) {
+  const group = useRef<Group>(null)
+  const specks = useMemo(() => {
+    const r = rng(53)
+    return THUDS.flatMap((when, n) =>
+      Array.from({ length: 8 }, (_, i) => ({
+        when,
+        at: thudAt(n + 1),
+        angle: (i / 8) * Math.PI * 2 + r() * 0.5,
+        reach: (0.2 + r() * 0.2) * (n === THUDS.length - 1 ? 1.6 : 1),
+        material: new SpriteMaterial({ map: puff(1), color: '#f0d4ac', transparent: true, depthWrite: false, opacity: 0 }),
+      })),
+    )
+  }, [])
+  useFrame(() => {
+    const p = progress.get()
+    group.current!.children.forEach((child, i) => {
+      const d = specks[i]
+      const age = (p - d.when) / 0.016
+      child.visible = age > 0 && age < 1
+      if (!child.visible) return
+      const spread = 1 - (1 - age) ** 2
+      child.position.set(d.at.x + Math.cos(d.angle) * (0.16 + d.reach * spread), d.at.y + 0.03 + spread * 0.08, d.at.z + Math.sin(d.angle) * (0.16 + d.reach * spread * 0.8))
+      child.scale.setScalar(0.08 + spread * 0.24)
+      d.material.opacity = Math.sin(age * Math.PI) * 0.46
+    })
+  })
+  return (
+    <group ref={group}>
+      {specks.map((d, i) => (
+        <sprite key={i} material={d.material} />
+      ))}
+    </group>
+  )
+}
+
+/** Road dust curling off the back wheels, as thick as the truck is fast. */
+function RoadDust({ progress }: { progress: MotionValue<number> }) {
+  const puffs = useRef<Group>(null)
+  const pace = useRef({ x: 0, speed: 0 })
+  const looks = useMemo(() => {
+    const r = rng(64)
+    return Array.from({ length: 28 }, (_, i) => ({
+      material: new SpriteMaterial({ map: puff(i % 4), color: '#e9c9a4', transparent: true, depthWrite: false, opacity: 0 }),
+      side: (r() - 0.5) * 0.8,
+      lag: i / 28,
+      size: 0.26 + r() * 0.3,
+    }))
+  }, [])
+  useFrame(({ clock }, dt) => {
+    const x = truckX(progress.get())
+    const now = Math.abs(x - pace.current.x) / Math.max(dt, 1 / 120)
+    pace.current.x = x
+    pace.current.speed = MathUtils.damp(pace.current.speed, Math.min(now, 14), 4, Math.min(dt, 0.05))
+    const strength = MathUtils.clamp((pace.current.speed - 0.4) / 6, 0, 1)
+    puffs.current!.visible = strength > 0.01
+    puffs.current!.children.forEach((child, i) => {
+      const d = looks[i]
+      const age = (clock.elapsedTime * 1.25 + d.lag) % 1
+      child.position.set(x - 1.45 - age * 2.4, 0.07 + age * 0.34, LANE + d.side * (0.6 + age))
+      child.scale.setScalar(d.size * (0.45 + age * 1.5))
+      d.material.opacity = Math.sin(age * Math.PI) * 0.34 * strength
+    })
+  })
+  return (
+    <group ref={puffs}>
+      {looks.map((d, i) => (
+        <sprite key={i} material={d.material} />
+      ))}
+    </group>
+  )
+}
+
 export function StreetScene({ progress }: { progress: MotionValue<number> }) {
   const truck = useRef<Group>(null)
   const parcel = useRef<Group>(null)
-  const blob = useRef<Group>(null)
+  const ripple = useRef<Mesh>(null)
   const door = useRef<Group>(null)
 
   useFrame(({ clock }) => {
     const p = progress.get()
     const x = truckX(p)
-    const rolling = p > T.planeEnd && p < T.driveEnd - 0.012 ? 1 : 0
-    truck.current!.position.set(x, Math.abs(Math.sin(clock.elapsedTime * 17)) * 0.008 * rolling, 1)
-    const { at, fling } = streetBox(p)
+    // a little engine shake while it is moving
+    const rolling = p < T.driveEnd - 0.014 ? 1 : 0
+    truck.current!.position.set(x, Math.abs(Math.sin(clock.elapsedTime * 17)) * 0.006 * rolling, LANE)
+    // braking throws the nose down, then it rocks back and settles
+    const braked = MathUtils.clamp((p - T.driveEnd + 0.017) / 0.036, 0, 1)
+    truck.current!.rotation.z = -Math.sin(braked * Math.PI * 3) * (1 - braked) ** 2 * 0.024
     const b = parcel.current!
-    b.position.copy(at)
-    b.rotation.set(fling * Math.PI * 2, -0.35 * (1 - fling) + fling * Math.PI * 2, 0)
-    blob.current!.visible = fling > 0.96
-    door.current!.rotation.y = 1.75 * seg(p, T.flingEnd, T.flingEnd + 0.045)
+    boxPose(p, b.position, b.quaternion)
+    // on the way, it rides in the back of the truck
+    if (p < T.driveEnd + 0.02) {
+      b.position.x += x - truckX(T.landAt - 0.1)
+      b.position.y += truck.current!.position.y
+    }
+    const settle = MathUtils.clamp((p - T.landAt) / 0.02, 0, 1)
+    const ring = ripple.current!
+    ring.visible = settle > 0 && settle < 1
+    ring.scale.setScalar(0.3 + (1 - (1 - settle) ** 3) * 1.4)
+    ;(ring.material as MeshBasicMaterial).opacity = (1 - settle) ** 2 * 0.75
+    door.current!.rotation.y = 1.75 * seg(p, T.landAt + 0.016, T.landAt + 0.045)
   })
+
+  const rest = useMemo(() => thudAt(ROLLS), [])
 
   return (
     <group>
@@ -201,13 +357,13 @@ export function StreetScene({ progress }: { progress: MotionValue<number> }) {
       <Fences />
       <Hills />
       <group position={[0, 0, -4]}>
-        <HeroHouse door={door} />
+        <Villa door={door} />
       </group>
       <NeighborHouse at={[-27.5, 0, -4.6]} wall="#d9b28c" roof="#4d5a63" door="#8c2f24" />
       <NeighborHouse at={[-20.4, 0, -5.1]} wall="#e8dcc2" roof="#7a463a" door="#1f4e6b" />
       <NeighborHouse at={[-12.8, 0, -5.2]} wall="#b9877a" roof="#3f4a4f" door="#f0e2c4" />
-      <NeighborHouse at={[-6.9, 0, -5.6]} wall="#d8c48a" roof="#5c4a45" door="#0f4f4b" />
-      <NeighborHouse at={[6.9, 0, -5.4]} wall="#8fa6bd" roof="#4a3f45" door="#c9462f" />
+      <NeighborHouse at={[-7.4, 0, -5.6]} wall="#d8c48a" roof="#5c4a45" door="#0f4f4b" />
+      <NeighborHouse at={[7.4, 0, -5.4]} wall="#8fa6bd" roof="#4a3f45" door="#c9462f" />
       <NeighborHouse at={[13.9, 0, -4.9]} wall="#e6cfae" roof="#556259" door="#33415c" />
       <NeighborHouse at={[21, 0, -5.3]} wall="#c7bfd0" roof="#6b4238" door="#0f4f4b" />
       <StreetLamp at={[-21.5, 0, -0.75]} />
@@ -215,20 +371,20 @@ export function StreetScene({ progress }: { progress: MotionValue<number> }) {
       <StreetLamp at={[-3.3, 0, -0.75]} />
       <StreetLamp at={[8.5, 0, -0.75]} />
       <Mailbox />
+      <Motes />
       <group ref={truck}>
-        <Truck />
+        <Truck doors={() => truckDoors(progress.get())} />
       </group>
+      <Ramp progress={progress} />
       <group ref={parcel}>
-        <group ref={blob} position={[0, 0.004, 0]} rotation={[-Math.PI / 2, 0, 0]}>
-          <mesh>
-            <planeGeometry args={[1.2, 0.9]} />
-            <meshBasicMaterial map={softShadow()} transparent depthWrite={false} />
-          </mesh>
-        </group>
-        <group scale={2.2}>
-          <Parcel />
-        </group>
+        <Carton scale={ROLL_SCALE} centred />
       </group>
+      <Thuds progress={progress} />
+      <RoadDust progress={progress} />
+      <mesh ref={ripple} position={[rest.x, rest.y + 0.008, rest.z]} rotation={[-Math.PI / 2, 0, 0]} visible={false}>
+        <ringGeometry args={[0.52, 0.58, 80]} />
+        <meshBasicMaterial color="#ffd58a" transparent depthWrite={false} blending={AdditiveBlending} />
+      </mesh>
     </group>
   )
 }

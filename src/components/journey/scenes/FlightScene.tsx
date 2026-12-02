@@ -3,22 +3,25 @@ import { useFrame } from '@react-three/fiber'
 import type { MotionValue } from 'motion/react'
 import {
   BufferGeometry, Color, DoubleSide, Float32BufferAttribute, MathUtils,
-  ShaderMaterial, SphereGeometry, Sprite, SpriteMaterial, Vector3, type Group,
+  Matrix4, Quaternion, ShaderMaterial, SphereGeometry, Sprite, SpriteMaterial, Vector3, type Group,
 } from 'three'
 import { T } from '../data'
 import { NOISE_GLSL } from '../lib/sky'
 import { puff } from '../lib/textures'
 import { rng, seg } from '../lib/util'
 import { Aircraft } from '../parts/Aircraft'
-import { Parcel } from '../parts/Parcel'
-import { flightPath } from '../path'
+import { Carton } from '../parts/Carton'
+import { flightPath, flightShot, labelFit } from '../path'
+
+/** The delivery box in the air. */
+const BOX_SCALE = 0.52
 
 /** The solid-looking cloud floor far below, with glimpses of land through the gaps. */
 function CloudSea() {
   const material = useMemo(
     () =>
       new ShaderMaterial({
-        uniforms: { time: { value: 0 }, horizon: { value: new Color('#b7d4ee') } },
+        uniforms: { time: { value: 0 }, horizon: { value: new Color('#f0b49a') } },
         vertexShader: /* glsl */ `
           varying vec3 vW;
           void main() {
@@ -35,10 +38,10 @@ function CloudSea() {
             vec2 p = vW.xz * 0.065 + vec2(time * 0.012, 0.0);
             float n = mFbm(p + mFbm(p * 1.9) * 0.9);
             float lightSide = mFbm(p + mFbm(p * 1.9) * 0.9 + vec2(0.09, 0.11));
-            vec3 cloud = mix(vec3(0.34, 0.46, 0.66), vec3(0.93, 0.9, 0.86), clamp(0.55 + (n - lightSide) * 5.5, 0.0, 1.0));
+            vec3 cloud = mix(vec3(0.19, 0.2, 0.4), vec3(1.0, 0.68, 0.52), clamp(0.5 + (n - lightSide) * 6.0, 0.0, 1.0));
             float ground = mFbm(vW.xz * 0.12 + 11.0);
-            vec3 land = mix(vec3(0.035, 0.11, 0.2), vec3(0.075, 0.18, 0.16), smoothstep(0.42, 0.54, ground));
-            land = mix(land, vec3(0.2, 0.23, 0.16), smoothstep(0.55, 0.68, mFbm(vW.xz * 0.31)) * smoothstep(0.46, 0.56, ground));
+            vec3 land = mix(vec3(0.03, 0.055, 0.14), vec3(0.07, 0.1, 0.12), smoothstep(0.42, 0.54, ground));
+            land = mix(land, vec3(0.17, 0.13, 0.12), smoothstep(0.55, 0.68, mFbm(vW.xz * 0.31)) * smoothstep(0.46, 0.56, ground));
             vec3 col = mix(land, cloud, smoothstep(0.36, 0.56, n));
             float dist = length(vW.xz - cameraPosition.xz);
             col = mix(col, horizon, smoothstep(30.0, 230.0, dist));
@@ -64,7 +67,7 @@ function CloudBanks() {
   const sprites = useMemo(() => {
     const r = rng(61)
     const materials = [0, 1, 2, 3].map(
-      (i) => new SpriteMaterial({ map: puff(i), transparent: true, depthWrite: false, opacity: 0.92, rotation: (i - 1.5) * 0.08 }),
+      (i) => new SpriteMaterial({ map: puff(i), color: ['#ffd3bd', '#f5c4bb', '#ffdcc4', '#e3bcc9'][i], transparent: true, depthWrite: false, opacity: 0.9, rotation: (i - 1.5) * 0.08 }),
     )
     const banks: [number, number, number, number][] = [
       [-17, -2.5, -13, 4.2], [-6, -6.5, -9, 3.6], [4, -3.8, -17, 4.8], [14, -1.4, -14, 3.8], [23, -5, -10, 3.4],
@@ -90,6 +93,39 @@ function CloudBanks() {
         <primitive key={s.uuid} object={s} />
       ))}
     </>
+  )
+}
+
+/** Thin wisps close to the camera, whipping past to give a sense of speed. */
+function Wisps({ progress }: { progress: MotionValue<number> }) {
+  const group = useRef<Group>(null)
+  const { sprites, look } = useMemo(() => {
+    const r = rng(97)
+    const look = new SpriteMaterial({ map: puff(3), color: '#ffe3d2', transparent: true, depthWrite: false, opacity: 0 })
+    const sprites = Array.from({ length: 18 }, () => {
+      const sprite = new Sprite(look)
+      const size = 0.9 + r() * 1.9
+      sprite.scale.set(size * 2.6, size * 0.55, 1)
+      return { sprite, y: -1.9 + r() * 5.4, z: r() < 0.72 ? -3.4 + r() * 2.2 : 2.3 + r() * 2.4, start: r() * 34, speed: 9 + r() * 9 }
+    })
+    return { sprites, look }
+  }, [])
+  useFrame(({ clock }) => {
+    const p = progress.get()
+    const { planeX } = flightPath(p)
+    sprites.forEach((w) => {
+      const along = (w.start + clock.elapsedTime * w.speed) % 34
+      w.sprite.position.set(planeX + 17 - along, w.y, w.z)
+    })
+    // they clear away as the box comes up to the lens
+    look.opacity = 0.17 * (1 - seg(p, T.floatAt - 0.01, T.floatAt + 0.02))
+  })
+  return (
+    <group ref={group}>
+      {sprites.map(({ sprite }) => (
+        <primitive key={sprite.uuid} object={sprite} />
+      ))}
+    </group>
   )
 }
 
@@ -130,7 +166,7 @@ function Parachute() {
     const points: number[] = []
     for (let i = 0; i < gores; i++) {
       const a = (i / gores) * Math.PI * 2
-      points.push(Math.cos(a) * rim, rimY, Math.sin(a) * rim, Math.cos(a) > 0 ? 0.36 : -0.36, -0.9, Math.sin(a) > 0 ? 0.26 : -0.26)
+      points.push(Math.cos(a) * rim, rimY, Math.sin(a) * rim, Math.cos(a) > 0 ? 0.33 : -0.33, -0.9, Math.sin(a) > 0 ? 0.33 : -0.33)
     }
     const lines = new BufferGeometry()
     lines.setAttribute('position', new Float32BufferAttribute(points, 3))
@@ -165,26 +201,68 @@ export function FlightScene({ progress }: { progress: MotionValue<number> }) {
     )
   }, [])
 
-  useFrame(({ clock }) => {
+  const steer = useMemo(
+    () => ({
+      matrix: new Matrix4(), turn: new Quaternion(), lens: new Quaternion(), face: new Vector3(),
+      // middle of the labelled side of the box, measured from the drop group
+      label: new Vector3(-0.19, -0.092, 0.377), up: new Vector3(0, 1, 0),
+    }),
+    [],
+  )
+
+  useFrame(({ clock, size }) => {
     const p = progress.get()
     const t = clock.elapsedTime
     const f = flightPath(p)
     const body = plane.current!
     body.position.set(f.planeX, 1.35 + Math.sin(t * 1.2) * 0.07, 0)
     body.rotation.set(0.07 + Math.sin(t * 0.8) * 0.018, -0.42, 0.035 + seg(p, T.drop - 0.04, T.drop + 0.03) * 0.05)
+    // lighter without its load, it banks away and climbs out of the shot
+    const gone = seg(p, T.drop + 0.008, T.planeEnd - 0.02)
+    body.position.y += gone * gone * 0.85
+    body.rotation.x -= gone * 0.34
+    body.rotation.z += gone * 0.13
     drift.current!.position.x = -f.fly * 7
     const out = seg(p, T.drop - 0.008, T.drop + 0.012)
     const d = drop.current!
     d.visible = out > 0.001
     d.position.copy(f.box)
     d.scale.setScalar(MathUtils.lerp(0.35, 1, out))
-    d.rotation.set(Math.sin(t * 1.9) * 0.05, -0.45 + f.fall * 0.9, Math.sin(f.fall * 11) * 0.11)
-    chute.current!.scale.setScalar(Math.max(0.001, seg(p, T.drop + 0.014, T.drop + 0.04)))
+    // it tumbles for a beat, the canopy catches it, and it swings like a pendulum until it settles
+    const opening = MathUtils.clamp((p - T.drop - 0.011) / 0.03, 0, 1)
+    const loose = seg(p, T.drop, T.drop + 0.009) * (1 - seg(p, T.drop + 0.012, T.drop + 0.026))
+    const swung = MathUtils.clamp((p - T.drop - 0.022) / 0.062, 0, 1)
+    const swing = Math.sin(swung * Math.PI * 3) * (1 - swung) ** 1.5
+    d.rotation.set(
+      Math.sin(t * 1.9) * 0.05 + loose * 0.5,
+      -0.45 + f.fall * 0.9,
+      Math.sin(f.fall * 11) * 0.07 + swing * 0.36 - loose * 0.4,
+    )
+    const float = seg(p, T.floatAt, T.planeEnd - 0.012)
+    if (float > 0) {
+      const { pos, look } = flightShot(p, size.width / size.height)
+      steer.lens.setFromRotationMatrix(steer.matrix.lookAt(pos, look, steer.up))
+      // where the label is now, and where it must end up: dead ahead, close enough to fill the frame
+      const now = steer.face.copy(steer.label).applyQuaternion(d.quaternion).add(d.position).sub(pos)
+      const away = now.length()
+      const ahead = look.sub(pos).normalize()
+      now.normalize().lerp(ahead, seg(float, 0, 0.72)).normalize()
+      // shrinking the distance by ratios makes it swell at a steady, floating pace
+      now.multiplyScalar(away * Math.pow((0.52 * labelFit(size.width / size.height)) / away, float)).add(pos)
+      d.quaternion.slerp(steer.turn.copy(steer.lens), seg(float, 0, 0.82))
+      d.position.copy(steer.label).applyQuaternion(d.quaternion).multiplyScalar(-1).add(now)
+    }
+    // the canopy streams out long and thin, then bursts wide with a little overshoot
+    const wide = opening > 0 ? 1 + 2.9 * (opening - 1) ** 3 + 1.9 * (opening - 1) ** 2 : 0
+    const breathe = 1 + Math.sin(t * 3.1) * 0.016
+    const spread = Math.max(0.001, (0.16 * Math.min(1, opening * 5) + 0.84 * wide) * breathe)
+    chute.current!.scale.set(spread, Math.max(0.001, Math.min(1, opening * 4) * MathUtils.lerp(1.75, 1, seg(opening, 0.25, 1))), spread)
   })
 
   return (
     <group>
       <CloudSea />
+      <Wisps progress={progress} />
       <group ref={drift}>
         <CloudBanks />
       </group>
@@ -195,8 +273,8 @@ export function FlightScene({ progress }: { progress: MotionValue<number> }) {
         ))}
       </group>
       <group ref={drop}>
-        <group position={[0, -0.28, 0]} scale={2.5}>
-          <Parcel />
+        <group position={[0, -0.1, 0]} rotation={[0, -Math.PI / 2, 0]} scale={BOX_SCALE}>
+          <Carton centred />
         </group>
         <group ref={chute} position={[0, 0.18, 0]}>
           <Parachute />

@@ -1,206 +1,133 @@
 import { useMemo, useRef } from 'react'
 import { useFrame } from '@react-three/fiber'
-import { ExtrudeGeometry, Shape, type Group } from 'three'
-import { decal, softShadow } from '../lib/textures'
-import { Solid } from './Solid'
+import { useGLTF } from '@react-three/drei'
+import { Matrix4, MeshPhysicalMaterial, type BufferGeometry, type Group, type MeshStandardMaterial } from 'three'
+import { pieces } from '../lib/model'
+import { softShadow, truckSide } from '../lib/textures'
+import { Cargo } from './Cargo'
 
-/** Extrudes a side profile into a body panel whose rounded edges stay inside the outline. */
-function panel(shape: Shape, width: number, bevel: number) {
-  const g = new ExtrudeGeometry(shape, {
-    depth: width - bevel * 2, bevelThickness: bevel, bevelSize: bevel, bevelOffset: -bevel, bevelSegments: 6, curveSegments: 24,
-  })
-  g.translate(0, 0, -(width - bevel * 2) / 2)
-  return g
+/* "Truck" by ROY (CC BY 4.0), shortened into a delivery truck and repainted; its load box is replaced. See docs/CREDITS.md. */
+const MODEL = '/models/delivery-truck.glb'
+const SIZE = 0.34
+/** The cargo body is squeezed behind this line (model units, +z is the nose). */
+const CAB_BACK = 4.45
+const SQUEEZE = 0.52
+const TYRE = 0.695 * SIZE
+/** Stands the truck on its wheels, centred, with its nose toward +x. */
+const PLACE = new Matrix4()
+  .makeScale(SIZE, SIZE, SIZE)
+  .multiply(new Matrix4().makeRotationY(Math.PI / 2))
+  .multiply(new Matrix4().makeTranslation(0, 2.29, -3.01))
+
+const PAINT: Record<string, ConstructorParameters<typeof MeshPhysicalMaterial>[0]> = {
+  bodycolour: { color: '#f1e9d8', roughness: 0.4, metalness: 0.05, clearcoat: 0.7, clearcoatRoughness: 0.25 },
+  head_paint: { color: '#0e5b55', roughness: 0.28, metalness: 0.35, clearcoat: 1, clearcoatRoughness: 0.1 },
+  glass: { color: '#0c1a22', roughness: 0.05, metalness: 0.9, clearcoat: 1 },
+  windglass: { color: '#10222c', roughness: 0.04, metalness: 0.9, clearcoat: 1 },
+  full_glass: { color: '#10222c', roughness: 0.04, metalness: 0.9, clearcoat: 1 },
+  light_emit: { color: '#fff4d8', emissive: '#ffe0a0', emissiveIntensity: 2.4 },
 }
 
-function cabShape() {
-  const s = new Shape()
-  s.moveTo(-0.05, 0.4)
-  s.lineTo(0.84, 0.4)
-  s.absarc(1.25, 0.34, 0.415, Math.PI - 0.146, 0.146, true)
-  s.lineTo(1.82, 0.4)
-  s.quadraticCurveTo(1.9, 0.42, 1.9, 0.54)
-  s.lineTo(1.87, 0.74)
-  s.quadraticCurveTo(1.85, 0.88, 1.66, 0.91)
-  s.lineTo(1.18, 0.98)
-  s.lineTo(0.84, 1.42)
-  s.quadraticCurveTo(0.77, 1.52, 0.63, 1.53)
-  s.lineTo(0.1, 1.53)
-  s.quadraticCurveTo(-0.05, 1.52, -0.05, 1.37)
-  s.closePath()
-  return s
+type Part = { geometry: BufferGeometry; material: MeshStandardMaterial }
+
+function build(parts: ReturnType<typeof pieces>) {
+  const paint = new Map<string, MeshPhysicalMaterial>()
+  const finish = (material: MeshStandardMaterial) => {
+    const look = PAINT[material.name]
+    if (!look) return material
+    let made = paint.get(material.name)
+    if (!made) {
+      made = new MeshPhysicalMaterial(look)
+      paint.set(material.name, made)
+    }
+    return made
+  }
+  const body: Part[] = []
+  const front: Part[] = []
+  const rear: Part[] = []
+  for (const { geometry, material, path } of parts) {
+    const mine = geometry.clone()
+    const part = { geometry: mine, material: finish(material) }
+    const box = geometry.boundingBox!
+    const middle = (box.min.z + box.max.z) / 2
+    if (path.some((name) => name.startsWith('wheels_'))) {
+      // keep one front axle and one rear axle, and bring the rear one forward
+      if (middle > 4.5) front.push(part)
+      else if (middle < -1.5 && middle > -3.2) {
+        mine.translate(0, 0, 2.65)
+        rear.push(part)
+      }
+    } else {
+      if (material.name === 'bodycolour') continue // the load space is built in Cargo, so it can open
+      if (path.some((name) => name.startsWith('Truck_body'))) {
+        if (['tyres', 'wheels', 'wheel_hub'].includes(material.name)) continue // the spare wheel
+        const at = mine.attributes.position
+        for (let i = 0; i < at.count; i++) {
+          const z = at.getZ(i)
+          if (z < CAB_BACK) at.setZ(i, CAB_BACK + (z - CAB_BACK) * SQUEEZE)
+        }
+      }
+      body.push(part)
+    }
+  }
+  for (const part of body) part.geometry.applyMatrix4(PLACE)
+  const axle = (wheels: Part[], z: number) => {
+    // turn each pair about its own axle
+    const centre = { x: (z - 3.01) * SIZE, y: (-1.595 + 2.29) * SIZE }
+    for (const part of wheels) part.geometry.applyMatrix4(PLACE).translate(-centre.x, -centre.y, 0)
+    return { wheels, at: [centre.x, centre.y, 0] as [number, number, number] }
+  }
+  return { body, axles: [axle(front, 5.73), axle(rear, 0.2)] }
 }
 
-function bedShape() {
-  const s = new Shape()
-  s.moveTo(-1.72, 0.44)
-  s.lineTo(-1.5, 0.4)
-  s.absarc(-1.09, 0.34, 0.415, Math.PI - 0.146, 0.146, true)
-  s.lineTo(-0.08, 0.4)
-  s.lineTo(-0.08, 0.92)
-  s.lineTo(-1.66, 0.92)
-  s.quadraticCurveTo(-1.73, 0.91, -1.73, 0.83)
-  s.closePath()
-  return s
-}
-
-function glassShape() {
-  const s = new Shape()
-  s.moveTo(0.1, 1.02)
-  s.lineTo(1.04, 1.02)
-  s.lineTo(0.77, 1.38)
-  s.quadraticCurveTo(0.73, 1.43, 0.65, 1.435)
-  s.lineTo(0.16, 1.435)
-  s.quadraticCurveTo(0.1, 1.43, 0.1, 1.37)
-  s.closePath()
-  return s
-}
-
-function Paint({ color = '#c9462f' }: { color?: string }) {
-  return <meshPhysicalMaterial color={color} roughness={0.34} metalness={0.45} clearcoat={1} clearcoatRoughness={0.1} />
-}
-
-const Chrome = () => <meshStandardMaterial color="#dfe3e6" metalness={1} roughness={0.2} />
-const Glass = () => <meshPhysicalMaterial color="#0d1c24" metalness={0.9} roughness={0.06} clearcoat={1} envMapIntensity={1.5} />
-
-function Wheel({ x, z }: { x: number; z: number }) {
-  const face = z > 0 ? 1 : -1
-  return (
-    <group position={[x, 0.335, z]}>
-      <group name="spin">
-        <mesh castShadow>
-          <torusGeometry args={[0.245, 0.09, 20, 48]} />
-          <meshStandardMaterial color="#17181a" roughness={0.92} />
-        </mesh>
-        <mesh rotation={[Math.PI / 2, 0, 0]}>
-          <cylinderGeometry args={[0.2, 0.2, 0.13, 40]} />
-          <meshStandardMaterial color="#232528" roughness={0.7} metalness={0.4} />
-        </mesh>
-        <mesh position={[0, 0, face * 0.07]}>
-          <torusGeometry args={[0.172, 0.018, 12, 48]} />
-          <Chrome />
-        </mesh>
-        {[0, 1, 2, 3, 4].map((i) => (
-          <group key={i} rotation={[0, 0, (i / 5) * Math.PI * 2]}>
-            <mesh position={[0, 0.085, face * 0.075]}>
-              <boxGeometry args={[0.042, 0.17, 0.022]} />
-              <Chrome />
-            </mesh>
-          </group>
-        ))}
-        <mesh position={[0, 0, face * 0.085]} rotation={[Math.PI / 2, 0, 0]}>
-          <cylinderGeometry args={[0.052, 0.058, 0.04, 24]} />
-          <Chrome />
-        </mesh>
-      </group>
-    </group>
-  )
-}
-
-/** A pickup truck carrying the box. Its nose points toward +x. */
-export function Truck() {
+/** The Marlowby delivery truck. Its nose points toward +x. */
+export function Truck({ doors }: { doors: () => number }) {
+  const { scene } = useGLTF(MODEL)
   const root = useRef<Group>(null)
-  const geo = useMemo(
-    () => ({ cab: panel(cabShape(), 1.3, 0.085), bed: panel(bedShape(), 0.11, 0.035), glass: panel(glassShape(), 1.312, 0.004) }),
-    [],
-  )
+  const wheels = useRef<(Group | null)[]>([])
+  const { body, axles } = useMemo(() => build(pieces(scene)), [scene])
 
   // wheels turn by however far the truck has actually moved
   useFrame(() => {
     const parent = root.current?.parent
     if (!parent) return
-    root.current!.children.forEach((child) => {
-      const spin = child.getObjectByName('spin')
-      if (spin) spin.rotation.z = -parent.position.x / 0.335
+    wheels.current.forEach((wheel) => {
+      if (wheel) wheel.rotation.z = -parent.position.x / TYRE
     })
   })
 
   return (
     <group ref={root}>
-      <mesh position={[0.05, 0.012, 0]} rotation={[-Math.PI / 2, 0, 0]}>
-        <planeGeometry args={[4.6, 2.1]} />
+      <mesh position={[0, 0.014, 0]} rotation={[-Math.PI / 2, 0, 0]}>
+        <planeGeometry args={[4.5, 1.9]} />
         <meshBasicMaterial map={softShadow()} transparent depthWrite={false} />
       </mesh>
-      <mesh geometry={geo.cab} castShadow receiveShadow>
-        <Paint />
-      </mesh>
-      <mesh geometry={geo.glass}>
-        <Glass />
-      </mesh>
-      {/* windscreen */}
-      <mesh position={[1.018, 1.202, 0]} rotation={[0, 0, 0.658]}>
-        <boxGeometry args={[0.012, 0.5, 1.1]} />
-        <Glass />
-      </mesh>
-      {/* door seams, handles and lettering */}
-      {[1, -1].map((s) => (
-        <group key={s} position={[0, 0, s * 0.653]}>
-          <mesh position={[0.62, 1.2, s * 0.006]}>
-            <boxGeometry args={[0.035, 0.44, 0.006]} />
-            <Paint />
-          </mesh>
-          {[0.1, 0.84].map((x) => (
-            <mesh key={x} position={[x, 0.74, 0]}>
-              <boxGeometry args={[0.007, 0.52, 0.003]} />
-              <meshStandardMaterial color="#511a10" />
-            </mesh>
+      {body.map((part, i) => (
+        <mesh key={i} geometry={part.geometry} material={part.material} castShadow receiveShadow />
+      ))}
+      <Cargo doors={doors} />
+      {axles.map((axle, a) => (
+        <group
+          key={a}
+          position={axle.at}
+          ref={(group) => {
+            wheels.current[a] = group
+          }}
+        >
+          {axle.wheels.map((part, i) => (
+            <mesh key={i} geometry={part.geometry} material={part.material} castShadow />
           ))}
-          <mesh position={[0.22, 0.9, s * 0.012]}>
-            <boxGeometry args={[0.13, 0.028, 0.02]} />
-            <Chrome />
-          </mesh>
-          <mesh position={[0.47, 0.7, s * 0.006]} rotation={[0, s > 0 ? 0 : Math.PI, 0]}>
-            <planeGeometry args={[0.68, 0.128]} />
-            <meshStandardMaterial map={decal('MARLOWBY', '#fdf1da')} transparent roughness={0.4} />
-          </mesh>
-          <mesh position={[1.1, 1.05, s * 0.09]} castShadow>
-            <boxGeometry args={[0.07, 0.15, 0.11]} />
-            <Paint />
-          </mesh>
         </group>
       ))}
-
-      {/* cargo bed */}
-      {[0.595, -0.595].map((z) => (
-        <group key={z}>
-          <mesh geometry={geo.bed} position={[0, 0, z]} castShadow receiveShadow>
-            <Paint />
-          </mesh>
-          <Solid size={[1.66, 0.035, 0.12]} at={[-0.89, 0.935, z]} radius={0.015} color="#2a2f31" rough={0.45} metal={0.6} />
-        </group>
+      {/* lettering on both sides of the cargo box */}
+      {[1, -1].map((side) => (
+        <mesh key={side} position={[(1.12 - 3.01) * SIZE, (0.78 + 2.29) * SIZE, side * 0.4875]} rotation={[0, side > 0 ? 0 : Math.PI, 0]}>
+          <planeGeometry args={[5.7 * SIZE, 2.1 * SIZE]} />
+          <meshStandardMaterial map={truckSide()} transparent roughness={0.4} polygonOffset polygonOffsetFactor={-4} />
+        </mesh>
       ))}
-      <Solid size={[1.62, 0.07, 1.14]} at={[-0.89, 0.55, 0]} color="#25282a" rough={0.8} metal={0.3} />
-      {[-0.4, -0.2, 0, 0.2, 0.4].map((z) => (
-        <Solid key={z} size={[1.55, 0.014, 0.05]} at={[-0.9, 0.59, z]} color="#3b4043" rough={0.55} metal={0.6} />
-      ))}
-      <mesh position={[-1.69, 0.72, 0]} castShadow>
-        <boxGeometry args={[0.07, 0.36, 1.12]} />
-        <Paint />
-      </mesh>
-      <mesh position={[-0.1, 0.72, 0]} castShadow>
-        <boxGeometry args={[0.06, 0.36, 1.12]} />
-        <Paint />
-      </mesh>
-      <Solid size={[3.2, 0.14, 0.86]} at={[0.08, 0.38, 0]} radius={0.04} color="#16191b" rough={0.8} />
-
-      {/* bumpers, grille and lights */}
-      <Solid size={[0.14, 0.15, 1.34]} at={[1.9, 0.43, 0]} radius={0.05} color="#cfd4d8" metal={1} rough={0.24} />
-      <Solid size={[0.12, 0.13, 1.34]} at={[-1.78, 0.45, 0]} radius={0.045} color="#cfd4d8" metal={1} rough={0.24} />
-      <Solid size={[0.03, 0.2, 0.62]} at={[1.885, 0.66, 0]} radius={0.012} color="#15181a" metal={0.7} rough={0.4} />
-      {[0.6, 0.66, 0.72].map((y) => (
-        <Solid key={y} size={[0.015, 0.018, 0.58]} at={[1.905, y, 0]} color="#dfe3e6" metal={1} rough={0.2} />
-      ))}
-      {[0.45, -0.45].map((z) => (
-        <Solid key={z} size={[0.05, 0.12, 0.2]} at={[1.855, 0.7, z]} radius={0.022} color="#fff6dd" glow="#ffe2a3" glowPower={2.6} />
-      ))}
-      {[0.56, -0.56].map((z) => (
-        <Solid key={z} size={[0.04, 0.2, 0.09]} at={[-1.74, 0.76, z]} radius={0.018} color="#8d140c" glow="#ff2a14" glowPower={2.4} />
-      ))}
-
-      <Wheel x={1.25} z={0.6} />
-      <Wheel x={1.25} z={-0.6} />
-      <Wheel x={-1.09} z={0.6} />
-      <Wheel x={-1.09} z={-0.6} />
     </group>
   )
 }
+
+useGLTF.preload(MODEL)

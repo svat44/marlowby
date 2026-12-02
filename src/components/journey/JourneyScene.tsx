@@ -3,30 +3,39 @@ import { Canvas, useFrame, useThree } from '@react-three/fiber'
 import { PerformanceMonitor } from '@react-three/drei'
 import type { MotionValue } from 'motion/react'
 import {
-  ACESFilmicToneMapping, CatmullRomCurve3, Color, DirectionalLight, FogExp2, HemisphereLight, MathUtils, Mesh,
-  PCFSoftShadowMap, PMREMGenerator, PointLight, SphereGeometry, Vector3, type Group,
+  ACESFilmicToneMapping, AdditiveBlending, Color, DirectionalLight, Euler, FogExp2, HemisphereLight, MathUtils, Mesh,
+  PCFSoftShadowMap, PMREMGenerator, PointLight, Quaternion, SphereGeometry, SpotLight, Vector3, WebGLRenderTarget, type Camera, type Group,
+  type MeshBasicMaterial, type PerspectiveCamera, type Scene, type Texture, type WebGLRenderer,
 } from 'three'
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js'
-import { T } from './data'
-import { Effects, type Glow } from './lib/Effects'
+import { CITIES, T } from './data'
+import { Effects, type Glow, type Sunbeams, type Veil } from './lib/Effects'
+import { cloudPop } from './lib/cloudPop'
+import { cityStream } from './lib/stream'
+import { softDot } from './lib/textures'
 import { skyMaterial, skyReflections, type SkyLook } from './lib/sky'
 import { seg, v, type V3 } from './lib/util'
-import { Parcel } from './parts/Parcel'
-import { flightPath, streetBox, truckX } from './path'
-import { CityScene } from './scenes/CityScene'
+import { Carton } from './parts/Carton'
+import { AVENUE_DIR, cityShot, flightShot, LANE, streetShot, truckDoors, truckX } from './path'
+import { CITY_LIGHT } from './lib/city/field'
+import { CITY_SUN, CityScene } from './scenes/CityScene'
 import { FlightScene } from './scenes/FlightScene'
-import { BOX_X, RoomScene } from './scenes/RoomScene'
+import { opening, RevealScene, type Reveal } from './scenes/RevealScene'
+import { BOX_X, lampOn, RoomScene, TABLE_TOP } from './scenes/RoomScene'
 import { StreetScene } from './scenes/StreetScene'
 
-/* DRAFT: all scenery is generated in code. The team's Blender models can replace any part of it. */
+/* DRAFT. The downloaded models, and what was changed in each, are listed in docs/CREDITS.md. */
+
+const sunWay = new Vector3(...CITY_SUN).normalize()
+const sunSpot = new Vector3()
 
 const SKIES: SkyLook[] = [
-  // golden hour over the city
-  { top: '#1d2f63', mid: '#7a679c', horizon: '#ffae72', below: '#4a2f35', sun: '#ffb45e', sunDir: [-0.46, 0.1, -0.88], glow: 0.85, cloud: '#ff9f8a', cloudAmount: 0.75 },
-  // high above the clouds
-  { top: '#1c56a8', mid: '#6fabe0', horizon: '#dcecf8', below: '#a9c4dc', sun: '#fff1d0', sunDir: [0.45, 0.42, -0.79], glow: 0.35, cloud: '#ffffff', cloudAmount: 0.55 },
-  // late afternoon on a quiet street
-  { top: '#4579c2', mid: '#98bfe4', horizon: '#ffdcb4', below: '#6d7a52', sun: '#ffcf8c', sunDir: [-0.7, 0.28, -0.66], glow: 0.55, cloud: '#fff0e0', cloudAmount: 0.65 },
+  // golden hour over the city, the sun going down beyond downtown
+  { top: '#1d2f63', mid: '#7a679c', horizon: '#ffae72', below: '#4a2f35', sun: '#ffb45e', sunDir: CITY_SUN, glow: 0.85, cloud: '#ff9f8a', cloudAmount: 0.75 },
+  // sunset, high above the clouds
+  { top: '#17336b', mid: '#6d79b4', horizon: '#ffc093', below: '#7c6c8c', sun: '#ffd199', sunDir: [0.5, 0.17, -0.85], glow: 0.8, cloud: '#ffb7a0', cloudAmount: 0.7 },
+  // golden hour on a quiet street
+  { top: '#2f4f93', mid: '#8f8fc0', horizon: '#ffb782', below: '#5f5a44', sun: '#ffbe73', sunDir: [-0.68, 0.19, -0.7], glow: 0.85, cloud: '#ffab93', cloudAmount: 0.75 },
 ]
 
 type Look = {
@@ -40,25 +49,87 @@ type Look = {
 }
 
 const LOOKS: Look[] = [
-  { fog: ['#c98872', 0.0082], sun: ['#ffac62', 3.4, [-0.82, 0.4, -0.36]], hemi: ['#93a2ea', '#4a2c20', 1.0], environment: 0.95, exposure: 0.88, glow: { strength: 0.3, radius: 0.5, threshold: 1.15 }, shadow: 6 },
-  { fog: ['#c4dcf0', 0.0052], sun: ['#fff0d4', 2.8, [0.45, 0.75, 0.5]], hemi: ['#cfe6ff', '#6f7f9c', 0.75], environment: 0.7, exposure: 0.84, glow: { strength: 0.14, radius: 0.4, threshold: 1.1 }, shadow: 8 },
-  { fog: ['#ecd2b8', 0.011], sun: ['#ffd09a', 3.5, [-0.5, 0.62, 0.6]], hemi: ['#bcd4ff', '#6b5c3a', 0.95], environment: 0.75, exposure: 1.02, glow: { strength: 0.26, radius: 0.42, threshold: 1.05 }, shadow: 11 },
-  { fog: ['#0d2b29', 0], sun: ['#ffdcae', 1.75, [-0.62, 0.7, 0.42]], hemi: ['#ffeeda', '#24160c', 0.42], environment: 0.3, exposure: 0.92, glow: { strength: 0.2, radius: 0.45, threshold: 1.15 }, shadow: 6 },
+  { fog: ['#c4887a', 0.0041], sun: ['#ffa656', 5.2, CITY_LIGHT], hemi: ['#9c9cda', '#5e382a', 1.3], environment: 1.0, exposure: 1.0, glow: { strength: 0.34, radius: 0.55, threshold: 1.08, shadows: [0.9, 0.98, 1.1], lights: [1.07, 1.0, 0.92], streak: 0.2 }, shadow: 6 },
+  { fog: ['#2a3560', 0], sun: ['#ffd6ad', 2.6, [-0.4, 0.75, -0.5]], hemi: ['#b9c4ff', '#8a6a78', 1.0], environment: 0.85, exposure: 0.9, glow: { strength: 0.2, radius: 0.5, threshold: 1.1, shadows: [0.93, 0.98, 1.1], lights: [1.05, 1.0, 0.95], streak: 0.16 }, shadow: 8 },
+  { fog: ['#e8ad8a', 0.011], sun: ['#ffb873', 4.1, [-0.62, 0.4, 0.56]], hemi: ['#9fb4ff', '#5c4a34', 0.9], environment: 0.7, exposure: 0.98, glow: { strength: 0.34, radius: 0.5, threshold: 0.98, shadows: [0.91, 0.98, 1.09], lights: [1.07, 1.0, 0.91], streak: 0.24 }, shadow: 11 },
+  // home in the evening: the whole room can be seen, and the three boxes are still the brightest things in it
+  { fog: ['#0d0c0f', 0], sun: ['#ffd3a6', 1.35, [-0.55, 0.72, 0.48]], hemi: ['#d3d9ff', '#4a2e1c', 1.25], environment: 0.62, exposure: 1.06, glow: { strength: 0.3, radius: 0.6, threshold: 1.04, shadows: [0.93, 0.98, 1.07], lights: [1.07, 1.0, 0.91], streak: 0.1 }, shadow: 6 },
+  // nothing but the box
+  { fog: ['#020506', 0.075], sun: ['#aebfff', 0.14, [-0.5, 0.75, 0.45]], hemi: ['#6f86a8', '#0c0806', 0.1], environment: 0.12, exposure: 1.0, glow: { strength: 0.26, radius: 0.6, threshold: 1.02, shadows: [0.9, 0.99, 1.07], lights: [1.08, 1.0, 0.9], streak: 0.12 }, shadow: 4 },
 ]
 
-type StageProps = { progress: MotionValue<number>; picked: number | null; onPick: (i: number) => void }
+type StageProps = {
+  progress: MotionValue<number>
+  picked: number | null
+  focus: { current: number | null }
+  onPick: (i: number) => void
+  onReady: () => void
+}
 
-function Stage({ progress, picked, onPick }: StageProps) {
+function warmUp(gl: WebGLRenderer, scene: Scene, camera: Camera) {
+  const buffer = new WebGLRenderTarget(4, 4)
+  gl.setRenderTarget(buffer)
+  gl.compile(scene, camera)
+  gl.setRenderTarget(null)
+  buffer.dispose()
+  const sent = new Set<Texture>()
+  scene.traverse((o) => {
+    const own = (o as Mesh).material
+    for (const material of Array.isArray(own) ? own : own ? [own] : [])
+      for (const value of Object.values(material)) {
+        const texture = value as Texture | null
+        if (!texture?.isTexture || !texture.image || sent.has(texture)) continue
+        sent.add(texture)
+        gl.initTexture(texture)
+      }
+  })
+}
+
+/** Up to 1 between `a` and `b`, holds until `c`, and back down by `d`. */
+const swell = (p: number, a: number, b: number, c: number, d: number) => seg(p, a, b) * (1 - seg(p, c, d))
+
+function Stage({ progress, picked, focus, onPick, onReady }: StageProps) {
   const gl = useThree((s) => s.gl)
-  const sets = [useRef<Group>(null), useRef<Group>(null), useRef<Group>(null), useRef<Group>(null)]
+  const sets = [useRef<Group>(null), useRef<Group>(null), useRef<Group>(null), useRef<Group>(null), useRef<Group>(null)]
+  const stage = useRef<Reveal>({ city: null, t: 0, fade: 1 })
+  const hover = useRef<number | null>(null)
+  const calm = useMemo(() => window.matchMedia('(prefers-reduced-motion: reduce)').matches, [])
   const dome = useRef<Mesh>(null)
   const hero = useRef<Group>(null)
   const lastSet = useRef(-1)
   const warmed = useRef(false)
   const roll = useRef(0)
   const glow = useRef<Glow>({ ...LOOKS[0].glow })
+  const rush = useRef(0)
+  const veil = useRef<Veil>({ amount: 0, zoom: 0, light: 0, cloth: 0 })
+  const sunbeams = useRef<Sunbeams>({ x: 0.5, y: 0.5, amount: 0 })
+  /** Seconds since the first picture, for the opening move. */
+  const since = useRef(0)
+  /** Seconds since walking into the room, for the lights coming up. */
+  const arrived = useRef(0)
+  const mouse = useRef({ x: 0, y: 0 })
+  const sway = useRef({ x: 0, y: 0 })
+  const stream = useMemo(cityStream, [])
+  const clouds = useMemo(cloudPop, [])
+  const glint = useRef<Mesh>(null)
+  const mouth = useMemo(() => new Vector3(), [])
+
+  // the camera leans a little toward the pointer, so the scenes feel like places you can peer into
+  useEffect(() => {
+    if (calm) return
+    const move = (e: PointerEvent) => {
+      if (e.pointerType !== 'mouse') return
+      mouse.current.x = (e.clientX / window.innerWidth) * 2 - 1
+      mouse.current.y = (e.clientY / window.innerHeight) * 2 - 1
+    }
+    window.addEventListener('pointermove', move, { passive: true })
+    return () => window.removeEventListener('pointermove', move)
+  }, [calm])
+  const lastP = useRef(progress.get())
   const roomCam = useRef({ pos: v(0, 2.7, 7.6), look: v(0, 1.2, 0) })
   const look = useMemo(() => new Vector3(), [])
+  const spin = useMemo(() => new Quaternion(), [])
+  const tilt = useMemo(() => new Euler(), [])
 
   const assets = useMemo(() => {
     const skies = SKIES.map(skyMaterial)
@@ -79,24 +150,53 @@ function Stage({ progress, picked, onPick }: StageProps) {
     sun.shadow.radius = 4
     const hemi = new HemisphereLight()
     const lamps = [new PointLight('#ffbd70', 0, 9, 2), new PointLight('#ffc98a', 0, 9, 2)]
-    return { sun, hemi, lamps }
+    const spots = [0, 1, 2].map(() => new SpotLight('#ffdab0', 0, 14, 0.34, 0.9, 1.3))
+    return { sun, hemi, lamps, spots }
   }, [])
 
-  const flight = useMemo(
-    () => new CatmullRomCurve3([v(0, 2.3, 41), v(0.75, 3.3, 31), v(-0.8, 2.5, 21), v(0.65, 4.2, 11), v(-0.15, 5.8, 2)]),
-    [],
-  )
-
   useFrame(({ camera, scene, size, clock }, dt) => {
-    // Build every shader once up front so later scene changes don't stutter.
+    // Build every shader and send every picture to the graphics card once, up front, so later scene
+    // changes don't stutter. It has to match how frames are really drawn: with fog, into a buffer.
     if (!warmed.current) {
       sets.forEach((s) => (s.current!.visible = true))
-      gl.compile(scene, camera)
+      if (!scene.fog) scene.fog = new FogExp2('#000000', 0)
+      scene.environment = assets.reflections[0]
+      warmUp(gl, scene, camera)
       warmed.current = true
     }
     const p = progress.get()
-    const set = p < T.explainEnd ? 0 : p < T.planeEnd ? 1 : p < T.insideAt ? 2 : 3
+    const step = Math.min(dt, 0.05)
+    // picking a box dips to black, moves it to the empty stage, and starts the clock on its opening
+    const solo = stage.current
+    if (p < T.insideAt) {
+      solo.city = null
+      solo.fade = 1
+    } else if (picked !== solo.city) {
+      solo.fade = calm ? 0 : Math.max(0, solo.fade - step / 0.34)
+      if (solo.fade === 0) {
+        solo.city = picked
+        // with reduced motion the box is simply shown already open
+        solo.t = calm ? 9 : 0
+        roomCam.current.pos.set(0, 2.72, 6.3)
+        roomCam.current.look.set(0, 1.36, 0)
+      }
+    } else {
+      solo.fade = calm ? 1 : Math.min(1, solo.fade + step / 0.6)
+      // real time, so the opening stays in step with the on-screen words on slower computers
+      if (solo.city !== null) solo.t += Math.min(dt, 0.1)
+    }
+    const set = p < T.explainEnd ? 0 : p < T.planeEnd ? 1 : p < T.insideAt ? 2 : solo.city === null ? 3 : 4
     const mood = LOOKS[set]
+    // lights come up one by one as you walk in; they stay up while you open boxes
+    if (set < 3) arrived.current = calm ? 99 : 0
+    else if (p > T.insideAt + 0.014) arrived.current += Math.min(dt, 0.1)
+    // the first picture fades up while the camera eases forward
+    since.current += Math.min(dt, 0.05)
+    if (since.current > 0.2 && since.current - Math.min(dt, 0.05) <= 0.2) onReady()
+    // quick scrolling smears the edges of the frame, the way a moving camera would
+    const pace = Math.abs(p - lastP.current) / Math.max(dt, 1 / 120)
+    lastP.current = p
+    rush.current = MathUtils.damp(rush.current, MathUtils.clamp((pace - 0.04) * 5, 0, 1), 8, step)
 
     if (lastSet.current !== set) {
       lastSet.current = set
@@ -104,22 +204,51 @@ function Stage({ progress, picked, onPick }: StageProps) {
       if (!scene.fog) scene.fog = new FogExp2('#000000', 0)
       ;(scene.fog as FogExp2).color.set(mood.fog[0])
       scene.background = new Color(mood.fog[0])
-      scene.environment = assets.reflections[set]
+      scene.environment = assets.reflections[Math.min(set, 3)]
       scene.environmentIntensity = mood.environment
-      gl.toneMappingExposure = mood.exposure
       Object.assign(glow.current, mood.glow)
       lights.sun.color.set(mood.sun[0])
       lights.sun.intensity = mood.sun[1]
       lights.hemi.color.set(mood.hemi[0])
       lights.hemi.groundColor.set(mood.hemi[1])
       lights.hemi.intensity = mood.hemi[2]
-      lights.lamps[0].position.set(3.05, 1.9, -1.4)
-      lights.lamps[1].position.set(-0.4, 3.4, 1.6)
-      lights.lamps[0].intensity = set === 3 ? 5.5 : 0
-      lights.lamps[1].intensity = set === 3 ? 3.2 : 0
+      const [warm, other] = lights.lamps
+      warm.color.set('#ffbd70')
+      other.color.set('#ffc98a')
+      warm.distance = other.distance = 9
+      warm.position.set(3.05, 1.9, -1.4)
+      other.position.set(-0.4, 3.4, 1.6)
+      warm.intensity = 0
+      other.intensity = 0
+      if (set === 3) {
+        // the lantern at the end of the sofa, and light from the tall window on the other side
+        warm.position.set(-3.9, 1.8, -1.1)
+        warm.distance = other.distance = 13
+        warm.intensity = 14
+        other.position.set(4.2, 3.2, -1.6)
+        other.intensity = 17
+      }
+      lights.spots.forEach((spot, i) => {
+        spot.intensity = 0
+        spot.position.set(BOX_X[i] * 1.06, 4.5, 1.5)
+        spot.target.position.set(BOX_X[i], TABLE_TOP + 0.2, 0)
+        spot.target.updateMatrixWorld()
+      })
       if (set === 2) {
-        lights.lamps[0].position.set(0, 2.1, -4.9)
-        lights.lamps[0].intensity = 5
+        warm.position.set(0, 2.1, -4.9)
+        warm.intensity = 5
+        other.distance = 2.5
+      }
+      if (set === 4) {
+        // the light inside the box, a rim of the city's colour behind, and one spot from above
+        warm.position.set(0, 0.62, 0.2)
+        warm.distance = 5
+        other.position.set(-1.7, 1.9, -1.7)
+        other.color.set(CITIES[solo.city ?? 0].tissue)
+        const key = lights.spots[1]
+        key.position.set(0.5, 5.2, 1.7)
+        key.target.position.set(0, 0.35, 0)
+        key.target.updateMatrixWorld()
       }
       const cam = lights.sun.shadow.camera
       cam.left = cam.bottom = -mood.shadow
@@ -127,110 +256,186 @@ function Stage({ progress, picked, onPick }: StageProps) {
       cam.near = 1
       cam.far = 60
       cam.updateProjectionMatrix()
-      dome.current!.visible = set < 3
+      dome.current!.visible = set <= 2
       // only the street and the room cast shadows, so skip that work elsewhere
       gl.shadowMap.autoUpdate = set >= 2
       gl.shadowMap.needsUpdate = true
       if (set < 3) dome.current!.material = assets.skies[set]
     }
 
+    // each chapter is shot through its own lens, opened up on tall screens to keep the sides in view
+    const lens = camera as PerspectiveCamera
+    const tall = MathUtils.clamp(1.15 / (size.width / size.height), 1, 1.9)
+    const wanted =
+      set === 0 || set === 1
+        ? (2 * Math.atan(Math.tan(MathUtils.degToRad(set === 0 ? 24 : 28)) * Math.pow(tall, set === 0 ? 0.75 : 0.5)) * 180) / Math.PI
+        : [38, 42, 40][set - 2]
+    // nothing in the city comes close to the lens, so it can afford a deeper, steadier depth range
+    const closest = set === 0 ? 0.2 : 0.05
+    if (Math.abs(lens.fov - wanted) > 0.01 || lens.near !== closest) {
+      lens.near = closest
+      lens.fov = wanted
+      lens.updateProjectionMatrix()
+    }
+
+    // clouds close over the city; the white parachute becomes the white of the truck; then warm light at the door
+    // only a thin haze: the billows that pop up do the covering, and should stay in sight
+    const overcast = 0.4 * swell(p, T.explainEnd - 0.01, T.explainEnd - 0.001, T.explainEnd + 0.001, T.explainEnd + 0.012)
+    const sailcloth = swell(p, T.planeEnd - 0.014, T.planeEnd - 0.002, T.planeEnd + 0.002, T.planeEnd + 0.02)
+    const doorway = swell(p, T.insideAt - 0.022, T.insideAt - 0.002, T.insideAt + 0.003, T.insideAt + 0.034)
+    veil.current.amount = Math.max(overcast, sailcloth, doorway)
+    veil.current.light = doorway > Math.max(overcast, sailcloth) ? 1 : 0
+    veil.current.cloth = sailcloth > Math.max(overcast, doorway) ? 1 : 0
+    veil.current.zoom = seg(p, T.explainEnd - 0.012, T.explainEnd + 0.02)
+
+    const wake = calm ? 1 : seg(since.current, 0.1, 1.5)
+    gl.toneMappingExposure = mood.exposure * wake * (set >= 3 ? solo.fade * solo.fade : 1)
+
     // Tall screens: pull the camera back from whatever it is looking at.
     const aspect = size.width / size.height
     const narrow = aspect < 0.8
     const back = aspect < 1.2 ? Math.min(1.2 / aspect, 2.1) : 1
-    ;(scene.fog as FogExp2).density = mood.fog[1] / (set === 0 ? back : 1)
+    ;(scene.fog as FogExp2).density = mood.fog[1]
     let bank = 0
     let pull = back
 
     if (set === 0) {
-      const fly = MathUtils.clamp(p / (T.droneEnd * 0.66), 0, 1)
-      const out = seg(p, T.droneEnd * 0.58, T.droneEnd)
-      flight.getPoint(fly, camera.position)
-      flight.getPoint(Math.min(fly + 0.13, 1), look)
-      // lean into each turn, the way a drone does
-      bank = flight.getTangent(fly).x * 0.2 * (1 - out)
-      if (fly > 0.84) look.lerp(v(0, 8, -44), seg(fly, 0.84, 1))
-      const orbit = seg(p, T.droneEnd, T.explainEnd)
-      camera.position.lerp(v(7 - orbit * 11, 23, 41), out)
-      look.lerp(v(0, 5.5, -18), out)
+      const shot = cityShot(p)
+      camera.position.copy(shot.pos)
+      look.copy(shot.look)
+      bank = shot.bank
+      pull = 1
+      // and at the very end it lifts its eyes to the clouds it is climbing into
+      const rise = seg(p, T.explainEnd - 0.05, T.explainEnd + 0.004)
+      look.y += rise * rise * 7
+      // the opening move: it starts a little high and behind, and sinks onto the avenue as it sets off
+      const opening = calm ? 0 : (1 - Math.min(1, since.current / 3.6)) ** 3 * (1 - seg(p, 0, 0.05))
+      camera.position.y += opening * 1.5
+      camera.position.addScaledVector(AVENUE_DIR, -opening * 1.6)
     } else if (set === 1) {
-      const f = flightPath(p)
-      const sweep = f.fly
-      // narrow screens switch their attention to the falling box sooner
-      const fall = narrow ? Math.min(1, f.fall * 2.4) : f.fall
-      camera.position.set(
-        MathUtils.lerp(f.planeX + 3.6 - sweep * 6, f.box.x + 1.2, fall),
-        MathUtils.lerp(2.5 - sweep * 0.8, f.box.y + 1.4, fall),
-        MathUtils.lerp(10.4, 6.6, fall),
-      )
-      look.set(MathUtils.lerp(f.planeX * 0.92, f.box.x, fall), MathUtils.lerp(1.55, f.box.y + 0.65, fall), f.box.z * fall)
+      const shot = flightShot(p, aspect)
+      camera.position.copy(shot.pos)
+      look.copy(shot.look)
+      pull = 1
     } else if (set === 2) {
-      const enter = seg(p, T.flingEnd + 0.012, T.insideAt)
-      const turn = seg(p, T.driveEnd - 0.035, T.flingEnd - 0.012)
-      const x = truckX(Math.min(p, T.driveEnd))
-      const follow = v(x - 4.9, 2.25, 4.3)
-      const front = v(1.75, 1.85, 2.5)
-      camera.position.lerpVectors(follow, front, turn).lerp(v(0, 1.35, -3.75), enter)
-      look.set(x + 0.4, 0.85, 0.6)
-      const { at, fling } = streetBox(p)
-      look.lerp(v(-0.1, 1.15, -3.4), turn)
-      look.lerp(at, Math.sin(fling * Math.PI) * 0.45)
-      look.lerp(v(0, 1.3, -6), enter)
-      pull = MathUtils.lerp(Math.min(back, 1.6), 1, enter)
-    } else {
+      const shot = streetShot(p, aspect)
+      camera.position.copy(shot.pos)
+      look.copy(shot.look)
+      pull = 1
+      // the little lamp inside the truck comes on with the doors
+      const lamp = lights.lamps[1]
+      lamp.position.set(truckX(p) - 1.28, 1.42, LANE)
+      lamp.intensity = 1.5 * truckDoors(p)
+    } else if (set === 3) {
       const arrive = seg(p, T.insideAt, T.chooseAt)
-      const wide = { pos: v(0, 2.75, 6.7 + (1 - arrive) * 2.6), look: v(0, 1.28, 0) }
-      const close = picked === null ? null : { pos: v(BOX_X[picked], 3.25, 3.35), look: v(BOX_X[picked], 1.72, 0) }
-      const goal = close ?? wide
+      const lean = hover.current === null ? 0 : BOX_X[hover.current] * 0.07
       const c = roomCam.current
-      const k = 1 - Math.exp(-3.6 * Math.min(dt, 0.05))
-      c.pos.lerp(goal.pos, k)
-      c.look.lerp(goal.look, k)
+      const k = 1 - Math.exp(-3.6 * step)
+      c.pos.lerp(v(lean, 2.72, 6.3 + (1 - arrive) * 2.4), k)
+      c.look.lerp(v(lean * 1.6, 1.36, 0), k)
       camera.position.copy(c.pos)
-      camera.position.x += Math.sin(clock.elapsedTime * 0.23) * (picked === null ? 0.09 : 0.03)
+      camera.position.x += Math.sin(clock.elapsedTime * 0.23) * 0.09
       look.copy(c.look)
-      if (picked !== null) pull = Math.min(back, narrow ? 1.5 : 1.35)
+      // each box has its own pool of light
+      lights.spots.forEach((spot, i) => {
+        spot.intensity = MathUtils.damp(spot.intensity, (hover.current === i ? 62 : 30) * lampOn(arrived.current, i), 16, step)
+      })
+    } else {
+      // alone in the dark: drift in while it trembles, rise to look inside as it opens
+      const { t } = stage.current
+      const beat = opening(t)
+      const rise = MathUtils.smoothstep(t, 1.7, 3.9)
+      const orbit = Math.sin(clock.elapsedTime * 0.17) * 0.11 + (1 - MathUtils.smoothstep(t, 0, 2.6)) * 0.42
+      const reach = MathUtils.lerp(MathUtils.lerp(6.3, 5.3, MathUtils.smoothstep(t, 0, 2.05)), 5.1, rise)
+      camera.position.set(Math.sin(orbit) * reach, MathUtils.lerp(1.35, 2.7, rise), Math.cos(orbit) * reach)
+      look.set(0, MathUtils.lerp(0.56, 0.73, rise), 0)
+      pull = Math.min(back, 1.5)
+      lights.spots[1].intensity = 40 * beat.appear
+      lights.lamps[0].intensity = 5.2 * beat.burst + 0.45 * beat.spill + 0.6 * beat.seam
+      lights.lamps[1].intensity = 6.5 * beat.appear
+      glow.current.strength = 0.26 + beat.burst * 0.5
     }
 
     camera.position.sub(look).multiplyScalar(pull).add(look)
     camera.lookAt(look)
+    sway.current.x = MathUtils.damp(sway.current.x, mouse.current.x, 3, step)
+    sway.current.y = MathUtils.damp(sway.current.y, mouse.current.y, 3, step)
+    // held still where one scene hands over to the next
+    const free =
+      set === 1 ? 1 - seg(p, T.planeEnd - 0.05, T.planeEnd - 0.02) : set === 2 ? seg(p, T.planeEnd + 0.025, T.planeEnd + 0.06) : 1
+    const reach = [0.07 + 0.13 * seg(p, 0.14, 0.18), 0.3, 0.15, 0.13, 0.24][set] * free
+    camera.translateX(sway.current.x * reach)
+    camera.translateY(-sway.current.y * reach * 0.55)
+    camera.lookAt(look)
+    // the step takes the weight as the box comes to rest
+    if (set === 2) {
+      const thud = MathUtils.clamp((p - T.landAt) / 0.018, 0, 1)
+      if (thud > 0 && thud < 1) camera.position.y += Math.sin(thud * Math.PI * 6) * (1 - thud) ** 2 * 0.03
+    }
     // a touch of handheld life
-    camera.position.y += Math.sin(clock.elapsedTime * 0.9) * 0.008
-    roll.current = MathUtils.damp(roll.current, bank, 5, Math.min(dt, 0.05))
+    camera.position.y += Math.sin(clock.elapsedTime * 0.9) * 0.008 * free
+    roll.current = MathUtils.damp(roll.current, bank, 5, step)
     camera.rotateZ(roll.current)
     // keep the open box clear of the list on phones
-    if (set === 3 && picked !== null && narrow) camera.rotateX(-0.075)
+    if (set === 4 && narrow) camera.rotateX(-0.075)
 
     dome.current!.position.copy(camera.position)
 
-    const focus = set === 1 ? flightPath(p).planeX : set === 2 ? MathUtils.clamp(truckX(p), -30, 2) : 0
+    // the city's sun throws rays whenever it is in front of us
+    sunbeams.current.amount = 0
+    if (set === 0) {
+      camera.updateMatrixWorld()
+      camera.getWorldDirection(sunSpot)
+      const facing = sunSpot.dot(sunWay)
+      if (facing > 0.35) {
+        sunSpot.copy(sunWay).multiplyScalar(500).add(camera.position).project(camera)
+        sunbeams.current.x = sunSpot.x * 0.5 + 0.5
+        sunbeams.current.y = sunSpot.y * 0.5 + 0.5
+        const aside = Math.max(Math.abs(sunSpot.x), Math.abs(sunSpot.y))
+        // strongest between the towers, and gentle once the whole bay is in view, so the words stay clear
+        sunbeams.current.amount = MathUtils.smoothstep(facing, 0.5, 0.85) * (1 - MathUtils.smoothstep(aside, 1, 1.7)) * (1 - 0.75 * seg(p, 0.15, 0.2))
+      }
+    }
+
+    const focus = set === 2 ? MathUtils.clamp(truckX(p), -30, 2) : 0
     const away = lights.sun.position.set(...mood.sun[2]).normalize().multiplyScalar(24)
     lights.sun.target.position.set(focus, set === 3 ? 0.9 : 0, set === 2 ? -2 : 0)
     away.add(lights.sun.target.position)
     lights.sun.target.updateMatrixWorld()
 
     // the box that "holds all of this" rises in front of the pulled-out view
-    const show = set === 0 ? seg(p, T.droneEnd + 0.025, T.droneEnd + 0.075) : 0
+    const show = set === 0 ? seg(p, T.droneEnd + 0.012, T.droneEnd + 0.06) * (1 - seg(p, T.explainEnd - 0.048, T.explainEnd - 0.026)) : 0
     const h = hero.current!
     h.visible = show > 0.01
+    const x = narrow ? 0 : 2.0
+    const y = (narrow ? -2.6 : -1.9) + show * 0.55 + Math.sin(clock.elapsedTime) * 0.06
+    const z = narrow ? -13 : -9
     if (h.visible) {
-      h.position.set(narrow ? 0 : 1.85, (narrow ? -2.35 : -2.05) + show * 0.55 + Math.sin(clock.elapsedTime) * 0.06, narrow ? -13 : -9)
+      h.position.set(x, y, z)
       camera.updateMatrixWorld()
       camera.localToWorld(h.position)
-      h.rotation.set(0.14, -0.62 + seg(p, T.droneEnd, T.explainEnd) * 0.9, 0)
-      h.scale.setScalar(7.8 * show)
+      // turned in the view's own frame, so its labelled side stays toward us
+      h.quaternion.copy(camera.quaternion).multiply(spin.setFromEuler(tilt.set(0.3, -0.98 + seg(p, T.droneEnd, T.explainEnd) * 0.62, 0)))
+      h.scale.setScalar(1.12 * show)
       // a soft key light so the box stands out against the skyline
       lights.lamps[0].position.set(narrow ? -1.6 : 0.2, 1.4, narrow ? -8.5 : -5)
       camera.localToWorld(lights.lamps[0].position)
     }
-    if (set === 0) lights.lamps[0].intensity = 55 * show
+    // "all of this in one box": the city's light streams out of the skyline and into it
+    const pour = set === 0 ? swell(p, T.droneEnd + 0.03, T.droneEnd + 0.072, T.explainEnd - 0.062, T.explainEnd - 0.036) : 0
+    mouth.set(x, y + 1.2, z)
+    stream.update(pour, mouth, clock.elapsedTime, camera)
+    if (glint.current) (glint.current.material as MeshBasicMaterial).opacity = pour * (0.75 + Math.sin(clock.elapsedTime * 7) * 0.08)
+    if (set === 0) lights.lamps[0].intensity = 55 * show + 25 * pour
+    // billows pop up until they fill the frame, then part to show the sky ahead
+    clouds.update(p, clock.elapsedTime, camera as PerspectiveCamera)
   })
 
   return (
     <>
       <primitive object={lights.sun} />
       <primitive object={lights.hemi} />
-      {lights.lamps.map((lamp) => (
+      {[...lights.lamps, ...lights.spots].map((lamp) => (
         <primitive key={lamp.uuid} object={lamp} />
       ))}
       <mesh ref={dome} geometry={assets.dome} material={assets.skies[0]} renderOrder={-1} frustumCulled={false} />
@@ -238,8 +443,15 @@ function Stage({ progress, picked, onPick }: StageProps) {
         <CityScene />
       </group>
       <group ref={hero} visible={false}>
-        <Parcel city={0} />
+        <Carton centred />
+        {/* the glow of everything going in through the top */}
+        <mesh ref={glint} position={[0, 0.57, 0]} rotation={[-Math.PI / 2, 0, 0]}>
+          <planeGeometry args={[2.1, 3]} />
+          <meshBasicMaterial map={softDot()} color="#ffc468" transparent opacity={0} depthWrite={false} blending={AdditiveBlending} />
+        </mesh>
       </group>
+      <primitive object={stream.object} />
+      <primitive object={clouds.object} />
       <group ref={sets[1]}>
         <FlightScene progress={progress} />
       </group>
@@ -247,9 +459,12 @@ function Stage({ progress, picked, onPick }: StageProps) {
         <StreetScene progress={progress} />
       </group>
       <group ref={sets[3]}>
-        <RoomScene picked={picked} onPick={(i) => { if (progress.get() >= T.chooseAt - 0.02) onPick(i) }} />
+        <RoomScene hover={hover} enter={arrived} onPick={(i) => { if (progress.get() >= T.chooseAt - 0.02) onPick(i) }} />
       </group>
-      <Effects glow={glow} />
+      <group ref={sets[4]}>
+        <RevealScene reveal={stage} focus={focus} />
+      </group>
+      <Effects glow={glow} rush={rush} veil={veil} sun={sunbeams} />
     </>
   )
 }
@@ -286,7 +501,7 @@ export default function JourneyCanvas(props: StageProps) {
       dpr={Math.min(window.devicePixelRatio, sharpness)}
       shadows={{ type: PCFSoftShadowMap }}
       gl={{ antialias: false, powerPreference: 'high-performance', toneMapping: ACESFilmicToneMapping }}
-      camera={{ position: [0, 2.3, 41], fov: 42, near: 0.1, far: 1500 }}
+      camera={{ position: [-83.3, 1.5, -66.8], fov: 48, near: 0.05, far: 1500 }}
       aria-hidden="true"
     >
       {/* slower computers get a slightly softer picture instead of choppy scrolling */}
