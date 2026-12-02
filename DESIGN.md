@@ -152,6 +152,7 @@ components:
     textColor: "{colors.ink}"
     padding: "clamp(5rem, 3rem + 9vw, 11rem) clamp(1rem, 0.4rem + 3vw, 3rem)"
 ---
+> Note: the current visual rules are in docs/DESIGN_RULES.md (flat, rectangular, Literata headings). Where this file differs, DESIGN_RULES.md wins.
 
 # Design System: Marlowby
 
