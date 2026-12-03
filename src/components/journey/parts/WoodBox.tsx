@@ -96,10 +96,12 @@ type Props = {
   /** Only the boxes you can open need anything inside. */
   filled?: boolean
   shadow?: boolean
+  /** Printed on the card inside the lid, in place of the city's name. */
+  title?: string
 }
 
 /** The Marlowby wooden box. It sits on its base, 0.42 wide, latch toward +z. */
-export function WoodBox({ city = 0, open, focus, filled = false, shadow = false }: Props) {
+export function WoodBox({ city = 0, open, focus, filled = false, shadow = false, title }: Props) {
   const info = CITIES[city]
   const lid = useRef<Group>(null)
   const goods = useRef<Group>(null)
@@ -158,7 +160,7 @@ export function WoodBox({ city = 0, open, focus, filled = false, shadow = false 
         {filled && (
           <mesh position={[0, -0.0045, 0.131]} rotation={[Math.PI / 2, 0, 0]}>
             <planeGeometry args={[0.3, 0.206]} />
-            <meshStandardMaterial map={lidInside(info.label.name, info.accent)} roughness={0.78} polygonOffset polygonOffsetFactor={-2} />
+            <meshStandardMaterial map={lidInside(title ?? info.label.name, info.accent)} roughness={0.78} polygonOffset polygonOffsetFactor={-2} />
           </mesh>
         )}
       </group>

@@ -1,3 +1,4 @@
+import { lazy, Suspense } from 'react'
 import { Navigate, Route, Routes } from 'react-router-dom'
 import { MotionConfig } from 'motion/react'
 import Nav from './components/Nav'
@@ -11,6 +12,9 @@ import Cities from './routes/Cities'
 import Partners from './routes/Partners'
 import About from './routes/About'
 import SignUp from './routes/SignUp'
+
+/** Development only: draws the box pictures (see src/dev/BoxStudio.tsx). Left out of the built site. */
+const BoxStudio = import.meta.env.DEV ? lazy(() => import('./dev/BoxStudio')) : null
 
 export default function App() {
   return (
@@ -28,6 +32,7 @@ export default function App() {
           <Route path="/partners" element={<Partners />} />
           <Route path="/about" element={<About />} />
           <Route path="/subscribe" element={<SignUp />} />
+          {BoxStudio && <Route path="/__box-studio" element={<Suspense fallback={null}><BoxStudio /></Suspense>} />}
           <Route path="*" element={<Upcoming title="Page not found" notFound />} />
         </Routes>
       </main>
