@@ -7,8 +7,6 @@ on the page itself, under "3D credits".
 - [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) asks for credit and a note of what changed.
 - [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) asks for the same, and a changed copy of
   the model has to be shared under that same license.
-- The [Sketchfab Standard license](https://sketchfab.com/licenses) lets a site show the model, but does not
-  let the model file be shared with other people.
 
 | File in `public/models/` | Original | Creator | License | What we changed |
 |---|---|---|---|---|
@@ -17,23 +15,9 @@ on the page itself, under "3D credits".
 | `car-taxi.glb` | [Yellow Taxi/Cab - PS1 Car](https://sketchfab.com/3d-models/yellow-taxicab-ps1-car-056735b2dc7349938089d57ee9fde738) | MoiDev | **CC BY-SA 4.0** | File unchanged; the page adds head and tail lights |
 | `airplane-marlowby.glb` | [Airplane \| aircraft](https://sketchfab.com/3d-models/airplane-aircraft-6fb9a186c8884e679e56189d486169e8) | [Best top](https://sketchfab.com/ujlone786) | CC BY 4.0 | Repainted in Marlowby colours; painted lettering and logos removed; Marlowby name and lights added |
 | `sky-cloud-tunnel.glb` | [Ship in Clouds](https://sketchfab.com/3d-models/ship-in-clouds-c475323dc7f24e26ba2009c08c8e1941) | Bastien Genbrugge | CC BY 4.0 | **Not used right now** (the plane scene went back to clouds drawn in code). Ship removed; shown with its painted colours only; textures combined and compressed; thin white cracks filled; the page tints and shades the clouds |
-| `parachute-white.glb` | [Parachute Simple](https://sketchfab.com/3d-models/parachute-simple-030a235d6f314a86bebc33f322c0e71c) | sxnneh | CC BY 4.0 | Camouflage repainted as white sailcloth |
 | `delivery-carton.glb` | [Ration cardboard box](https://sketchfab.com/3d-models/ration-cardboard-box-29e117f496344efca7ae99ad69a11468) | Sousinho | CC BY 4.0 | Military printing removed and the card warmed to kraft; the page colours the straps and adds our label and print |
 | `delivery-truck.glb` | [Truck](https://sketchfab.com/3d-models/truck-eda924f23ba04cd5b1e5160abf2320fa) | [ROY](https://sketchfab.com/roy.gearloft.in) | CC BY 4.0 | File unchanged; the page shortens it, drops two axles and the spare wheel, repaints it, adds lettering, and swaps the original load box for our own with opening doors and parcels inside |
 | `wooden-box.glb` | [Wooden box](https://sketchfab.com/3d-models/wooden-box-fcfae1d44a6f4b75b5f393dd374f21bf) | PrafullSingh | CC BY 4.0 | Mesh detail reduced and textures made smaller; the page opens the lid and adds a printed card, packing and sample goods |
-| `loft-interior.glb` (**not in the repository**) | [Loft 16 interior](https://sketchfab.com/3d-models/loft-16-interior-6fcba30b42d94581b068b448b6da85a2) | dasy444 | **Sketchfab Standard** | File unchanged; the page hides the table's vase and plates and replaces the painting with our poster |
-
-## The home model is kept off GitHub
-
-`loft-interior.glb` is listed in `.gitignore` on purpose. Putting it in the GitHub repository would let
-anyone download it, which its license does not allow. Without the file, the page shows the room we built in
-code instead.
-
-- To see the loft on your computer, download it from the link above and save it as
-  `public/models/loft-interior.glb`.
-- A built copy of the site (`dist/`) made on a computer that has the file will include it. Do not post that
-  copy online until one of these is done: the creator gives written permission, or we swap in a home model
-  with a CC BY or CC0 license.
 
 ## To check
 

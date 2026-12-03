@@ -11,7 +11,6 @@ import { beamMaterial } from '../lib/beam'
 import { grain, outdoorView, plaque, plaster, poster, puff, rug, softDot, softShadow, tiled, wood } from '../lib/textures'
 import { instanced, rng, type Inst } from '../lib/util'
 import { foliage } from '../parts/foliage'
-import { Loft } from '../parts/Loft'
 import { Solid } from '../parts/Solid'
 import { WoodBox } from '../parts/WoodBox'
 
@@ -403,7 +402,7 @@ function RoomBox({ i, onPick, hover, enter }: Pick & { i: number; enter: Entranc
 export function RoomScene({ onPick, hover, enter }: Pick & { enter: Entrance }) {
   return (
     <group>
-      <Loft tableTop={TABLE_TOP} otherwise={<Room />} />
+      <Room />
       <Dust />
       <BoxLights hover={hover} enter={enter} />
       {CITIES.map((_, i) => (

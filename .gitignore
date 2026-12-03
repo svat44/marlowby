@@ -7,5 +7,3 @@ dist
 .impeccable/review/
 .impeccable/config.local.json
 public/_specimen/
-# Sketchfab Standard license: the model file must not be shared (see docs/CREDITS.md)
-public/models/loft-interior.glb

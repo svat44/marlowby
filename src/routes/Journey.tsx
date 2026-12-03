@@ -54,11 +54,9 @@ const MODELS = [
   { title: 'Dirty_car_061220', author: '3D Error 404', source: 'https://sketchfab.com/3d-models/dirty-car-061220-890c5f098d8e4edfaf67aa837705fd99', change: 'textures made smaller', license: CC },
   { title: 'Yellow Taxi/Cab - PS1 Car', author: 'MoiDev', source: 'https://sketchfab.com/3d-models/yellow-taxicab-ps1-car-056735b2dc7349938089d57ee9fde738', change: 'unchanged', license: 'CC BY-SA 4.0' },
   { title: 'Airplane | aircraft', author: 'Best top', source: 'https://sketchfab.com/3d-models/airplane-aircraft-6fb9a186c8884e679e56189d486169e8', change: 'repainted', license: CC },
-  { title: 'Parachute Simple', author: 'sxnneh', source: 'https://sketchfab.com/3d-models/parachute-simple-030a235d6f314a86bebc33f322c0e71c', change: 'repainted white', license: CC },
   { title: 'Ration cardboard box', author: 'Sousinho', source: 'https://sketchfab.com/3d-models/ration-cardboard-box-29e117f496344efca7ae99ad69a11468', change: 'printing removed and relabelled', license: CC },
   { title: 'Truck', author: 'ROY', source: 'https://sketchfab.com/3d-models/truck-eda924f23ba04cd5b1e5160abf2320fa', change: 'shortened and repainted, with a new load box that opens', license: CC },
   { title: 'Wooden box', author: 'PrafullSingh', source: 'https://sketchfab.com/3d-models/wooden-box-fcfae1d44a6f4b75b5f393dd374f21bf', change: 'mesh and textures made lighter', license: CC },
-  { title: 'Loft 16 interior', author: 'dasy444', source: 'https://sketchfab.com/3d-models/loft-16-interior-6fcba30b42d94581b068b448b6da85a2', change: 'table cleared and artwork replaced', license: 'Sketchfab Standard' },
 ]
 
 function Title({ chapter, text }: { chapter: string; text: string }) {
@@ -277,8 +275,7 @@ export default function Journey() {
           </ul>
           <p>
             Licence texts: <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noreferrer">CC BY 4.0</a>,{' '}
-            <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noreferrer">CC BY-SA 4.0</a>,{' '}
-            <a href="https://sketchfab.com/licenses" target="_blank" rel="noreferrer">Sketchfab Standard</a>.
+            <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noreferrer">CC BY-SA 4.0</a>.
           </p>
         </details>
       </div>
