@@ -1,5 +1,6 @@
 import { useMemo, useRef } from 'react'
 import { useFrame } from '@react-three/fiber'
+import { stage } from '../lib/active'
 import { MeshStandardMaterial, type Group } from 'three'
 import { wood } from '../lib/textures'
 import { instanced, rng, type Inst, type V3 } from '../lib/util'
@@ -118,6 +119,7 @@ export function Cargo({ doors }: { doors: () => number }) {
   const strip = useMemo(() => new MeshStandardMaterial({ color: '#fff4de', emissive: '#ffd9a0', emissiveIntensity: 0 }), [])
 
   useFrame(() => {
+    if (stage.set !== 2) return
     const open = doors()
     // the near door leads by a moment, as if opened by hand one at a time
     left.current!.rotation.y = 4.28 * Math.min(1, open * 1.18)

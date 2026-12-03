@@ -21,6 +21,45 @@ function tex(key: string, w: number, h: number, draw: Draw, opts: { data?: boole
   return t
 }
 
+type Pixel = (dx: number, dy: number, out: Uint8ClampedArray, i: number) => void
+const later = (fn: (deadline?: IdleDeadline) => void) => {
+  if (typeof requestIdleCallback === 'function') requestIdleCallback(fn, { timeout: 250 })
+  else setTimeout(fn, 16)
+}
+
+/**
+ * A texture worked out pixel by pixel. That is slow, so it is painted a few rows at a time while the
+ * browser is idle, instead of holding up the first picture. It is blank until it is done.
+ * `make` sets up once and returns the painter; dx and dy run from -1 to 1 across the image.
+ */
+function painted(key: string, w: number, h: number, make: () => Pixel) {
+  const hit = cache.get(key)
+  if (hit) return hit
+  const c = document.createElement('canvas')
+  c.width = w
+  c.height = h
+  const t = new CanvasTexture(c)
+  t.colorSpace = SRGBColorSpace
+  cache.set(key, t)
+  const g = c.getContext('2d')!
+  const img = g.createImageData(w, h)
+  let pixel: Pixel | null = null
+  let y = 0
+  const work = (deadline?: IdleDeadline) => {
+    pixel ??= make()
+    const until = performance.now() + Math.max(4, Math.min(deadline?.timeRemaining() ?? 8, 10))
+    while (y < h && performance.now() < until) {
+      for (let x = 0; x < w; x++) pixel((x / w) * 2 - 1, (y / h) * 2 - 1, img.data, (y * w + x) * 4)
+      y++
+    }
+    if (y < h) return later(work)
+    g.putImageData(img, 0, 0)
+    t.needsUpdate = true
+  }
+  later(work)
+  return t
+}
+
 export function tiled(t: Texture, x: number, y: number) {
   const copy = t.clone()
   copy.wrapS = copy.wrapT = RepeatWrapping
@@ -278,38 +317,31 @@ export const leaves = () =>
 
 /** A soft, broken-edged cloud puff: bright on top, blue-grey underneath. */
 export const puff = (seed: number) =>
-  tex(`puff-${seed}`, 256, 256, (g, w, h) => {
-    const img = g.createImageData(w, h)
+  painted(`puff-${seed}`, 256, 256, () => {
     const noise = valueNoise(seed * 97 + 5)
-    for (let y = 0; y < h; y++)
-      for (let x = 0; x < w; x++) {
-        const dx = (x / w) * 2 - 1
-        const dy = (y / h) * 2 - 1
-        const d = Math.hypot(dx, dy)
-        let n = 0
-        let amp = 0.5
-        let f = 3.2
-        for (let o = 0; o < 4; o++) {
-          n += noise((dx + 2) * f, (dy + 2) * f) * amp
-          amp *= 0.5
-          f *= 2.1
-        }
-        const edge = Math.max(0, Math.min(1, (1 - d) * 1.7 + (n - 0.55) * 1.7))
-        const fade = Math.max(0, Math.min(1, (1 - d) / 0.35))
-        const shade = Math.max(0, Math.min(1, (dy + 0.2) * 0.85 + (0.5 - n) * 0.6))
-        const i = (y * w + x) * 4
-        img.data[i] = 255 - shade * 74
-        img.data[i + 1] = 255 - shade * 58
-        img.data[i + 2] = 255 - shade * 36
-        img.data[i + 3] = edge * fade * 235
+    return (dx, dy, out, i) => {
+      const d = Math.hypot(dx, dy)
+      let n = 0
+      let amp = 0.5
+      let f = 3.2
+      for (let o = 0; o < 4; o++) {
+        n += noise((dx + 2) * f, (dy + 2) * f) * amp
+        amp *= 0.5
+        f *= 2.1
       }
-    g.putImageData(img, 0, 0)
+      const edge = Math.max(0, Math.min(1, (1 - d) * 1.7 + (n - 0.55) * 1.7))
+      const fade = Math.max(0, Math.min(1, (1 - d) / 0.35))
+      const shade = Math.max(0, Math.min(1, (dy + 0.2) * 0.85 + (0.5 - n) * 0.6))
+      out[i] = 255 - shade * 74
+      out[i + 1] = 255 - shade * 58
+      out[i + 2] = 255 - shade * 36
+      out[i + 3] = edge * fade * 235
+    }
   })
 
 /** A heaped cumulus cloud: round billows with crisp tops, sunlit above and rosy in the folds. */
 export const cumulus = (seed: number) =>
-  tex(`cumulus-${seed}`, 384, 384, (g, w, h) => {
-    const img = g.createImageData(w, h)
+  painted(`cumulus-${seed}`, 288, 288, () => {
     const noise = valueNoise(seed * 131 + 9)
     const r = rng(seed * 53 + 11)
     // a row of billows along the bottom, with smaller ones piled on top
@@ -317,42 +349,37 @@ export const cumulus = (seed: number) =>
     for (let i = 0; i < 6; i++) lobes.push([-0.55 + i * 0.22 + (r() - 0.5) * 0.12, 0.2 + (r() - 0.5) * 0.1, 0.23 + r() * 0.1])
     for (let i = 0; i < 7; i++) lobes.push([(r() - 0.5) * 0.85, -0.02 - r() * 0.28, 0.17 + r() * 0.15])
     for (let i = 0; i < 5; i++) lobes.push([(r() - 0.5) * 0.55, -0.28 - r() * 0.18, 0.12 + r() * 0.1])
-    for (let y = 0; y < h; y++)
-      for (let x = 0; x < w; x++) {
-        const dx = (x / w) * 2 - 1
-        const dy = (y / h) * 2 - 1
-        let n = 0
-        let amp = 0.5
-        let f = 4.2
-        for (let o = 0; o < 4; o++) {
-          n += noise((dx + 2) * f, (dy + 2) * f) * amp
-          amp *= 0.52
-          f *= 2.15
-        }
-        const rough = (n - 0.5) * 0.17
-        let depth = -1
-        let weight = 0
-        let light = 0
-        for (const [cx, cy, size] of lobes) {
-          const ox = (dx - cx) / size
-          const oy = (dy - cy) / size
-          const inside = (1 - Math.hypot(ox, oy)) * size
-          if (inside > depth) depth = inside
-          // each billow is lit as a ball, and the balls are blended softly into one another
-          const k = Math.exp(Math.min(inside + rough, 0.2) * 24)
-          const tall = Math.sqrt(Math.max(0, 1 - ox * ox - oy * oy))
-          light += k * Math.max(0, -ox * 0.35 - oy * 0.82 + tall * 0.45)
-          weight += k
-        }
-        const edge = Math.max(0, Math.min(1, (depth + rough) / 0.055))
-        const lit = Math.max(0, Math.min(1, (light / weight) * 0.92 + 0.12 - dy * 0.22 + (n - 0.5) * 0.35))
-        const i = (y * w + x) * 4
-        img.data[i] = 190 + 65 * lit
-        img.data[i + 1] = 156 + 90 * lit
-        img.data[i + 2] = 178 + 58 * lit
-        img.data[i + 3] = edge * edge * (3 - 2 * edge) * 255
+    return (dx, dy, out, i) => {
+      let n = 0
+      let amp = 0.5
+      let f = 4.2
+      for (let o = 0; o < 4; o++) {
+        n += noise((dx + 2) * f, (dy + 2) * f) * amp
+        amp *= 0.52
+        f *= 2.15
       }
-    g.putImageData(img, 0, 0)
+      const rough = (n - 0.5) * 0.17
+      let depth = -1
+      let weight = 0
+      let light = 0
+      for (const [cx, cy, size] of lobes) {
+        const ox = (dx - cx) / size
+        const oy = (dy - cy) / size
+        const inside = (1 - Math.hypot(ox, oy)) * size
+        if (inside > depth) depth = inside
+        // each billow is lit as a ball, and the balls are blended softly into one another
+        const k = Math.exp(Math.min(inside + rough, 0.2) * 24)
+        const tall = Math.sqrt(Math.max(0, 1 - ox * ox - oy * oy))
+        light += k * Math.max(0, -ox * 0.35 - oy * 0.82 + tall * 0.45)
+        weight += k
+      }
+      const edge = Math.max(0, Math.min(1, (depth + rough) / 0.055))
+      const lit = Math.max(0, Math.min(1, (light / weight) * 0.92 + 0.12 - dy * 0.22 + (n - 0.5) * 0.35))
+      out[i] = 190 + 65 * lit
+      out[i + 1] = 156 + 90 * lit
+      out[i + 2] = 178 + 58 * lit
+      out[i + 3] = edge * edge * (3 - 2 * edge) * 255
+    }
   })
 
 export const softShadow = () =>

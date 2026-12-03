@@ -1,5 +1,6 @@
 import { useMemo, useRef } from 'react'
 import { useFrame } from '@react-three/fiber'
+import { stage } from '../lib/active'
 import type { MotionValue } from 'motion/react'
 import {
   AdditiveBlending, BoxGeometry, BufferGeometry, CylinderGeometry, DoubleSide, Float32BufferAttribute, MathUtils, Matrix4, MeshStandardMaterial,
@@ -190,6 +191,7 @@ function Motes() {
     return new BufferGeometry().setAttribute('position', new Float32BufferAttribute(at, 3))
   }, [])
   useFrame(({ clock }) => {
+    if (stage.set !== 2) return
     const t = clock.elapsedTime
     group.current!.position.set(Math.sin(t * 0.13) * 0.5, Math.sin(t * 0.31) * 0.12, Math.cos(t * 0.17) * 0.25)
   })
@@ -215,6 +217,7 @@ function Ramp({ progress }: { progress: MotionValue<number> }) {
   }, [])
   const wide = BOX.long * ROLL_SCALE + 0.12
   useFrame(() => {
+    if (stage.set !== 2) return
     const out = ramp(progress.get())
     slide.current!.visible = out > 0.002
     slide.current!.scale.x = Math.max(0.002, out)
@@ -259,6 +262,7 @@ function Thuds({ progress }: { progress: MotionValue<number> }) {
     )
   }, [])
   useFrame(() => {
+    if (stage.set !== 2) return
     const p = progress.get()
     group.current!.children.forEach((child, i) => {
       const d = specks[i]
@@ -294,6 +298,7 @@ function RoadDust({ progress }: { progress: MotionValue<number> }) {
     }))
   }, [])
   useFrame(({ clock }, dt) => {
+    if (stage.set !== 2) return
     const x = truckX(progress.get())
     const now = Math.abs(x - pace.current.x) / Math.max(dt, 1 / 120)
     pace.current.x = x
@@ -324,6 +329,7 @@ export function StreetScene({ progress }: { progress: MotionValue<number> }) {
   const door = useRef<Group>(null)
 
   useFrame(({ clock }) => {
+    if (stage.set !== 2) return
     const p = progress.get()
     const x = truckX(p)
     // a little engine shake while it is moving

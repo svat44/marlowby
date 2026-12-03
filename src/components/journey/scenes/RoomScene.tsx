@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef } from 'react'
 import { useFrame, type ThreeEvent } from '@react-three/fiber'
+import { stage } from '../lib/active'
 import {
   AdditiveBlending, BoxGeometry, BufferGeometry, CylinderGeometry, Float32BufferAttribute, LatheGeometry, MathUtils, MeshStandardMaterial,
   PlaneGeometry, Vector2, type Group,
@@ -213,6 +214,7 @@ function Dust() {
     return g
   }, [])
   useFrame(({ clock }) => {
+    if (stage.set !== 3) return
     ref.current!.position.y = 1.5 + Math.sin(clock.elapsedTime * 0.12) * 0.15
     ref.current!.rotation.y = Math.sin(clock.elapsedTime * 0.05) * 0.1
   })
@@ -249,6 +251,7 @@ function BoxLights({ hover, enter }: { hover: { current: number | null }; enter:
   const pools = useRef<(Mesh | null)[]>([])
   const beams = useMemo(() => BOX_X.map(() => beamMaterial('#ffdcae', 'top')), [])
   useFrame((_, dt) => {
+    if (stage.set !== 3) return
     beams.forEach((beam, i) => {
       const lit = lampOn(enter.current, i)
       beam.uniforms.power.value = MathUtils.damp(beam.uniforms.power.value, (hover.current === i ? 0.34 : 0.17) * lit, 18, Math.min(dt, 0.05))
@@ -350,6 +353,7 @@ function RoomBox({ i, onPick, hover, enter }: Pick & { i: number; enter: Entranc
   useEffect(() => () => { document.body.style.cursor = '' }, [])
 
   useFrame(({ clock }, dt) => {
+    if (stage.set !== 3) return
     const step = Math.min(dt, 0.05)
     const g = group.current!
     const lifted = hover.current === i

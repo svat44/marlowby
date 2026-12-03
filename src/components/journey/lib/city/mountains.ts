@@ -33,7 +33,7 @@ function ridged(x: number, z: number) {
   let sum = 0
   let size = 0.55
   let carry = 1
-  for (let i = 0; i < 6; i++) {
+  for (let i = 0; i < 5; i++) {
     let n = 1 - Math.abs(noise(x, z) * 2 - 1)
     n *= n
     sum += n * size * carry
@@ -46,8 +46,8 @@ function ridged(x: number, z: number) {
 }
 
 function range(from: number, to: number, high: number, seed: number) {
-  const around = 1100
-  const deep = 30
+  const around = 640
+  const deep = 20
   const at = new Float32Array((around + 1) * (deep + 1) * 3)
   for (let j = 0; j <= deep; j++) {
     const v = j / deep

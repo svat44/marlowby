@@ -1,5 +1,6 @@
 import { useMemo, useRef } from 'react'
 import { useFrame } from '@react-three/fiber'
+import { stage } from '../lib/active'
 import { useGLTF } from '@react-three/drei'
 import { Euler, Matrix4, Mesh, MeshPhysicalMaterial, Vector3, type MeshStandardMaterial } from 'three'
 import { DecalGeometry } from 'three/examples/jsm/geometries/DecalGeometry.js'
@@ -53,6 +54,7 @@ export function Aircraft() {
   }, [scene])
 
   useFrame(({ clock }) => {
+    if (stage.set !== 1) return
     const flash = clock.elapsedTime % 1.35
     strobes.current.forEach((light) => {
       if (light) light.visible = flash < 0.07 || (flash > 0.17 && flash < 0.23)

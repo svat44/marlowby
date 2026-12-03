@@ -1,5 +1,6 @@
 import { Suspense, useMemo, useRef } from 'react'
 import { useFrame } from '@react-three/fiber'
+import { stage } from '../lib/active'
 import type { MotionValue } from 'motion/react'
 import {
   BufferGeometry, Color, DoubleSide, Float32BufferAttribute, MathUtils,
@@ -54,6 +55,7 @@ function CloudSea() {
     [],
   )
   useFrame(({ clock }) => {
+    if (stage.set !== 1) return
     material.uniforms.time.value = clock.elapsedTime
   })
   return (
@@ -112,6 +114,7 @@ function Wisps({ progress }: { progress: MotionValue<number> }) {
     return { sprites, look }
   }, [])
   useFrame(({ clock }) => {
+    if (stage.set !== 1) return
     const p = progress.get()
     const { planeX } = flightPath(p)
     sprites.forEach((w) => {
@@ -212,6 +215,7 @@ export function FlightScene({ progress }: { progress: MotionValue<number> }) {
   )
 
   useFrame(({ clock, size }) => {
+    if (stage.set !== 1) return
     const p = progress.get()
     const t = clock.elapsedTime
     const f = flightPath(p)

@@ -1,4 +1,5 @@
 import { useEffect, useMemo } from 'react'
+import { quality } from './quality'
 import { useFrame, useThree } from '@react-three/fiber'
 import { HalfFloatType, Vector2, Vector3, WebGLRenderTarget } from 'three'
 import { EffectComposer } from 'three/examples/jsm/postprocessing/EffectComposer.js'
@@ -84,6 +85,7 @@ const Grade = {
         for (int i = 1; i <= 6; i++) trail += texture2D(tDiffuse, vUv - d * rush * 0.011 * float(i)).rgb;
         c.rgb = mix(c.rgb, trail / 7.0, smoothstep(0.015, 0.22, edge));
       }
+      #ifdef FLARE
       // evening sun through the gaps: follow each pixel toward the sun and gather the bright sky on the way
       if (shafts > 0.01) {
         vec2 walk = (sunAt - vUv) / 36.0;
@@ -99,12 +101,13 @@ const Grade = {
         c.rgb += vec3(1.0, 0.66, 0.36) * gathered * shafts * 0.1 * (1.0 - 0.55 * dot(c.rgb, LUMA));
       }
       float flare = 0.0;
-      for (int i = 1; i <= 9; i++) {
+      if (streak > 0.001) for (int i = 1; i <= 9; i++) {
         vec2 off = vec2(float(i) * 0.011, 0.0);
         float w = 1.0 - float(i) / 10.0;
         flare += w * (max(dot(texture2D(tDiffuse, vUv + off).rgb, LUMA) - 0.9, 0.0) + max(dot(texture2D(tDiffuse, vUv - off).rgb, LUMA) - 0.9, 0.0));
       }
       c.rgb += vec3(0.62, 0.74, 1.0) * flare * streak;
+      #endif
       float lum = dot(c.rgb, LUMA);
       c.rgb *= mix(shadows, lights, smoothstep(0.08, 0.82, lum));
       vec3 k = clamp(c.rgb, 0.0, 1.0);
@@ -142,9 +145,16 @@ export type Veil = { amount: number; zoom: number; light: number; cloth: number 
 /** Where the sun sits on screen (0 to 1 across and up), and how strongly its rays show. */
 export type Sunbeams = { x: number; y: number; amount: number }
 
-type Props = { glow: { current: Glow }; rush: { current: number }; veil: { current: Veil }; sun: { current: Sunbeams } }
+type Props = {
+  glow: { current: Glow }
+  rush: { current: number }
+  veil: { current: Veil }
+  sun: { current: Sunbeams }
+  /** The quality level; the passes are rebuilt when it changes. */
+  level: string
+}
 
-export function Effects({ glow, rush, veil, sun }: Props) {
+export function Effects({ glow, rush, veil, sun, level }: Props) {
   const gl = useThree((s) => s.gl)
   const scene = useThree((s) => s.scene)
   const camera = useThree((s) => s.camera)
@@ -152,16 +162,18 @@ export function Effects({ glow, rush, veil, sun }: Props) {
   const dpr = useThree((s) => s.viewport.dpr)
 
   const fx = useMemo(() => {
-    const target = new WebGLRenderTarget(1, 1, { type: HalfFloatType, samples: 2 })
+    const target = new WebGLRenderTarget(1, 1, { type: HalfFloatType, samples: quality.msaa })
     const composer = new EffectComposer(gl, target)
     composer.addPass(new RenderPass(scene, camera))
     const bloom = new UnrealBloomPass(new Vector2(256, 256), 0.4, 0.5, 0.9)
-    composer.addPass(bloom)
+    // lighter levels skip the glow pass altogether
+    if (quality.bloom) composer.addPass(bloom)
     composer.addPass(new OutputPass())
-    const grade = new ShaderPass(Grade)
+    const grade = new ShaderPass({ ...Grade, defines: quality.flare ? { FLARE: '' } : {} })
     composer.addPass(grade)
     return { composer, bloom, grade }
-  }, [gl, scene, camera])
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [gl, scene, camera, level])
 
   useEffect(() => {
     fx.composer.setPixelRatio(dpr)

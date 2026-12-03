@@ -83,6 +83,9 @@ export default function Journey() {
   const intro = useTransform(spring, (s) => s / INTRO)
   const story = useTransform(spring, (s) => Math.min(Math.max((s - INTRO) / (1 - INTRO), 0), 1))
   const p = reduced ? still : story
+  // the 3D eases the scroll itself, frame by frame, so it gets the raw position
+  const raw = useTransform(scrollYProgress, (s) => Math.min(Math.max((s - INTRO) / (1 - INTRO), 0), 1))
+  const scene = reduced ? still : raw
   // the loading screen waits behind the footage, and only shows if the 3D isn't ready once the footage ends
   const [inFootage, setInFootage] = useState(!reduced)
   useMotionValueEvent(intro, 'change', (x) => setInFootage(!reduced && x < 0.95))
@@ -151,7 +154,7 @@ export default function Journey() {
           <i style={{ '--load': loaded / 100 } as React.CSSProperties} />
         </div>
         <Suspense fallback={null}>
-          <JourneyCanvas progress={p} picked={picked} focus={focus} onReady={onReady} onPick={(i) => { if (p.get() >= T.chooseAt - 0.02) setPicked(i) }} />
+          <JourneyCanvas progress={scene} picked={picked} focus={focus} onReady={onReady} onPick={(i) => { if (p.get() >= T.chooseAt - 0.02) setPicked(i) }} />
         </Suspense>
 
         {!reduced && (

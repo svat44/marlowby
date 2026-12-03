@@ -1,5 +1,6 @@
 import { useMemo, useRef } from 'react'
 import { useFrame } from '@react-three/fiber'
+import { stage } from '../lib/active'
 import { useGLTF, useTexture } from '@react-three/drei'
 import {
   AdditiveBlending, BoxGeometry, BufferAttribute, BufferGeometry, Color, CylinderGeometry, DoubleSide, Float32BufferAttribute,
@@ -245,6 +246,7 @@ function Steam() {
     return { puffs, group: puffs.map((p) => p.sprite) }
   }, [])
   useFrame(({ clock }) => {
+    if (stage.set !== 0) return
     for (const p of puffs) {
       const age = (clock.elapsedTime * 0.17 + p.phase) % 1
       p.sprite.position.set(p.foot.x + (p.drift * 0.2 + 0.16) * age, p.foot.y + age * 0.55, p.foot.z + p.drift * 0.14 * age)
@@ -303,6 +305,7 @@ function Fleet({ url, cars, length, noseUp }: { url: string; cars: Car[]; length
   const tails = useRef<InstancedMesh>(null)
 
   useFrame(({ clock }) => {
+    if (stage.set !== 0) return
     cars.forEach((car, i) => {
       const along = FROM + ((((car.offset + clock.elapsedTime * car.speed * car.way) % SPAN) + SPAN) % SPAN)
       onAvenue(along, car.across, 0.022, work.at)
@@ -371,6 +374,7 @@ function CityLights() {
     return { points, runs, at }
   }, [])
   useFrame(({ clock }) => {
+    if (stage.set !== 0) return
     runs.forEach((run, i) => {
       const u = (run.phase + clock.elapsedTime * run.pace) % 1
       at.setXYZ(i, run.ax + (run.bx - run.ax) * u, 0.075, run.az + (run.bz - run.az) * u)
@@ -393,6 +397,7 @@ function Birds() {
     return { wing, birds }
   }, [])
   useFrame(({ clock }) => {
+    if (stage.set !== 0) return
     const t = clock.elapsedTime
     flock.current!.position.set(-121 + ((t * 0.9 + 12) % 34), 19 + Math.sin(t * 0.4) * 0.4, 6)
     flock.current!.children.forEach((bird, i) => {
@@ -459,6 +464,7 @@ export function CityScene() {
   }, [scene, plan])
 
   useFrame(({ clock }) => {
+    if (stage.set !== 0) return
     built.ground.time.value = clock.elapsedTime
     ;(built.red.material as PointsMaterial).opacity = 0.35 + 0.65 * Math.max(0, Math.sin(clock.elapsedTime * 2.4)) ** 6
   })

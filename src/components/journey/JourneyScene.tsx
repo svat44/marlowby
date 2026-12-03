@@ -1,15 +1,17 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { Canvas, useFrame, useThree } from '@react-three/fiber'
 import { PerformanceMonitor } from '@react-three/drei'
-import type { MotionValue } from 'motion/react'
+import { motionValue, type MotionValue } from 'motion/react'
 import {
   ACESFilmicToneMapping, AdditiveBlending, Color, DirectionalLight, Euler, FogExp2, HemisphereLight, MathUtils, Mesh,
-  PCFSoftShadowMap, PMREMGenerator, PointLight, Quaternion, SphereGeometry, SpotLight, Vector3, WebGLRenderTarget, type Camera, type Group,
+  PCFShadowMap, PCFSoftShadowMap, PMREMGenerator, PointLight, Quaternion, SphereGeometry, SpotLight, Vector3, WebGLRenderTarget, type Camera, type Group,
   type MeshBasicMaterial, type PerspectiveCamera, type Scene, type Texture, type WebGLRenderer,
 } from 'three'
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js'
 import { CITIES, T } from './data'
 import { Effects, type Glow, type Sunbeams, type Veil } from './lib/Effects'
+import { stage as onScreen } from './lib/active'
+import { lighter, quality } from './lib/quality'
 import { cloudPop } from './lib/cloudPop'
 import { cityStream } from './lib/stream'
 import { softDot } from './lib/textures'
@@ -64,14 +66,22 @@ type StageProps = {
   focus: { current: number | null }
   onPick: (i: number) => void
   onReady: () => void
+  /** The quality level in use; effects are rebuilt when it drops. */
+  level?: string
 }
 
+/**
+ * Gets every shader and picture onto the graphics card before it is needed, without one long freeze:
+ * shaders compile in the background where the browser can (KHR_parallel_shader_compile), and pictures are
+ * sent a few per frame. It has to match how frames are really drawn: with fog, into a buffer.
+ */
 function warmUp(gl: WebGLRenderer, scene: Scene, camera: Camera) {
   const buffer = new WebGLRenderTarget(4, 4)
   gl.setRenderTarget(buffer)
-  gl.compile(scene, camera)
+  const compiled = gl.compileAsync(scene, camera).catch(() => undefined)
   gl.setRenderTarget(null)
-  buffer.dispose()
+  compiled.then(() => buffer.dispose())
+  const queue: Texture[] = []
   const sent = new Set<Texture>()
   scene.traverse((o) => {
     const own = (o as Mesh).material
@@ -80,15 +90,16 @@ function warmUp(gl: WebGLRenderer, scene: Scene, camera: Camera) {
         const texture = value as Texture | null
         if (!texture?.isTexture || !texture.image || sent.has(texture)) continue
         sent.add(texture)
-        gl.initTexture(texture)
+        queue.push(texture)
       }
   })
+  return queue
 }
 
 /** Up to 1 between `a` and `b`, holds until `c`, and back down by `d`. */
 const swell = (p: number, a: number, b: number, c: number, d: number) => seg(p, a, b) * (1 - seg(p, c, d))
 
-function Stage({ progress, picked, focus, onPick, onReady }: StageProps) {
+function Stage({ progress, picked, focus, onPick, onReady, level = quality.level }: StageProps) {
   const gl = useThree((s) => s.gl)
   const sets = [useRef<Group>(null), useRef<Group>(null), useRef<Group>(null), useRef<Group>(null), useRef<Group>(null)]
   const stage = useRef<Reveal>({ city: null, t: 0, fade: 1 })
@@ -98,6 +109,7 @@ function Stage({ progress, picked, focus, onPick, onReady }: StageProps) {
   const hero = useRef<Group>(null)
   const lastSet = useRef(-1)
   const warmed = useRef(false)
+  const uploads = useRef<Texture[]>([])
   const roll = useRef(0)
   const glow = useRef<Glow>({ ...LOOKS[0].glow })
   const rush = useRef(0)
@@ -126,6 +138,12 @@ function Stage({ progress, picked, focus, onPick, onReady }: StageProps) {
     return () => window.removeEventListener('pointermove', move)
   }, [calm])
   const lastP = useRef(progress.get())
+  /**
+   * The scroll as the 3D sees it, eased here frame by frame. Easing per frame (not by the clock) means that
+   * after a slow frame the story carries on from where it was instead of leaping ahead to catch up.
+   */
+  const shown = useMemo(() => motionValue(progress.get()), [progress])
+  const frame = useRef(0)
   const roomCam = useRef({ pos: v(0, 2.7, 7.6), look: v(0, 1.2, 0) })
   const look = useMemo(() => new Vector3(), [])
   const spin = useMemo(() => new Quaternion(), [])
@@ -144,7 +162,7 @@ function Stage({ progress, picked, focus, onPick, onReady }: StageProps) {
   const lights = useMemo(() => {
     const sun = new DirectionalLight()
     sun.castShadow = true
-    sun.shadow.mapSize.set(1536, 1536)
+    sun.shadow.mapSize.set(quality.shadowSize, quality.shadowSize)
     sun.shadow.bias = -0.0004
     sun.shadow.normalBias = 0.025
     sun.shadow.radius = 4
@@ -154,6 +172,15 @@ function Stage({ progress, picked, focus, onPick, onReady }: StageProps) {
     return { sun, hemi, lamps, spots }
   }, [])
 
+  // runs before every other frame hook, so the scenes all read the same eased value
+  useFrame((_, dt) => {
+    const target = progress.get()
+    const now = shown.get()
+    // a jump (Skip, the chapter rail, dragging the scroll bar) cuts straight there
+    if (Math.abs(target - now) > 0.12) shown.set(target)
+    else shown.set(MathUtils.damp(now, target, 9, Math.min(dt, 1 / 30)))
+  }, -1)
+
   useFrame(({ camera, scene, size, clock }, dt) => {
     // Build every shader and send every picture to the graphics card once, up front, so later scene
     // changes don't stutter. It has to match how frames are really drawn: with fog, into a buffer.
@@ -161,11 +188,18 @@ function Stage({ progress, picked, focus, onPick, onReady }: StageProps) {
       sets.forEach((s) => (s.current!.visible = true))
       if (!scene.fog) scene.fog = new FogExp2('#000000', 0)
       scene.environment = assets.reflections[0]
-      warmUp(gl, scene, camera)
+      uploads.current = warmUp(gl, scene, camera)
+      sets.forEach((s, i) => (s.current!.visible = i === 0))
       warmed.current = true
     }
-    const p = progress.get()
+    // a few pictures per frame, about 6 ms' worth
+    if (uploads.current.length) {
+      const until = performance.now() + 6
+      while (uploads.current.length && performance.now() < until) gl.initTexture(uploads.current.pop()!)
+    }
+    const p = shown.get()
     const step = Math.min(dt, 0.05)
+    frame.current++
     // picking a box dips to black, moves it to the empty stage, and starts the clock on its opening
     const solo = stage.current
     if (p < T.insideAt) {
@@ -186,6 +220,7 @@ function Stage({ progress, picked, focus, onPick, onReady }: StageProps) {
       if (solo.city !== null) solo.t += Math.min(dt, 0.1)
     }
     const set = p < T.explainEnd ? 0 : p < T.planeEnd ? 1 : p < T.insideAt ? 2 : solo.city === null ? 3 : 4
+    onScreen.set = set
     const mood = LOOKS[set]
     // lights come up one by one as you walk in; they stay up while you open boxes
     if (set < 3) arrived.current = calm ? 99 : 0
@@ -257,8 +292,8 @@ function Stage({ progress, picked, focus, onPick, onReady }: StageProps) {
       cam.far = 60
       cam.updateProjectionMatrix()
       dome.current!.visible = set <= 2
-      // only the street and the room cast shadows, so skip that work elsewhere
-      gl.shadowMap.autoUpdate = set >= 2
+      // only the street and the room cast shadows, and they are redrawn on a budget (below)
+      gl.shadowMap.autoUpdate = false
       gl.shadowMap.needsUpdate = true
       if (set < 3) dome.current!.material = assets.skies[set]
     }
@@ -287,6 +322,9 @@ function Stage({ progress, picked, focus, onPick, onReady }: StageProps) {
     veil.current.light = doorway > Math.max(overcast, sailcloth) ? 1 : 0
     veil.current.cloth = sailcloth > Math.max(overcast, doorway) ? 1 : 0
     veil.current.zoom = seg(p, T.explainEnd - 0.012, T.explainEnd + 0.02)
+
+    // shadows: every other frame on the street (the truck moves), every fourth in the room
+    if (quality.shadows && set >= 2 && frame.current % (set === 2 ? 2 : 4) === 0) gl.shadowMap.needsUpdate = true
 
     const wake = calm ? 1 : seg(since.current, 0.1, 1.5)
     gl.toneMappingExposure = mood.exposure * wake * (set >= 3 ? solo.fade * solo.fade : 1)
@@ -453,10 +491,10 @@ function Stage({ progress, picked, focus, onPick, onReady }: StageProps) {
       <primitive object={stream.object} />
       <primitive object={clouds.object} />
       <group ref={sets[1]}>
-        <FlightScene progress={progress} />
+        <FlightScene progress={shown} />
       </group>
       <group ref={sets[2]}>
-        <StreetScene progress={progress} />
+        <StreetScene progress={shown} />
       </group>
       <group ref={sets[3]}>
         <RoomScene hover={hover} enter={arrived} onPick={(i) => { if (progress.get() >= T.chooseAt - 0.02) onPick(i) }} />
@@ -464,7 +502,7 @@ function Stage({ progress, picked, focus, onPick, onReady }: StageProps) {
       <group ref={sets[4]}>
         <RevealScene reveal={stage} focus={focus} />
       </group>
-      <Effects glow={glow} rush={rush} veil={veil} sun={sunbeams} />
+      <Effects glow={glow} rush={rush} veil={veil} sun={sunbeams} level={level} />
     </>
   )
 }
@@ -493,20 +531,43 @@ function useFonts() {
 
 export default function JourneyCanvas(props: StageProps) {
   const ready = useFonts()
-  const [sharpness, setSharpness] = useState(1.3)
+  const [sharpness, setSharpness] = useState(quality.dpr)
+  const [level, setLevel] = useState(quality.level)
+  const [onPage, setOnPage] = useState(true)
+  const host = useRef<HTMLDivElement>(null)
+
+  // stop drawing once the story has scrolled away, and start again when it comes back
+  useEffect(() => {
+    const section = host.current?.closest('section')
+    if (!section) return
+    const watch = new IntersectionObserver(([entry]) => setOnPage(entry.isIntersecting))
+    watch.observe(section)
+    return () => watch.disconnect()
+  }, [ready])
+
   if (!ready) return null
+  // slower devices first get a slightly softer picture, then lighter effects, instead of choppy scrolling
+  const decline = () => {
+    if (sharpness > quality.dpr * 0.75) return setSharpness((s) => Math.max(quality.dpr * 0.7, s - 0.15))
+    const next = lighter()
+    if (next) {
+      setLevel(next.level)
+      setSharpness(next.dpr)
+    }
+  }
   return (
-    <Canvas
-      className="journey__canvas"
-      dpr={Math.min(window.devicePixelRatio, sharpness)}
-      shadows={{ type: PCFSoftShadowMap }}
-      gl={{ antialias: false, powerPreference: 'high-performance', toneMapping: ACESFilmicToneMapping }}
-      camera={{ position: [-83.3, 1.5, -66.8], fov: 48, near: 0.05, far: 1500 }}
-      aria-hidden="true"
-    >
-      {/* slower computers get a slightly softer picture instead of choppy scrolling */}
-      <PerformanceMonitor bounds={() => [48, 58]} onDecline={() => setSharpness((s) => Math.max(0.85, s - 0.15))} />
-      <Stage {...props} />
-    </Canvas>
+    <div ref={host} className="journey__canvas">
+      <Canvas
+        dpr={Math.min(window.devicePixelRatio, sharpness)}
+        frameloop={onPage ? 'always' : 'never'}
+        shadows={quality.shadows ? { type: quality.level === 'high' ? PCFSoftShadowMap : PCFShadowMap } : false}
+        gl={{ antialias: false, powerPreference: 'high-performance', toneMapping: ACESFilmicToneMapping }}
+        camera={{ position: [-83.3, 1.5, -66.8], fov: 48, near: 0.05, far: 1500 }}
+        aria-hidden="true"
+      >
+        <PerformanceMonitor bounds={() => [45, 58]} flipflops={4} onDecline={decline} />
+        <Stage {...props} level={level} />
+      </Canvas>
+    </div>
   )
 }
