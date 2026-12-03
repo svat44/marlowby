@@ -12,8 +12,8 @@
 }
 
 .footer__line {
-  font-family: var(--font-serif);
-  font-style: italic;
+  font-family: var(--font-body);
+  font-weight: 600;
   font-size: var(--step-1);
 }
 

@@ -124,9 +124,11 @@
 }
 
 .box__label-city {
-  font-family: var(--font-serif);
-  font-style: italic;
-  font-size: 1.7em;
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 1.45em;
+  word-spacing: var(--display-word-space);
+  letter-spacing: -0.01em;
   color: var(--coral-ink);
   line-height: 1.1;
   margin-top: 0.2em;
@@ -163,15 +165,15 @@
 .box__lid-face--inner {
   background: var(--kraft-dark);
   color: var(--cream);
-  font-family: var(--font-serif);
+  font-family: var(--font-body);
   font-size: calc(var(--w) * 0.05);
   line-height: 1.1;
 }
 
 .box__lid-face--inner strong {
-  font-style: italic;
-  font-weight: 500;
-  font-size: 1.6em;
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 1.4em;
   color: var(--cream);
 }
 

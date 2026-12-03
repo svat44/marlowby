@@ -25,10 +25,10 @@
 }
 
 .steps__title {
-  font-size: var(--step-4);
+  font-size: var(--step-display);
   font-family: var(--font-heading);
-  word-spacing: normal;
-  font-weight: 500;
+  word-spacing: var(--display-word-space);
+  font-weight: var(--heading-weight);
   line-height: 1.02;
   letter-spacing: -0.02em;
   text-transform: none;
@@ -63,8 +63,8 @@
 
 .steps__num {
   display: block;
-  font-family: var(--font-serif);
-  font-style: italic;
+  font-family: var(--font-display);
+  font-weight: 700;
   font-size: var(--step-3);
   line-height: 1;
   color: var(--ink);

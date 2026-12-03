@@ -22,16 +22,17 @@ export default function Upcoming({ title, notFound = false }: { title: string; n
     >
       <h1
         style={{
-          fontSize: 'var(--step-4)',
+          fontSize: 'var(--step-display)',
           fontFamily: 'var(--font-heading)',
-          fontWeight: 500,
+          wordSpacing: 'var(--display-word-space)',
+          fontWeight: 700,
           lineHeight: 1.02,
           letterSpacing: '-0.02em',
         }}
       >
         {title}
       </h1>
-      <p style={{ fontFamily: 'var(--font-serif)', fontStyle: 'italic', fontSize: 'var(--step-2)', maxWidth: '28ch' }}>
+      <p style={{ fontSize: 'var(--step-1)', color: 'var(--cream-muted)', maxWidth: '36ch' }}>
         {notFound ? 'This street doesn’t exist yet.' : 'Plans and sign-up are on their way.'}
       </p>
       <p>

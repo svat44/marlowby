@@ -15,10 +15,10 @@
 .closing__title {
   grid-area: title;
   align-self: end;
-  font-size: var(--step-4);
+  font-size: var(--step-display);
   font-family: var(--font-heading);
-  word-spacing: normal;
-  font-weight: 500;
+  word-spacing: var(--display-word-space);
+  font-weight: var(--heading-weight);
   line-height: 1.04;
   letter-spacing: -0.02em;
   text-transform: none;
@@ -27,12 +27,6 @@
 
 .closing__serif {
   display: block;
-  font-family: var(--font-serif);
-  font-weight: 400;
-  font-style: italic;
-  text-transform: none;
-  letter-spacing: -0.02em;
-  word-spacing: normal;
   color: var(--coral-ink);
 }
 
