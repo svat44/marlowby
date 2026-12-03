@@ -2,7 +2,7 @@ import { useEffect, useRef, useState, type FormEvent } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react'
 import { PageHeader } from '../components/page/PageHeader'
-import { MiniBox } from '../components/page/MiniBox'
+import { BoxRender } from '../components/page/BoxRender'
 import { usePageTitle } from '../components/page/usePageTitle'
 import { PLANS, PLANS_NOTE, type Plan } from '../data/plans'
 import './SignUp.css'
@@ -528,14 +528,13 @@ export default function SignUp() {
 
         <aside className="card card--dark signup__summary" aria-labelledby="su-summary-title">
           <div className="signup__box">
-            <MiniBox
-              size="clamp(150px, 15vw, 210px)"
-              no={`${plan.name} · $${plan.price}/mo`}
-              city={to ? `To: ${to}` : 'To: you'}
-              coords={place || 'Your address'}
-              spin={done ? 24 : -26}
-              slide={done ? 0.35 : 0}
-            />
+            <BoxRender size="clamp(200px, 19vw, 270px)" slide={done ? 0.35 : 0} />
+            {/* the shipping label, filled in as the form is typed (the same details are in the summary below) */}
+            <div className="signup__label" aria-hidden="true">
+              <span>{plan.name} · ${plan.price}/mo</span>
+              <strong>{to ? `To: ${to}` : 'To: you'}</strong>
+              <span>{place || 'Your address'}</span>
+            </div>
             <p className="signup__box-note">{done ? 'On its way.' : 'Your shipping label fills in as you type.'}</p>
           </div>
           <h2 id="su-summary-title" className="signup__summary-title">

@@ -3,42 +3,41 @@ import { motion } from 'motion/react'
 import { Link } from 'react-router-dom'
 import { PageHeader } from '../components/page/PageHeader'
 import { usePageTitle } from '../components/page/usePageTitle'
-import { MiniBox, type MiniBoxProps } from '../components/page/MiniBox'
+import { BoxRender } from '../components/page/BoxRender'
 import { EASE_OUT, Reveal, RuleList, Words } from '../components/page/motion'
 import { ArrowRight } from '../components/Icons'
 import './HowItWorks.css'
 
-type Step = { title: string; body: string; tag?: string; box: Omit<MiniBoxProps, 'size'> }
-
-const LABEL = { no: 'No. 007' }
+/** What the box on the left is doing during the step: shut, open, or sliding off to be shipped. */
+type Step = { title: string; body: string; tag?: string; box: { open?: boolean; slide?: number } }
 
 /** Each step also says what the box is doing, so the box on the left acts the story out. */
 const STEPS: Step[] = [
   {
     title: 'Pick a plan',
     body: 'Choose how much of each city you want: a small taste, the full box, or the box with extras. Any plan can be a gift.',
-    box: { ...LABEL, city: 'Your plan', coords: 'Taster · Explorer · Resident', spin: -32 },
+    box: {},
   },
   {
     title: 'We choose the city',
     body: 'Every month is a different U.S. city. You find out which one when your box ships.',
-    box: { ...LABEL, city: 'New York, NY', coords: '40.7128° N · 74.0060° W', spin: -14 },
+    box: {},
   },
   {
     title: 'Local makers fill it',
     body: 'The box is filled by that city’s own small businesses: food, drinks, art and goods made there.',
-    box: { ...LABEL, city: 'New York, NY', coords: '40.7128° N · 74.0060° W', open: true, goods: ['Coffee', 'Bakery', 'Spices', 'Print', 'Map'], spin: -22 },
+    box: { open: true },
   },
   {
     title: 'It ships to you',
     body: 'Your box leaves at the start of the month and ships free anywhere in the U.S.',
     tag: 'Sample shipping details',
-    box: { ...LABEL, city: 'New York, NY', coords: 'On its way to you', spin: 18, slide: 0.12 },
+    box: { slide: 0.12 },
   },
   {
     title: 'Open the city',
     body: 'Meet the makers through their stories, then try the month’s experience: a recipe, a playlist or a walk.',
-    box: { ...LABEL, city: 'New York, NY', coords: '40.7128° N · 74.0060° W', open: true, greeting: 'New York.', goods: ['Coffee', 'Bakery', 'Spices', 'Print', 'Map'], spin: -26 },
+    box: { open: true },
   },
 ]
 
@@ -101,7 +100,7 @@ export default function HowItWorks() {
         </h2>
 
         <div className="how__stage">
-          <MiniBox size="clamp(150px, 22vw, 320px)" {...STEPS[active].box} />
+          <BoxRender size="clamp(220px, 30vw, 440px)" {...STEPS[active].box} />
           <nav className="how__ticks" aria-label="Steps">
             {STEPS.map((s, i) => (
               <button key={s.title} type="button" aria-current={active === i ? 'step' : undefined} onClick={() => go(i)}>

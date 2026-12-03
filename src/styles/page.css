@@ -183,21 +183,17 @@
   pointer-events: none;
 }
 
-/* The homepage box, sized by --w (set inline by MiniBox) */
-.mini-box {
-  --h: calc(var(--w) * 0.56);
-  --d: calc(var(--w) * 0.74);
+/* The wooden box from the homepage story, as pictures (BoxRender); sized by an inline width */
+.box-render {
   position: relative;
-  display: grid;
-  place-items: center;
-  height: calc(var(--w) * 1.15);
-  padding-top: calc(var(--d) * 0.45);
-  perspective: 1200px;
-  perspective-origin: 50% 15%;
+  max-width: 100%;
+  transition: transform 0.7s var(--ease-standard);
 }
-
-.mini-box .box__label {
-  font-size: calc(var(--w) * 0.032);
+.box-render img {
+  display: block;
+  width: 100%;
+  height: auto;
+  user-select: none;
 }
 
 /* ---------- Page header: chapter label, rising title, one line, and the main action up front ---------- */

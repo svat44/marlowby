@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { motion } from 'motion/react'
 import { Link } from 'react-router-dom'
 import { PageHeader } from '../components/page/PageHeader'
-import { MiniBox } from '../components/page/MiniBox'
+import { BoxRender } from '../components/page/BoxRender'
 import { EASE_OUT, Reveal, Words } from '../components/page/motion'
 import { ArrowRight } from '../components/Icons'
 import { usePageTitle } from '../components/page/usePageTitle'
@@ -45,11 +45,11 @@ const COMPARE_ROWS: Row[] = [
   },
 ]
 
-/** Each tier is a bigger box with more inside; pointing at a card opens it. */
-const BOX: Record<Plan['id'], { size: string; goods: string[]; count: string }> = {
-  taster: { size: 'clamp(92px, 8vw, 118px)', goods: ['Snack', 'Coffee', 'Guide'], count: '3 to 4 goods' },
-  explorer: { size: 'clamp(112px, 10vw, 146px)', goods: ['Coffee', 'Bakery', 'Spices', 'Print', 'Map'], count: '5 to 6 goods' },
-  resident: { size: 'clamp(132px, 12vw, 176px)', goods: ['Ceramic', 'Coffee', 'Bakery', 'Spices', 'Map'], count: '7 to 8 goods' },
+/** Each tier is drawn a little bigger; pointing at a card opens its box. */
+const BOX: Record<Plan['id'], { size: string }> = {
+  taster: { size: 'clamp(170px, 15vw, 220px)' },
+  explorer: { size: 'clamp(200px, 18vw, 265px)' },
+  resident: { size: 'clamp(230px, 21vw, 310px)' },
 }
 
 function PlanCard({ plan, i }: { plan: Plan; i: number }) {
@@ -70,7 +70,7 @@ function PlanCard({ plan, i }: { plan: Plan; i: number }) {
     >
       {best && <p className="plans__badge">Best value</p>}
       <div className="plans__art">
-        <MiniBox size={box.size} open={open} no={`$${plan.price} / mo`} city={plan.name} coords={box.count} goods={box.goods} spin={open ? -14 : -30} />
+        <BoxRender size={box.size} open={open} />
       </div>
       <h2 className="plans__name">{plan.name}</h2>
       <p className="plans__price">

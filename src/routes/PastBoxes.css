@@ -142,25 +142,7 @@
 }
 
 .past__object {
-  --w: clamp(84px, 9vw, 150px);
-  --h: calc(var(--w) * 0.56);
-  --d: calc(var(--w) * 0.74);
-  position: relative;
-  display: grid;
-  place-items: center;
-  margin-top: calc(var(--d) * 0.3);
-  perspective: 900px;
-  perspective-origin: 50% 10%;
-}
-
-.past__object .box__shadow {
-  position: absolute;
-  left: 50%;
-  bottom: calc(var(--d) * -0.55);
-  width: calc(var(--w) * 1.4);
-  height: calc(var(--d) * 0.5);
-  transform: translateX(-50%);
-  background: radial-gradient(closest-side, rgb(var(--ink-rgb) / 0.35), transparent);
+  margin-inline: auto;
 }
 
 .past__actions {

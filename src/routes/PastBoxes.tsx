@@ -1,45 +1,17 @@
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { motion, useMotionTemplate, useReducedMotion, useSpring, type MotionStyle } from 'motion/react'
-import KraftBox from '../components/KraftBox'
+import { motion, type MotionStyle } from 'motion/react'
+import { BoxRender } from '../components/page/BoxRender'
 import { ArrowRight } from '../components/Icons'
 import { PAST_BOXES, type PastBox } from '../data/pastBoxes'
-import '../components/BoxScene.css'
 import './PastBoxes.css'
 
 const EASE = [0.16, 1, 0.3, 1] as const
 
-/** The city's symbol: its Blender render when there is one, otherwise a Marlowby box that cracks open on hover. */
+/** The city's symbol: its Blender render when there is one, otherwise the wooden box, which opens on hover. */
 function Art({ box, open }: { box: PastBox; open: boolean }) {
-  const reduce = useReducedMotion()
-  const spin = useSpring(-28, { stiffness: 120, damping: 18 })
-  const lid = useSpring(-90, { stiffness: 140, damping: 16 })
-  useEffect(() => {
-    const [s, l] = open ? [-12, -38] : [-28, -90]
-    // with Reduce Motion on, the lid is simply open or shut: no turning, no spring
-    if (reduce) {
-      spin.jump(s)
-      lid.jump(l)
-    } else {
-      spin.set(s)
-      lid.set(l)
-    }
-  }, [open, reduce, spin, lid])
-  const boxTransform = useMotionTemplate`rotateX(-20deg) rotateY(${spin}deg)`
-  const lidTransform = useMotionTemplate`translateZ(calc(var(--d) / -2)) rotateX(${lid}deg)`
-
   if (box.art) return <img className="past__render" src={box.art} alt="" loading="lazy" />
-
-  return (
-    <motion.div
-      className="past__object"
-      animate={reduce ? undefined : { y: [0, -6, 0] }}
-      transition={{ duration: 5, repeat: Infinity, ease: 'easeInOut' }}
-    >
-      <KraftBox no={box.no} city={box.city} coords={box.month} boxTransform={boxTransform} lidTransform={lidTransform} />
-      <div className="box__shadow" />
-    </motion.div>
-  )
+  return <BoxRender className="past__object" size="min(100%, 360px)" open={open} />
 }
 
 function Card({ box, i }: { box: PastBox; i: number }) {

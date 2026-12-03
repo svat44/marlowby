@@ -3,21 +3,11 @@ import { motion, useReducedMotion } from 'motion/react'
 import { Link } from 'react-router-dom'
 import { PageHeader } from '../components/page/PageHeader'
 import { usePageTitle } from '../components/page/usePageTitle'
-import { MiniBox } from '../components/page/MiniBox'
+import { BoxRender } from '../components/page/BoxRender'
 import { EASE_OUT, Reveal, Words } from '../components/page/motion'
 import { ArrowRight } from '../components/Icons'
 import { PAST_BOXES } from '../data/pastBoxes'
 import './Cities.css'
-
-/** One-word labels for the goods that rise out of each city's box (sample, like the contents). */
-const GOODS: Record<string, string[]> = {
-  Boston: ['Coffee', 'Taffy', 'Spice', 'Map'],
-  'New Orleans': ['Chicory', 'Pralines', 'Hot sauce', 'Music'],
-  Chicago: ['Popcorn', 'Spice rub', 'Print', 'Map'],
-  Austin: ['BBQ rub', 'Salsa', 'Poster', 'Guide'],
-  Seattle: ['Coffee', 'Salmon', 'Mug', 'Map'],
-  'Santa Fe': ['Chile', 'Blue corn', 'Tile', 'Guide'],
-}
 
 export default function Cities() {
   usePageTitle('Featured cities')
@@ -79,17 +69,7 @@ export default function Cities() {
             {city.art ? (
               <img className="cities__art" src={city.art} alt="" />
             ) : (
-              <MiniBox
-                size="clamp(170px, 24vw, 330px)"
-                open={open}
-                no={city.no}
-                city={city.city}
-                coords={city.month}
-                greeting={`${city.city}.`}
-                goods={GOODS[city.city] ?? []}
-                accent={city.accent}
-                spin={open ? -22 : -34}
-              />
+              <BoxRender size="clamp(240px, 32vw, 460px)" open={open} />
             )}
             <p className="cities__square-coords">{city.coords}</p>
           </motion.div>

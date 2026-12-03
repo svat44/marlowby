@@ -1,7 +1,7 @@
 import { Link } from 'react-router-dom'
 import { PageHeader } from '../components/page/PageHeader'
 import { usePageTitle } from '../components/page/usePageTitle'
-import { MiniBox } from '../components/page/MiniBox'
+import { BoxRender } from '../components/page/BoxRender'
 import { Reveal, RuleList, Words } from '../components/page/motion'
 import { ArrowRight } from '../components/Icons'
 import './About.css'
@@ -27,7 +27,7 @@ export default function About() {
         eyebrow="About Marlowby"
         title="A city is more than its landmarks"
         lede="It’s the bakery on the corner, the roaster down the street and the artist two blocks over. Marlowby brings those places to people who can’t visit yet, and sends real business their way."
-        art={<MiniBox size="clamp(170px, 22vw, 300px)" open no="No. 001" city="Your city" coords="One box at a time" greeting="Hello." goods={['Bakery', 'Coffee', 'Print', 'Spices', 'Map']} spin={-24} />}
+        art={<BoxRender size="clamp(240px, 30vw, 440px)" open />}
       />
 
       <section className="page__section" aria-labelledby="about-care">

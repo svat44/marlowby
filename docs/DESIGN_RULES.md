@@ -63,6 +63,6 @@ The homepage story sets the style; every page reuses its pieces from `src/compon
 
 - `PageHeader`: chapter label with a coral rule that draws in, a title whose words rise in, one plain line, the page's main action up front (`actions`), and optionally `art` beside it.
 - `Words`, `Chapter`, `Reveal`, `RuleList`, `ScrollProgress` in `motion.tsx`: rising words, chapter labels, fade-and-rise reveals, open rule columns (instead of cards for lists of ideas), and the coral progress bar.
-- `MiniBox`: the homepage's cardboard box in CSS 3D. Its lid, turn, slide and rising goods spring between states. Use it only where it shows something true about the page (a tier's size, a city's contents, the shipping label filling in), never as decoration.
+- `BoxRender`: the wooden box from the homepage story, as pictures drawn from the same 3D model. It opens (`open`, or `openOnHover`), slides (`slide`) and, shut, can turn toward the cursor (`follow`). Use it where it shows something true about the page (a tier's size, a box being opened or shipped). It carries no words: anything a label would say goes in the text beside it. To redraw the pictures, open `/__box-studio` in the dev server, run `__shootAll()` in the console, then `node scripts/process-box-frames.mjs`.
 - Every page ends with the same `.cta-band`: one question and the main action. People who just want to buy should never have to hunt.
 - Motion is quick (0.5 to 0.8 s, ease `[0.16, 1, 0.3, 1]`), plays once, and never blocks reading or clicking. Reduced Motion turns it off.

@@ -32,12 +32,7 @@
 
 .closing .closing__box {
   grid-area: box;
-  --w: clamp(180px, min(26vw, 36svh), 340px);
   margin: 0;
-}
-
-.closing .box__shadow {
-  background: radial-gradient(closest-side, rgb(var(--ink-rgb) / 0.28), transparent);
 }
 
 .closing__actions {
