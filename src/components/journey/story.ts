@@ -10,11 +10,19 @@ export const CHAPTERS = [
   { name: 'Open a box', from: 0.812, at: 0.93 },
 ]
 
-/** [seconds, scroll position]. Slower where there is something to read or watch, quicker through the travel. */
-const KEYS: [number, number][] = [
-  [0, 0], [5.6, 0.075], [10.4, 0.15], [12.8, 0.2], [18.2, 0.282], [19.6, 0.306], [23.2, 0.37], [27.0, 0.444], [28.6, 0.474], [32.4, 0.552],
-  [34.4, 0.6], [36.2, 0.642], [43.0, 0.752], [44.2, 0.772], [46.4, 0.812], [49.4, 0.93],
-]
+/** Scroll positions Play passes through, and how long it takes to reach each one from the last. */
+const STOPS = [0, 0.075, 0.15, 0.2, 0.282, 0.306, 0.37, 0.444, 0.474, 0.552, 0.6, 0.642, 0.752, 0.772, 0.812, 0.93]
+/** Seconds per stretch, as first timed. Slower where there is something to read, quicker through the travel. */
+const FIRST_CUT = [5.6, 4.8, 2.4, 5.4, 1.4, 3.6, 3.8, 1.6, 3.8, 2.0, 1.8, 6.8, 1.2, 2.2, 3.0]
+/** Played back at 60% of that, and the box rolling to the door (stretch 11) cut to about 2.4 s: nobody waits ten seconds. */
+const PACE = 0.6
+const ROLL = 11
+
+let clock = 0
+const KEYS: [number, number][] = STOPS.map((stop, i) => {
+  if (i > 0) clock += FIRST_CUT[i - 1] * (i - 1 === ROLL ? 0.36 : PACE)
+  return [Math.round(clock * 100) / 100, stop]
+})
 
 export const PLAY_SECONDS = KEYS[KEYS.length - 1][0]
 

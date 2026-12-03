@@ -90,7 +90,7 @@ export default function Journey() {
   const jumpTimer = useRef(0)
   /** Which item card is being pointed at, so the real item in the box can answer. */
   const focus = useRef<number | null>(null)
-  const { playing, play, stop } = usePlayStory(ref, p, { share: INTRO, seconds: 4 })
+  const { playing, play, stop } = usePlayStory(ref, p, { share: INTRO, seconds: 2.6 })
   const onReady = useCallback(() => setReady(true), [])
 
   useMotionValueEvent(p, 'change', (x) => {
