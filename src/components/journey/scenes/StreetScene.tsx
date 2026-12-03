@@ -1,6 +1,7 @@
 import { useMemo, useRef } from 'react'
 import { useFrame } from '@react-three/fiber'
 import { stage } from '../lib/active'
+import { quality } from '../lib/quality'
 import type { MotionValue } from 'motion/react'
 import {
   AdditiveBlending, BoxGeometry, BufferGeometry, CylinderGeometry, DoubleSide, Float32BufferAttribute, MathUtils, Matrix4, MeshStandardMaterial,
@@ -26,13 +27,15 @@ const TREES: [number, number, number][] = [
 /** Individual blades on the lawns nearest the camera. */
 function Grass() {
   const blades = useMemo(() => {
+    const count = Math.round(26000 * quality.grass)
+    if (!count) return null
     const r = rng(33)
     const blade = new BufferGeometry()
     blade.setAttribute('position', new Float32BufferAttribute([-0.012, 0, 0, 0.012, 0, 0, 0.004, 0.11, 0.012], 3))
     blade.setAttribute('normal', new Float32BufferAttribute([0, 1, 0, 0, 1, 0, 0, 1, 0], 3))
     const tints = ['#6f9a3c', '#82ad48', '#567f2e', '#9ab455']
     const list: Inst[] = []
-    while (list.length < 26000) {
+    while (list.length < count) {
       const x = -13 + r() * 25
       const z = r() > 0.2 ? -7.5 + r() * 6.1 : 2.55 + r() * 2.6
       const onHouse = (Math.abs(x) < 2.9 && z < -2.1) || (Math.abs(x) < 4.65 && z < -4.1)
@@ -43,7 +46,7 @@ function Grass() {
     }
     return instanced(blade, new MeshStandardMaterial({ side: DoubleSide, roughness: 0.9 }), list, { receive: true })
   }, [])
-  return <primitive object={blades} />
+  return blades && <primitive object={blades} />
 }
 
 function Planting() {

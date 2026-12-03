@@ -9,6 +9,7 @@ import {
 import { T } from '../data'
 import { NOISE_GLSL } from '../lib/sky'
 import { puff } from '../lib/textures'
+import { billboards, type Board } from '../lib/billboards'
 import { rng, seg } from '../lib/util'
 import { Aircraft } from '../parts/Aircraft'
 import { Carton } from '../parts/Carton'
@@ -67,33 +68,31 @@ function CloudSea() {
 
 /** Banks of soft puffs at different depths, so they slide past each other as the plane flies. */
 function CloudBanks() {
-  const sprites = useMemo(() => {
+  const meshes = useMemo(() => {
     const r = rng(61)
-    const materials = [0, 1, 2, 3].map(
-      (i) => new SpriteMaterial({ map: puff(i), color: ['#ffd3bd', '#f5c4bb', '#ffdcc4', '#e3bcc9'][i], transparent: true, depthWrite: false, opacity: 0.9, rotation: (i - 1.5) * 0.08 }),
-    )
+    const tints = ['#ffd3bd', '#f5c4bb', '#ffdcc4', '#e3bcc9']
+    const groups: Board[][] = [[], [], [], []]
     const banks: [number, number, number, number][] = [
       [-17, -2.5, -13, 4.2], [-6, -6.5, -9, 3.6], [4, -3.8, -17, 4.8], [14, -1.4, -14, 3.8], [23, -5, -10, 3.4],
       [-12, 4.8, -24, 4], [10, 6.5, -30, 5], [-2, -9, -4, 3.4], [9, -8.2, -3, 2.8], [-14, -8, -2, 3],
       [30, 1, -26, 5.5], [-30, 0, -28, 6], [1, -1, -34, 6.5], [-9, -5.6, 3.4, 1.6], [13, -5.2, 3, 1.5],
     ]
-    const list: Sprite[] = []
     for (const [x, y, z, size] of banks)
       for (let i = 0; i < 22; i++) {
-        const s = new Sprite(materials[Math.floor(r() * 4)])
+        const kind = Math.floor(r() * 4)
         const dx = (r() - 0.5) * 2
         const lift = (1 - dx * dx) * r()
-        s.position.set(x + dx * size * 1.35, y + (lift - 0.28) * size * 0.55, z + (r() - 0.5) * size * 0.6)
+        const at: Board['at'] = [x + dx * size * 1.35, y + (lift - 0.28) * size * 0.55, z + (r() - 0.5) * size * 0.6]
         const k = size * (0.42 + r() * 0.62) * (1 - Math.abs(dx) * 0.35)
-        s.scale.set(k * 1.25, k * 0.86, 1)
-        list.push(s)
+        groups[kind].push({ at, width: k * 1.25, height: k * 0.86 })
       }
-    return list
+    // one draw for each of the four puff pictures, instead of one for every puff
+    return groups.map((boards, i) => billboards(puff(i), boards, { color: tints[i], opacity: 0.9, rotation: (i - 1.5) * 0.08 }))
   }, [])
   return (
     <>
-      {sprites.map((s) => (
-        <primitive key={s.uuid} object={s} />
+      {meshes.map((m) => (
+        <primitive key={m.uuid} object={m} />
       ))}
     </>
   )
@@ -194,15 +193,13 @@ export function FlightScene({ progress }: { progress: MotionValue<number> }) {
   const chute = useRef<Group>(null)
   const drift = useRef<Group>(null)
   const contrail = useMemo(() => {
-    const m = new SpriteMaterial({ map: puff(2), transparent: true, depthWrite: false, opacity: 0.13 })
-    return [-1.5, 1.5].flatMap((z) =>
-      Array.from({ length: 70 }, (_, i) => {
-        const s = new Sprite(m)
-        s.position.set(-0.4 - i * 0.075, -0.52 + Math.sin(i * 2.1) * 0.006, z)
-        s.scale.setScalar(0.12 + i * 0.0062)
-        return s
+    const boards = [-1.5, 1.5].flatMap((z) =>
+      Array.from({ length: 70 }, (_, i): Board => {
+        const size = 0.12 + i * 0.0062
+        return { at: [-0.4 - i * 0.075, -0.52 + Math.sin(i * 2.1) * 0.006, z], width: size, height: size }
       }),
     )
+    return billboards(puff(2), boards, { opacity: 0.13 })
   }, [])
 
   const steer = useMemo(
@@ -276,9 +273,7 @@ export function FlightScene({ progress }: { progress: MotionValue<number> }) {
         <Suspense fallback={null}>
           <Aircraft />
         </Suspense>
-        {contrail.map((s) => (
-          <primitive key={s.uuid} object={s} />
-        ))}
+        <primitive object={contrail} />
       </group>
       <group ref={drop}>
         <group position={[0, -0.1, 0]} rotation={[0, -Math.PI / 2, 0]} scale={BOX_SCALE}>
