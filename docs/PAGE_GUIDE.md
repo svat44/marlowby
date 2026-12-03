@@ -37,7 +37,9 @@ These are strict. They come from the team's product brief (see `PRODUCT.md`).
 
 Use these; they already exist.
 
-- `src/components/page/PageHeader.tsx` exports `PageHeader({ eyebrow, title, lede, note? })`, the standard page top (eyebrow label, h1, one-sentence lede, optional small note). Use it once at the top of each page.
+- `src/components/page/PageHeader.tsx` exports `PageHeader({ eyebrow, title, lede, note?, actions?, art? })`, the standard page top: chapter label, h1 with rising words, one line, the page's main action (`actions`) and optional `art` (usually a `MiniBox`). Use it once at the top of each page.
+- `src/components/page/motion.tsx` exports `Words`, `Chapter`, `Reveal`, `RuleList` and `ScrollProgress`; `src/components/page/MiniBox.tsx` exports the CSS box. See docs/DESIGN_RULES.md, "Motion and the box".
+- End every page with a `.cta-band` (title in `.cta-band__title`, buttons in `.cta-band__actions`; use `btn--ink` for the outlined button on cream).
 - `src/components/page/usePageTitle.ts` exports `usePageTitle(title: string)`: sets `document.title` to "<title> · Marlowby" and scrolls to top on mount. Call it first in each page component.
 - `src/styles/page.css` (imported globally) gives you:
   - `.page`: outer section, dark teal background, padding `8rem var(--gutter) var(--section)`.
@@ -50,7 +52,7 @@ Use these; they already exist.
   - `.page__actions`: row of buttons with gap.
 - Buttons: `className="btn btn--primary"` (coral, the one main action per view) and `"btn btn--ghost"` (outlined).
 - `src/components/Icons.tsx` exports `ArrowRight` (an inline svg) for "go" buttons.
-- Colors as CSS variables: `--ground` (teal page), `--ground-raised`, `--ink`, `--cream`, `--cream-muted`, `--coral`, `--coral-ink` (coral text on cream), `--kraft`. Fonts: `--font-heading` (serif headings), `--font-body`, `--font-mono` (small labels). Steps: `--step--1` through `--step-4`.
+- Colors as CSS variables: `--ground` (teal page), `--ground-raised`, `--ink`, `--cream`, `--cream-muted`, `--coral`, `--coral-ink` (coral text on cream), `--kraft`. Fonts: `--font-heading` (Charger Pro Extended at `--heading-weight`), `--font-body` (Trueno), `--font-mono` (small labels). Steps: `--step--1` through `--step-4`.
 - Entrance animation (optional, keep it calm): `motion.div` with `initial={{ opacity: 0, y: 12 }}`, `whileInView={{ opacity: 1, y: 0 }}`, `viewport={{ once: true, amount: 0.3 }}`, `transition={{ duration: 0.5, ease: [0.2, 0, 0, 1] }}`. No blur, no bounce.
 
 ## Writing

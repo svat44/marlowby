@@ -11,7 +11,8 @@ Marlowby is the official website for a monthly city subscription box, built as a
 ## Non-negotiables
 
 - In UI code (CSS, page and overlay components), colors and other values come only from the tokens in src/styles/tokens.css. No hard-coded colors or fonts. 3D scene materials, lighting and canvas textures under src/components/journey/ are exempt.
-- Four team fonts only: Charger Pro Extended only for the MARLOWBY wordmark and printed box art; Trueno for body text; Literata for headings; DM Mono for small labels.
+- Team fonts only: Charger Pro Extended for headings (700, sentence case; 900 uppercase only for the MARLOWBY wordmark); Trueno for body text and ledes; DM Mono for small labels. No serif in the interface (Literata is only for text inside the 3D scenes), and no italics.
+- Every page reuses the homepage's motion kit and box (src/components/page/: PageHeader, motion.tsx, MiniBox) and ends with the `.cta-band`. Don't invent new effects or layouts per page.
 - Flat UI: no backdrop-filter or glassmorphism, no gloss gradients, no blur effects on interface elements, no pill shapes. (Blur, bloom and fog inside the 3D scenes and the footage hand-off are fine.)
 - Sentence case for headings and buttons.
 - Never invent testimonials, quotes, reviews, ratings, subscriber counts, press mentions or statistics. Never name a real business as a partner.

@@ -1,10 +1,10 @@
 # Design rules (current)
 
-These rules are the current look of the site: flat, Material-style, rectangular, with serif headings. They replace the earlier extended-uppercase display headings and the brief glossy/glass experiment. Where DESIGN.md disagrees, this file wins.
+These rules are the current look of the site: flat, Material-style, rectangular, with headings in the team display face (Charger Pro Extended) at 700 in sentence case, and the homepage's motion carried onto every page. They replace the earlier 900-weight uppercase headings, the brief glossy/glass experiment, and a short-lived serif-heading version. Where DESIGN.md disagrees, this file wins.
 
 Marlowby is a monthly city subscription box. The site is built with Vite + React + TypeScript and plain CSS files.
 
-The palette stays as it is (deep teal, coral, cream, ink). Shapes stay rectangular (`--radius` 4px, `--radius-lg` 6px). Headings use `--font-heading` (a serif, Literata, at weight 500).
+The palette stays as it is (deep teal, coral, cream, ink). Shapes stay rectangular (`--radius` 4px, `--radius-lg` 6px). Headings use `--font-heading` (Charger Pro Extended) at `--heading-weight` (700), sentence case, with `word-spacing: var(--display-word-space)`.
 
 The look is FLAT, in the spirit of Material Design: solid colors, crisp edges, no sheen, no frosted glass, and elevation (shadow) only where something truly sits above the page.
 
@@ -37,8 +37,17 @@ NEW tokens:
 
 ## Type
 
-- Headings: `var(--font-heading)` weight 500, sentence case.
-- Body and controls: `var(--font-body)` (Trueno), weight 400 for body, 600 for controls.
+- Headings: `var(--font-heading)` (Charger Pro Extended) at `var(--heading-weight)` (700), sentence case, `word-spacing: var(--display-word-space)` (Charger's own space is too tight). Page titles use `var(--step-display)`. Never 900 uppercase except the MARLOWBY wordmark.
+- Body, ledes and controls: `var(--font-body)` (Trueno), weight 400 for body, 600 for controls and small headings.
 - Small labels (eyebrows, coordinates, chapter tags): `var(--font-mono)` (DM Mono), small, uppercase is fine, letter-spacing at most 0.12em.
-- `--font-display` (Charger Pro Extended) is only for the MARLOWBY wordmark and printed box art.
-- No other fonts. No italic display headings.
+- No serif in the interface. Literata is only loaded for text drawn inside the 3D scenes. Trueno has no italic, so never set italic text.
+
+## Motion and the box (every page)
+
+The homepage story sets the style; every page reuses its pieces from `src/components/page/`:
+
+- `PageHeader`: chapter label with a coral rule that draws in, a title whose words rise in, one plain line, the page's main action up front (`actions`), and optionally `art` beside it.
+- `Words`, `Chapter`, `Reveal`, `RuleList`, `ScrollProgress` in `motion.tsx`: rising words, chapter labels, fade-and-rise reveals, open rule columns (instead of cards for lists of ideas), and the coral progress bar.
+- `MiniBox`: the homepage's cardboard box in CSS 3D. Its lid, turn, slide and rising goods spring between states. Use it only where it shows something true about the page (a tier's size, a city's contents, the shipping label filling in), never as decoration.
+- Every page ends with the same `.cta-band`: one question and the main action. People who just want to buy should never have to hunt.
+- Motion is quick (0.5 to 0.8 s, ease `[0.16, 1, 0.3, 1]`), plays once, and never blocks reading or clicking. Reduced Motion turns it off.
