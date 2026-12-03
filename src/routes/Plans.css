@@ -100,7 +100,7 @@
 }
 
 .plans__choose:hover {
-  background-color: rgb(20 34 33 / 0.06);
+  background-color: rgb(var(--ink-rgb) / 0.06);
 }
 
 .plans__choose:focus-visible,
@@ -135,7 +135,7 @@
   padding: 0.9rem 1rem;
   text-align: left;
   vertical-align: top;
-  border-bottom: 1px solid rgb(243 233 215 / 0.16);
+  border-bottom: 1px solid rgb(var(--cream-rgb) / 0.16);
 }
 
 .plans__table thead th {
@@ -169,7 +169,7 @@
 .plans__gift-line {
   margin: 0;
   flex: 1 1 18rem;
-  color: #4a5452;
+  color: var(--ink-muted);
 }
 
 /* Gifting */

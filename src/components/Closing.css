@@ -37,7 +37,7 @@
 }
 
 .closing .box__shadow {
-  background: radial-gradient(closest-side, rgb(20 34 33 / 0.28), transparent);
+  background: radial-gradient(closest-side, rgb(var(--ink-rgb) / 0.28), transparent);
 }
 
 .closing__actions {
@@ -55,7 +55,7 @@
 
 .closing .btn--ghost {
   color: var(--ink);
-  box-shadow: inset 0 0 0 1px rgb(20 34 33 / 0.4);
+  box-shadow: inset 0 0 0 1px rgb(var(--ink-rgb) / 0.4);
 }
 
 .closing .btn--ghost:hover {

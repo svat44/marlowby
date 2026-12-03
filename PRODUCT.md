@@ -43,16 +43,16 @@ Each box is one specific U.S. city, sourced from that city's own small businesse
 
 - Subscription with three tiers. Tier names, prices and contents are not yet decided.
 - Sign-up is a front-end form with validation and a confirmation state. No real payment or account system is in scope.
-- Featured cities: four to six real U.S. cities. Which cities is not yet decided.
+- Featured cities: Boston, New Orleans, Chicago, Austin, Seattle and Santa Fe (decided 2026-12-03). Boxes and contents remain sample content.
 - Local partners: real businesses in those cities, named by the user's choice. Describe them only with verifiable facts (what they make or sell, where they are). Never invent quotes, endorsements, partnership claims or reviews attributed to a real business.
-- BPA event rules are not yet captured. Do not assume limits on libraries, asset sourcing or hosting until the team supplies them.
+- BPA event 365 (2026-27 WSAP, pages 201-205): any technology allowed, original code scores higher; no internet is provided at the presentation (the site must run offline from the demo laptop); every image, model and font needs a Works Cited entry; AI use must be documented (Level 2, permitted with citation). Copyright or AI-policy violations score zero.
 
 ## Brand Commitments
 
 - Name: Marlowby.
 - Official BPA slogan: "Marlowby: Explore Your City, One Box at a Time." Use it verbatim, with this capitalization, wherever the product is introduced (page title, metadata, the homepage close, the footer).
 - Personality: warm, curious, local.
-- Palette committed by the team: deep teal, coral and cream, chosen for accessible contrast and a kraft-paper box feel. (Briefly swapped for oryzo.ai's colors on 2026-11-25; the user restored the team palette the same day.)
+- Palette (changed by the team on 2026-12-03): warm ink, cream, kraft and coral. The deep teal is retired because it read as cold; the ink ground matches the warm, solid look of the homepage's 3D room. Coral stays for actions and the city mark.
 - oryzo.ai is inspiration only for motion, the 3D object treatment and craft level (cinematic scroll storytelling around one central object, very large display type, a serif for the voice lines). It is not a source of colors.
 - Layout: the classic subscription-box structure, chosen on purpose and executed at oryzo.ai's level of craft.
 - Homepage opens on New York footage (supplied by the user, used with the owner's permission) that fades into the line "Imagine you could have a whole city at home. That's Marlowby." set in a serif.

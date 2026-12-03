@@ -10,7 +10,7 @@
 }
 
 .past__eyebrow {
-  color: var(--cream-muted); /* 6.3:1 on teal; coral is 3.1:1, too low for small text */
+  color: var(--cream-muted); /* 11.7:1 on ink */
   font-size: var(--step--1);
   letter-spacing: 0.12em;
   text-transform: uppercase;
@@ -160,7 +160,7 @@
   width: calc(var(--w) * 1.4);
   height: calc(var(--d) * 0.5);
   transform: translateX(-50%);
-  background: radial-gradient(closest-side, rgb(20 34 33 / 0.35), transparent);
+  background: radial-gradient(closest-side, rgb(var(--ink-rgb) / 0.35), transparent);
 }
 
 .past__actions {

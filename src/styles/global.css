@@ -135,7 +135,7 @@ main:focus {
 
 .btn--ghost:hover {
   background-color: var(--state-hover);
-  box-shadow: inset 0 0 0 1px rgb(243 233 215 / 0.6);
+  box-shadow: inset 0 0 0 1px rgb(var(--cream-rgb) / 0.6);
 }
 
 @media (prefers-reduced-motion: reduce) {

@@ -70,8 +70,8 @@
   font-family: var(--font-body);
   font-size: var(--step-0);
   color: var(--ink);
-  background-color: #fff;
-  border: 1px solid rgb(20 34 33 / 0.35);
+  background-color: var(--paper);
+  border: 1px solid rgb(var(--ink-rgb) / 0.35);
   border-radius: var(--radius);
   transition:
     background-color 0.2s var(--ease-standard),
@@ -148,9 +148,9 @@
   box-sizing: border-box;
   padding: 0.6rem 0.9rem;
   color: var(--ink);
-  background-color: #fff;
+  background-color: var(--paper);
   border-radius: var(--radius);
-  box-shadow: inset 0 0 0 1px rgb(20 34 33 / 0.35);
+  box-shadow: inset 0 0 0 1px rgb(var(--ink-rgb) / 0.35);
   cursor: pointer;
   transition:
     background-color 0.2s var(--ease-standard),
@@ -187,7 +187,7 @@
 }
 
 .signup__plan--selected .signup__plan-dot {
-  box-shadow: inset 0 0 0 2px var(--ink), inset 0 0 0 5px #fff;
+  box-shadow: inset 0 0 0 2px var(--ink), inset 0 0 0 5px var(--paper);
   background-color: var(--ink);
 }
 
@@ -255,7 +255,7 @@
 .signup__alert {
   padding: 0.9rem 1rem;
   color: var(--ink);
-  background-color: #fff;
+  background-color: var(--paper);
   border-radius: var(--radius-lg);
   box-shadow: inset 0 0 0 2px var(--coral-ink);
 }
@@ -317,7 +317,7 @@
 }
 
 .signup .signup__outline:hover {
-  background-color: rgb(20 34 33 / 0.06);
+  background-color: rgb(var(--ink-rgb) / 0.06);
 }
 
 .signup__text-btn {
@@ -408,7 +408,7 @@
   gap: 0.25rem;
   margin: -0.5rem 0 1rem;
   padding-bottom: 1rem;
-  border-bottom: 1px solid rgb(243 233 215 / 0.16);
+  border-bottom: 1px solid rgb(var(--cream-rgb) / 0.16);
 }
 
 .signup__box-note {

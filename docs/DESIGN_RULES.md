@@ -4,7 +4,7 @@ These rules are the current look of the site: flat, Material-style, rectangular,
 
 Marlowby is a monthly city subscription box. The site is built with Vite + React + TypeScript and plain CSS files.
 
-The palette stays as it is (deep teal, coral, cream, ink). Shapes stay rectangular (`--radius` 4px, `--radius-lg` 6px). Headings use `--font-heading` (Charger Pro Extended) at `--heading-weight` (700), sentence case, with `word-spacing: var(--display-word-space)`.
+The palette is warm ink, cream, kraft and coral (the deep teal was retired on 2026-12-03). Pages sit on the ink ground (`--ground`), alternate with cream sections, and use kraft for hand-over bands; coral is only for actions and the city mark. Shapes stay rectangular (`--radius` 4px, `--radius-lg` 6px). Headings use `--font-heading` (Charger Pro Extended) at `--heading-weight` (700), sentence case, with `word-spacing: var(--display-word-space)`.
 
 The look is FLAT, in the spirit of Material Design: solid colors, crisp edges, no sheen, no frosted glass, and elevation (shadow) only where something truly sits above the page.
 
@@ -17,7 +17,8 @@ REMOVED tokens must not be used anywhere: `--gloss`, `--gloss-soft`, `--edge-lig
 NEW tokens:
 - `--elev-1: 0 1px 2px rgb(0 0 0 / 0.3), 0 1px 3px 1px rgb(0 0 0 / 0.15);` resting elevation for cards and for controls that float over 3D scenes or video.
 - `--elev-2: 0 1px 3px rgb(0 0 0 / 0.3), 0 4px 8px 3px rgb(0 0 0 / 0.15);` raised: hover on a card that is clickable.
-- `--surface-float: #0a3634;` solid dark teal surface for controls that float over 3D or video.
+- `--surface-float` (= `--ground-deep`): solid dark ink surface for controls that float over 3D or video.
+- Tints: `rgb(var(--cream-rgb) / a)`, `rgb(var(--ink-rgb) / a)` and `rgb(var(--scrim-rgb) / a)`. Named ones: `--rule-on-dark`, `--rule-on-light`, `--outline-strong`, `--outline-ink`, `--state-hover-on-light`. Plus `--ink-muted`, `--paper`, `--gold`, `--gold-bright`, `--night`.
 - `--outline: rgb(243 233 215 / 0.32);` 1px outline color on dark surfaces.
 - `--state-hover: rgb(243 233 215 / 0.08);` and `--state-press: rgb(243 233 215 / 0.14);` the Material "state layer": a flat tint added on hover/press for controls on dark surfaces.
 - `--ease-standard: cubic-bezier(0.2, 0, 0, 1);`
@@ -30,7 +31,7 @@ NEW tokens:
 4. No hover lift. Remove `transform: translateY(...)` on hover. Press may keep `transform: scale(0.98)`.
 5. Cards on flat backgrounds: solid color, `box-shadow: var(--elev-1)`, no gradient. Cards that are not clickable get no hover change.
 6. No gradients on controls or cards. Full-screen readability scrims behind captions on 3D scenes (wide, soft gradients over the whole stage) may stay; they are not decoration.
-7. No blur anywhere: no `filter: blur(...)` in animations, no blurred entrance effects. Entrance animations are a plain fade plus at most a 12px upward move, 0.4 to 0.6s, `var(--ease-standard)`.
+7. No blur anywhere: no `filter: blur(...)` in animations, no blurred entrance effects. Entrance animations are a fade plus a 12 to 18px upward move, 0.5 to 0.7s, ease `[0.16, 1, 0.3, 1]` (`EASE_OUT` in motion.tsx). Hover and press transitions use `var(--ease-standard)`.
 8. Text-shadow is allowed only on text that sits directly on a moving 3D scene or video, for legibility.
 9. Transitions: 0.2s `var(--ease-standard)` on background-color, box-shadow, color.
 10. Keep accessibility: focus styles, aria attributes, reduced-motion rules, 44px touch targets.
@@ -39,8 +40,22 @@ NEW tokens:
 
 - Headings: `var(--font-heading)` (Charger Pro Extended) at `var(--heading-weight)` (700), sentence case, `word-spacing: var(--display-word-space)` (Charger's own space is too tight). Page titles use `var(--step-display)`. Never 900 uppercase except the MARLOWBY wordmark.
 - Body, ledes and controls: `var(--font-body)` (Trueno), weight 400 for body, 600 for controls and small headings.
-- Small labels (eyebrows, coordinates, chapter tags): `var(--font-mono)` (DM Mono), small, uppercase is fine, letter-spacing at most 0.12em.
+- Small labels (eyebrows, chapter tags, badges, counters): `var(--font-body)` (Trueno) at 600, `--step--1`, sentence case or uppercase with at most 0.08em letter-spacing. No DM Mono or other monospace in the interface.
 - No serif in the interface. Literata is only loaded for text drawn inside the 3D scenes. Trueno has no italic, so never set italic text.
+
+## Layout
+
+- Lists of ideas, plans, partners and features use editorial columns: open columns separated by rules (`--rule-on-dark` / `--rule-on-light`), large Charger numerals or headings, no boxes around them. No outlined cards and no accent stripes down the side of a card.
+- `.card` is only for something that truly sits above the page (a form sheet, a floating summary).
+- Real photos of the featured cities are welcome: open-license only, credited in docs/CREDITS.md and on the credits page, specific local scenes over postcard skylines.
+
+## Cursor effects
+
+Allowed only with `(pointer: fine)` and motion allowed; off on touch and with Reduced Motion. They never carry meaning.
+- Lamp light: a soft warm spot that follows the pointer on ink sections, set with one custom property on the section background (no blur filter).
+- Box renders turn toward the pointer and open on hover.
+- City photos shift at most 6px; a small label may follow the cursor over a photo link.
+- Primary buttons may pull toward the pointer by at most 4px.
 
 ## Motion and the box (every page)
 

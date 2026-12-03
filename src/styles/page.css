@@ -49,7 +49,7 @@
 
 /* inside cream cards: muted ink, 6.5:1 on cream */
 .card .page__note {
-  color: #4a5452;
+  color: var(--ink-muted);
 }
 
 .card--dark .page__note {
@@ -276,7 +276,7 @@
 }
 
 .btn--ink:hover {
-  background-color: rgb(20 34 33 / 0.06);
+  background-color: rgb(var(--ink-rgb) / 0.06);
 }
 
 .page__head-note {
@@ -297,7 +297,7 @@
 .page__rules li {
   position: relative;
   padding-top: 1.25rem;
-  border-top: 2px solid rgb(243 233 215 / 0.22);
+  border-top: 2px solid rgb(var(--cream-rgb) / 0.22);
 }
 
 .page__rules li::before {
