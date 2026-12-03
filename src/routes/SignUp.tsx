@@ -2,6 +2,7 @@ import { useEffect, useRef, useState, type FormEvent } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react'
 import { PageHeader } from '../components/page/PageHeader'
+import { MiniBox } from '../components/page/MiniBox'
 import { usePageTitle } from '../components/page/usePageTitle'
 import { PLANS, PLANS_NOTE, type Plan } from '../data/plans'
 import './SignUp.css'
@@ -259,6 +260,8 @@ export default function SignUp() {
   }
 
   const firstName = values.name.trim().split(/\s+/)[0] ?? ''
+  const to = (values.gift ? values.recipient : values.name).trim()
+  const place = [values.city.trim(), values.state].filter(Boolean).join(', ')
 
   return (
     <section className="page signup">
@@ -524,6 +527,17 @@ export default function SignUp() {
         </div>
 
         <aside className="card card--dark signup__summary" aria-labelledby="su-summary-title">
+          <div className="signup__box">
+            <MiniBox
+              size="clamp(150px, 15vw, 210px)"
+              no={`${plan.name} · $${plan.price}/mo`}
+              city={to ? `To: ${to}` : 'To: you'}
+              coords={place || 'Your address'}
+              spin={done ? 24 : -26}
+              slide={done ? 0.35 : 0}
+            />
+            <p className="signup__box-note">{done ? 'On its way.' : 'Your shipping label fills in as you type.'}</p>
+          </div>
           <h2 id="su-summary-title" className="signup__summary-title">
             Order summary
           </h2>
@@ -535,6 +549,10 @@ export default function SignUp() {
             <div>
               <dt>First city</dt>
               <dd>Revealed when your box ships</dd>
+            </div>
+            <div>
+              <dt>Ships to</dt>
+              <dd>{[to, place].filter(Boolean).join(' · ') || 'Fill in the form'}</dd>
             </div>
             {values.gift && (
               <div>

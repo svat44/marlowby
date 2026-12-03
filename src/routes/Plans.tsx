@@ -1,5 +1,10 @@
+import { useState } from 'react'
+import { motion } from 'motion/react'
 import { Link } from 'react-router-dom'
 import { PageHeader } from '../components/page/PageHeader'
+import { MiniBox } from '../components/page/MiniBox'
+import { EASE_OUT, Reveal, Words } from '../components/page/motion'
+import { ArrowRight } from '../components/Icons'
 import { usePageTitle } from '../components/page/usePageTitle'
 import { PLANS, PLANS_NOTE, type Plan } from '../data/plans'
 import './Plans.css'
@@ -40,11 +45,33 @@ const COMPARE_ROWS: Row[] = [
   },
 ]
 
-function PlanCard({ plan }: { plan: Plan }) {
+/** Each tier is a bigger box with more inside; pointing at a card opens it. */
+const BOX: Record<Plan['id'], { size: string; goods: string[]; count: string }> = {
+  taster: { size: 'clamp(92px, 8vw, 118px)', goods: ['Snack', 'Coffee', 'Guide'], count: '3 to 4 goods' },
+  explorer: { size: 'clamp(112px, 10vw, 146px)', goods: ['Coffee', 'Bakery', 'Spices', 'Print', 'Map'], count: '5 to 6 goods' },
+  resident: { size: 'clamp(132px, 12vw, 176px)', goods: ['Ceramic', 'Coffee', 'Bakery', 'Spices', 'Map'], count: '7 to 8 goods' },
+}
+
+function PlanCard({ plan, i }: { plan: Plan; i: number }) {
   const best = Boolean(plan.bestValue)
+  const box = BOX[plan.id]
+  const [open, setOpen] = useState(false)
   return (
-    <article className={`card plans__card${best ? ' plans__card--best' : ''}`}>
+    <motion.article
+      className={`card plans__card${best ? ' plans__card--best' : ''}`}
+      initial={{ opacity: 0, y: 24 }}
+      whileInView={{ opacity: 1, y: 0 }}
+      viewport={{ once: true, amount: 0.25 }}
+      transition={{ duration: 0.7, delay: i * 0.1, ease: EASE_OUT }}
+      onPointerEnter={() => setOpen(true)}
+      onPointerLeave={() => setOpen(false)}
+      onFocus={() => setOpen(true)}
+      onBlur={() => setOpen(false)}
+    >
       {best && <p className="plans__badge">Best value</p>}
+      <div className="plans__art">
+        <MiniBox size={box.size} open={open} no={`$${plan.price} / mo`} city={plan.name} coords={box.count} goods={box.goods} spin={open ? -14 : -30} />
+      </div>
       <h2 className="plans__name">{plan.name}</h2>
       <p className="plans__price">
         <span className="plans__amount">${plan.price}</span>{' '}
@@ -62,7 +89,7 @@ function PlanCard({ plan }: { plan: Plan }) {
       >
         Choose {plan.name}
       </Link>
-    </article>
+    </motion.article>
   )
 }
 
@@ -79,14 +106,14 @@ export default function Plans() {
       />
 
       <div className="page__grid-3 page__section plans__grid">
-        {PLANS.map((plan) => (
-          <PlanCard key={plan.id} plan={plan} />
+        {PLANS.map((plan, i) => (
+          <PlanCard key={plan.id} plan={plan} i={i} />
         ))}
       </div>
 
       <section className="page__section" aria-labelledby="plans-compare">
         <h2 className="page__h2" id="plans-compare">
-          Compare plans
+          <Words text="Compare plans" />
         </h2>
         <div
           className="plans__scroll"
@@ -125,23 +152,18 @@ export default function Plans() {
         </div>
       </section>
 
-      <section className="page__section" aria-labelledby="plans-gifting">
-        <h2 className="page__h2" id="plans-gifting">
-          Gifting
-        </h2>
-        <div className="card card--dark plans__gift">
-          <p>Every plan can be sent as a gift. Add the recipient’s details when you sign up.</p>
-          <Link to="/subscribe?gift=1" className="btn btn--ghost">
-            Send a gift
+      <Reveal className="cta-band">
+        <p className="cta-band__title">Sending it to someone else?</p>
+        <p className="plans__gift-line">Every plan can be a gift. Add the recipient when you sign up.</p>
+        <div className="cta-band__actions">
+          <Link to="/subscribe?gift=1" className="btn btn--primary">
+            Send a gift <ArrowRight />
+          </Link>
+          <Link to="/how-it-works" className="btn btn--ink">
+            How it works
           </Link>
         </div>
-      </section>
-
-      <div className="page__actions">
-        <Link to="/how-it-works" className="btn btn--ghost">
-          How it works
-        </Link>
-      </div>
+      </Reveal>
     </section>
   )
 }

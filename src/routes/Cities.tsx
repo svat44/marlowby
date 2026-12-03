@@ -1,129 +1,135 @@
-import { useRef, useState } from 'react'
-import { AnimatePresence, motion, useReducedMotion } from 'motion/react'
+import { useEffect, useRef, useState } from 'react'
+import { motion, useReducedMotion } from 'motion/react'
 import { Link } from 'react-router-dom'
 import { PageHeader } from '../components/page/PageHeader'
 import { usePageTitle } from '../components/page/usePageTitle'
+import { MiniBox } from '../components/page/MiniBox'
+import { EASE_OUT, Reveal, Words } from '../components/page/motion'
 import { ArrowRight } from '../components/Icons'
 import { PAST_BOXES } from '../data/pastBoxes'
 import './Cities.css'
 
-const EASE = [0.2, 0, 0, 1] as const
+/** One-word labels for the goods that rise out of each city's box (sample, like the contents). */
+const GOODS: Record<string, string[]> = {
+  Boston: ['Coffee', 'Taffy', 'Spice', 'Map'],
+  'New Orleans': ['Chicory', 'Pralines', 'Hot sauce', 'Music'],
+  Chicago: ['Popcorn', 'Spice rub', 'Print', 'Map'],
+  Austin: ['BBQ rub', 'Salsa', 'Poster', 'Guide'],
+  Seattle: ['Coffee', 'Salmon', 'Mug', 'Map'],
+  'Santa Fe': ['Chile', 'Blue corn', 'Tile', 'Guide'],
+}
 
 export default function Cities() {
   usePageTitle('Featured cities')
-
+  const reduce = useReducedMotion()
   const [index, setIndex] = useState(0)
+  const [open, setOpen] = useState(false)
+  const swap = useRef(0)
   const city = PAST_BOXES[index]
-  const detailRef = useRef<HTMLElement>(null)
-  const reduceMotion = useReducedMotion()
-  const offset = reduceMotion ? 0 : 12
 
-  const selectCity = (i: number) => {
-    setIndex(i)
-    detailRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+  // the first box opens once the page has settled
+  useEffect(() => {
+    const t = window.setTimeout(() => setOpen(true), reduce ? 0 : 650)
+    return () => window.clearTimeout(t)
+  }, [reduce])
+  useEffect(() => () => window.clearTimeout(swap.current), [])
+
+  /** Close the lid, swap the city, open it again: the same box, travelling. */
+  const pick = (i: number) => {
+    if (i === index) return
+    window.clearTimeout(swap.current)
+    if (reduce) {
+      setIndex(i)
+      return
+    }
+    setOpen(false)
+    swap.current = window.setTimeout(() => {
+      setIndex(i)
+      setOpen(true)
+    }, 420)
   }
 
   return (
-    <section className="page">
+    <div className="page cities">
       <PageHeader
         eyebrow="Featured cities"
         title="A different city every month"
-        lede="Each box is one real U.S. city, filled by its own small businesses."
-        note="Sample cities for illustration. The team will announce the featured cities soon."
+        lede="Each box is one U.S. city, filled by the small businesses that make it what it is."
+        note="Sample cities for illustration. The featured cities will be announced soon."
       />
 
-      <div className="cities__picker" role="group" aria-label="Choose a city">
-        {PAST_BOXES.map((box, i) => {
-          const selected = i === index
-          return (
-            <button
-              key={box.no}
-              type="button"
-              className="btn btn--ghost cities__tab"
-              aria-pressed={selected}
-              onClick={() => setIndex(i)}
-              style={
-                selected
-                  ? { boxShadow: `inset 0 -3px 0 ${box.accent}`, backgroundColor: 'var(--state-hover)' }
-                  : undefined
-              }
-            >
-              {box.city}
-            </button>
-          )
-        })}
-      </div>
-
-      <section ref={detailRef} className="cities__detail page__section" aria-label={`${city.city} box`}>
-        <AnimatePresence mode="wait">
-          <motion.div
-            key={city.no}
-            className="cities__detail-grid"
-            initial={{ opacity: 0, y: offset }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: -offset }}
-            transition={{ duration: 0.3, ease: EASE }}
-          >
-            <div className="cities__square" style={{ background: city.accent }}>
-              {city.art ? (
-                <img className="cities__art" src={city.art} alt="" />
-              ) : (
-                <>
-                  <p className="cities__square-city">{city.city}</p>
-                  <p className="cities__square-coords">{city.coords}</p>
-                </>
-              )}
-            </div>
-
-            <div className="card cities__card">
-              <p className="cities__month">
-                Box {city.no} · {city.month}
-              </p>
-              <h2 className="cities__card-title">What's in the {city.city} box</h2>
-              <ul className="cities__items">
-                {city.items.map((item) => (
-                  <li key={item}>
-                    <span className="cities__bullet" style={{ background: city.accent }} aria-hidden="true" />
-                    {item}
-                  </li>
-                ))}
-              </ul>
-              <p className="page__note">Sample contents for illustration.</p>
-            </div>
-          </motion.div>
-        </AnimatePresence>
-      </section>
-
-      <section className="page__section" aria-labelledby="cities-all">
-        <h2 className="page__h2" id="cities-all">All cities</h2>
-        <div className="page__grid-3">
+      <section className="cities__detail page__section" aria-labelledby="city-name">
+        <div className="cities__picker" role="group" aria-label="Choose a city">
           {PAST_BOXES.map((box, i) => (
             <button
               key={box.no}
               type="button"
-              className="card cities__tile"
+              className="btn cities__tab"
               aria-pressed={i === index}
-              aria-label={`${box.city}, ${box.month}`}
-              onClick={() => selectCity(i)}
+              onClick={() => pick(i)}
+              style={{ '--tab-accent': box.accent } as React.CSSProperties}
             >
-              <span className="cities__tile-bar" style={{ background: box.accent }} aria-hidden="true" />
-              <span className="cities__tile-body">
-                <h3>{box.city}</h3>
-                <span className="cities__tile-month">{box.month}</span>
-              </span>
+              {box.city}
             </button>
           ))}
         </div>
+
+        <div className="cities__detail-grid">
+          <motion.div className="cities__stage" animate={{ backgroundColor: city.accent }} transition={{ duration: 0.5, ease: EASE_OUT }}>
+            {city.art ? (
+              <img className="cities__art" src={city.art} alt="" />
+            ) : (
+              <MiniBox
+                size="clamp(170px, 24vw, 330px)"
+                open={open}
+                no={city.no}
+                city={city.city}
+                coords={city.month}
+                greeting={`${city.city}.`}
+                goods={GOODS[city.city] ?? []}
+                accent={city.accent}
+                spin={open ? -22 : -34}
+              />
+            )}
+            <p className="cities__square-coords">{city.coords}</p>
+          </motion.div>
+
+          <div className="card cities__card" aria-live="polite">
+            <p className="cities__month">
+              Box {city.no} · {city.month}
+            </p>
+            <h2 className="cities__card-title" id="city-name" key={city.city}>
+              <Words text={`What’s in the ${city.city} box`} now />
+            </h2>
+            <ul className="cities__items" key={`items-${city.city}`}>
+              {city.items.map((item, i) => (
+                <motion.li
+                  key={item}
+                  initial={{ opacity: 0, x: -14 }}
+                  animate={{ opacity: 1, x: 0 }}
+                  transition={{ duration: 0.55, delay: 0.25 + i * 0.07, ease: EASE_OUT }}
+                >
+                  <span className="cities__bullet" style={{ background: city.accent }} aria-hidden="true" />
+                  {item}
+                </motion.li>
+              ))}
+            </ul>
+            <p className="page__note">Sample contents for illustration.</p>
+          </div>
+        </div>
       </section>
 
-      <div className="page__actions">
-        <Link to="/plans" className="btn btn--primary">
-          See plans <ArrowRight />
-        </Link>
-        <Link to="/boxes" className="btn btn--ghost">
-          Previous city boxes
-        </Link>
-      </div>
-    </section>
+      <Reveal className="cta-band">
+        <p className="cta-band__title">Get next month’s city at your door</p>
+        <div className="cta-band__actions">
+          <Link to="/plans" className="btn btn--primary">
+            See plans <ArrowRight />
+          </Link>
+          <Link to="/boxes" className="btn btn--ink">
+            Previous city boxes
+          </Link>
+        </div>
+      </Reveal>
+    </div>
   )
 }
