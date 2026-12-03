@@ -51,6 +51,7 @@ export function Footage({ intro }: { intro: MotionValue<number> }) {
           onSeeked={onSeeked}
           onLoadedMetadata={() => seek(Math.min(Math.max(intro.get(), 0), 1) * (video.current!.duration - 0.05))}
         >
+          <source src="/media/nyc-scrub-small.mp4" type="video/mp4" media="(max-width: 700px)" />
           <source src="/media/nyc-scrub.mp4" type="video/mp4" />
         </video>
         <motion.div className="journey__footage-veil" style={{ opacity: veil }} />
