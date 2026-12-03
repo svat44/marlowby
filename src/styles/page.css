@@ -103,6 +103,13 @@
   color: var(--cream);
 }
 
+/* The coral focus ring is only 2.7:1 on cream, so on cream surfaces it switches to ink (13.9:1) */
+.card:not(.card--dark) :focus-visible,
+.card:not(.card--dark):focus-visible,
+.cta-band :focus-visible {
+  outline-color: var(--ink);
+}
+
 .card h3 {
   font-family: var(--font-body);
   font-weight: 600;

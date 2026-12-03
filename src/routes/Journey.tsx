@@ -9,6 +9,9 @@ import '../components/journey/Journey.css'
 
 const JourneyCanvas = lazy(() => import('../components/journey/JourneyScene'))
 
+/** The official slogan, shown as the homepage h1. */
+const SLOGAN = 'Explore Your City, One Box at a Time'
+
 /** Share of the scroll given to the real footage before the 3D journey starts. */
 const INTRO = 0.1
 /** Scroll position (0 to 1 down the section) for a point in the 3D story. */
@@ -159,7 +162,7 @@ export default function Journey() {
             <Beat p={p} from={-0.02} to={0.062} ready={ready || inFootage} className="journey__beat--top journey__beat--opening">
               <div>
                 <p className="journey__chapter">Marlowby</p>
-                <h1 className="journey__title"><Words text="Explore Your City, One Box at a Time" after={900} /></h1>
+                <h1 className="journey__title"><Words text={SLOGAN} after={900} /></h1>
               </div>
             </Beat>
             <Beat p={p} from={-0.02} to={0.045} ready={ready || inFootage} className="journey__beat--low">
@@ -188,10 +191,28 @@ export default function Journey() {
         {choosing && (
           <div className={`journey__chooser${city ? ' journey__chooser--open' : ''}`}>
             {/* keyed by city, so the words arrive again each time a different box is opened */}
+            {/* with Reduced Motion the opening caption never plays, so the slogan becomes the page's h1 here */}
+            {reduced && city && <h1 className="sr-only">{SLOGAN}</h1>}
             <header key={city ? city.label.name : 'all'} className="journey__heading">
-              <p className="journey__chapter">{city ? 'A sample box from' : 'Yours to open'}</p>
-              <h2 className="journey__title">{city ? city.label.name : 'Peek inside a sample box.'}</h2>
-              <p className="journey__hint">{city ? city.label.coords : 'Choose a box and lift the lid.'}</p>
+              {city ? (
+                <>
+                  <p className="journey__chapter">A sample box from</p>
+                  <h2 className="journey__title">{city.label.name}</h2>
+                  <p className="journey__hint">{city.label.coords}</p>
+                </>
+              ) : reduced ? (
+                <>
+                  <p className="journey__chapter">Marlowby</p>
+                  <h1 className="journey__title">{SLOGAN}</h1>
+                  <p className="journey__hint">Peek inside a sample box: choose one and lift the lid.</p>
+                </>
+              ) : (
+                <>
+                  <p className="journey__chapter">Yours to open</p>
+                  <h2 className="journey__title">Peek inside a sample box.</h2>
+                  <p className="journey__hint">Choose a box and lift the lid.</p>
+                </>
+              )}
             </header>
             {city && (
               <div key={`in-${city.label.name}`} className="journey__contents" aria-live="polite">
