@@ -244,18 +244,21 @@ function dropHeight(t: number, i: number) {
 }
 
 type Entrance = { current: number }
+type Which = { current: number | null }
 
-/** A shaft of light over each box, brighter for the one you are pointing at. */
-function BoxLights({ hover, enter }: { hover: { current: number | null }; enter: Entrance }) {
+/** A shaft of light over each box, brighter for the one you are pointing at or have open. */
+function BoxLights({ hover, enter, opened }: { hover: Which; enter: Entrance; opened: Which }) {
   const pools = useRef<(Mesh | null)[]>([])
   const beams = useMemo(() => BOX_X.map(() => beamMaterial('#ffdcae', 'top')), [])
   useFrame((_, dt) => {
     if (stage.set !== 3) return
     beams.forEach((beam, i) => {
       const lit = lampOn(enter.current, i)
-      beam.uniforms.power.value = MathUtils.damp(beam.uniforms.power.value, (hover.current === i ? 0.34 : 0.17) * lit, 18, Math.min(dt, 0.05))
+      const open = opened.current
+      const want = open === null ? (hover.current === i ? 0.34 : 0.17) : open === i ? 0.34 : 0.07
+      beam.uniforms.power.value = MathUtils.damp(beam.uniforms.power.value, want * lit, 18, Math.min(dt, 0.05))
       const pool = pools.current[i]
-      if (pool) (pool.material as FlatMaterial).opacity = 0.2 * lit
+      if (pool) (pool.material as FlatMaterial).opacity = (open === null || open === i ? 0.2 : 0.09) * lit
     })
   })
   return (
@@ -342,12 +345,25 @@ function Room() {
 /** The outer two are angled in toward whoever is choosing. */
 const TURN = [0.24, 0, -0.24]
 
-type Pick = { onPick: (i: number) => void; hover: { current: number | null } }
+type Pick = {
+  onPick: (i: number) => void
+  hover: Which
+  /** The box open on the table, if any. */
+  opened: Which
+  /** Which of the open box's goods is being read about, if any. */
+  focus: Which
+}
 
-function RoomBox({ i, onPick, hover, enter }: Pick & { i: number; enter: Entrance }) {
+/** Seconds for the lid to swing back and the goods to rise, and to put them away again. */
+const OPENING = 0.9
+const CLOSING = 0.55
+
+function RoomBox({ i, onPick, hover, opened, focus, enter }: Pick & { i: number; enter: Entrance }) {
   const group = useRef<Group>(null)
   const rest = useRef(0)
   const turned = useRef(TURN[i])
+  const open = useRef(0)
+  const calm = useMemo(() => window.matchMedia('(prefers-reduced-motion: reduce)').matches, [])
 
   useEffect(() => () => { document.body.style.cursor = '' }, [])
 
@@ -355,7 +371,10 @@ function RoomBox({ i, onPick, hover, enter }: Pick & { i: number; enter: Entranc
     if (stage.set !== 3) return
     const step = Math.min(dt, 0.05)
     const g = group.current!
-    const lifted = hover.current === i
+    const mine = opened.current === i
+    // opens where it stands: the lid swings back and the goods rise out of it
+    open.current = calm ? (mine ? 1 : 0) : MathUtils.clamp(open.current + (mine ? step / OPENING : -step / CLOSING), 0, 1)
+    const lifted = hover.current === i && !mine
     // the one you point at rises off the table and turns toward you
     const float = lifted ? 0.17 + Math.sin(clock.elapsedTime * 2.1) * 0.022 : 0
     rest.current = MathUtils.damp(rest.current, float, 7, step)
@@ -366,7 +385,9 @@ function RoomBox({ i, onPick, hover, enter }: Pick & { i: number; enter: Entranc
     const since = enter.current - cue(i) - 0.46
     const squash = since > 0 && since < 0.3 ? Math.sin((since / 0.3) * Math.PI) * 0.09 : 0
     g.scale.set(GROWN * (1 + squash * 0.5), GROWN * (1 - squash), GROWN * (1 + squash * 0.5))
-    turned.current = MathUtils.damp(turned.current, lifted ? Math.sin(clock.elapsedTime * 0.9) * 0.16 : TURN[i], 4, step)
+    // an open box turns most of the way to face you
+    const facing = lifted ? Math.sin(clock.elapsedTime * 0.9) * 0.16 : mine ? TURN[i] * 0.35 : TURN[i]
+    turned.current = MathUtils.damp(turned.current, facing, 4, step)
     g.rotation.y = turned.current + above * 1.9
   })
 
@@ -393,21 +414,21 @@ function RoomBox({ i, onPick, hover, enter }: Pick & { i: number; enter: Entranc
         onPointerOver={() => point(true)}
         onPointerOut={() => point(false)}
       >
-        <WoodBox city={i} />
+        <WoodBox city={i} filled open={() => open.current} focus={() => (opened.current === i ? focus.current : null)} />
       </group>
     </group>
   )
 }
 
-export function RoomScene({ onPick, hover, enter }: Pick & { enter: Entrance }) {
+export function RoomScene({ onPick, hover, opened, focus, enter }: Pick & { enter: Entrance }) {
   return (
     <group>
       <Room />
       <Dust />
-      <BoxLights hover={hover} enter={enter} />
+      <BoxLights hover={hover} enter={enter} opened={opened} />
       {CITIES.map((_, i) => (
         <group key={i}>
-          <RoomBox i={i} onPick={onPick} hover={hover} enter={enter} />
+          <RoomBox i={i} onPick={onPick} hover={hover} opened={opened} focus={focus} enter={enter} />
           <Plaque city={i} />
         </group>
       ))}

@@ -89,6 +89,10 @@ export default function Journey() {
   useMotionValueEvent(intro, 'change', (x) => setInFootage(!reduced && x < 0.95))
   const [choosing, setChoosing] = useState(!!reduced)
   const [picked, setPicked] = useState<number | null>(null)
+  const pickedNow = useRef<number | null>(null)
+  pickedNow.current = picked
+  /** The city buttons, so closing a box can hand focus back to the one that opened it. */
+  const cityButtons = useRef<(HTMLButtonElement | null)[]>([])
   const [ready, setReady] = useState(false)
   const [jumping, setJumping] = useState(false)
   const jumpTimer = useRef(0)
@@ -103,11 +107,19 @@ export default function Journey() {
     if (!on) setPicked(null)
   })
 
+  // closing puts the lid back down and returns focus to that box's button
+  const closeBox = useCallback(() => {
+    const was = pickedNow.current
+    if (was === null) return
+    setPicked(null)
+    cityButtons.current[was]?.focus()
+  }, [])
+
   useEffect(() => {
-    const esc = (e: KeyboardEvent) => { if (e.key === 'Escape') setPicked(null) }
+    const esc = (e: KeyboardEvent) => { if (e.key === 'Escape') closeBox() }
     window.addEventListener('keydown', esc)
     return () => window.removeEventListener('keydown', esc)
-  }, [])
+  }, [closeBox])
 
   // jumping dips through a dark frame, so it reads as an edit and not a glitch
   const jump = (at: number) => {
@@ -237,11 +249,18 @@ export default function Journey() {
             )}
             <div className="journey__buttons">
               {CITIES.map((c, i) => (
-                <button key={c.label.name} type="button" className="btn journey__city" aria-pressed={picked === i} onClick={() => setPicked(i)}>
+                <button
+                  key={c.label.name}
+                  ref={(b) => { cityButtons.current[i] = b }}
+                  type="button"
+                  className="btn journey__city"
+                  aria-pressed={picked === i}
+                  onClick={() => setPicked(i)}
+                >
                   {c.label.name}
                 </button>
               ))}
-              {city && <button type="button" className="btn btn--ghost" onClick={() => setPicked(null)}>Close box</button>}
+              {city && <button type="button" className="btn btn--ghost" onClick={closeBox}>Close box</button>}
               <Link to="/subscribe" className="btn btn--primary">Subscribe</Link>
             </div>
           </div>

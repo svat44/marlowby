@@ -8,7 +8,7 @@ import {
   type MeshBasicMaterial, type PerspectiveCamera, type Scene, type Texture, type WebGLRenderer,
 } from 'three'
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js'
-import { CITIES, T } from './data'
+import { T } from './data'
 import { Effects, type Glow, type Sunbeams, type Veil } from './lib/Effects'
 import { stage as onScreen } from './lib/active'
 import { lighter, quality } from './lib/quality'
@@ -22,7 +22,6 @@ import { AVENUE_DIR, cityShot, flightShot, LANE, streetShot, truckDoors, truckX 
 import { CITY_LIGHT } from './lib/city/field'
 import { CITY_SUN, CityScene } from './scenes/CityScene'
 import { FlightScene } from './scenes/FlightScene'
-import { opening, RevealScene, type Reveal } from './scenes/RevealScene'
 import { BOX_X, lampOn, RoomScene, TABLE_TOP } from './scenes/RoomScene'
 import { StreetScene } from './scenes/StreetScene'
 
@@ -56,8 +55,6 @@ const LOOKS: Look[] = [
   { fog: ['#e8ad8a', 0.011], sun: ['#ffb873', 4.1, [-0.62, 0.4, 0.56]], hemi: ['#9fb4ff', '#5c4a34', 0.9], environment: 0.7, exposure: 0.98, glow: { strength: 0.34, radius: 0.5, threshold: 0.98, shadows: [0.91, 0.98, 1.09], lights: [1.07, 1.0, 0.91], streak: 0.24 }, shadow: 11 },
   // home in the evening: the whole room can be seen, and the three boxes are still the brightest things in it
   { fog: ['#0d0c0f', 0], sun: ['#ffd3a6', 1.35, [-0.55, 0.72, 0.48]], hemi: ['#d3d9ff', '#4a2e1c', 1.25], environment: 0.62, exposure: 1.06, glow: { strength: 0.3, radius: 0.6, threshold: 1.04, shadows: [0.93, 0.98, 1.07], lights: [1.07, 1.0, 0.91], streak: 0.1 }, shadow: 6 },
-  // nothing but the box
-  { fog: ['#020506', 0.075], sun: ['#aebfff', 0.14, [-0.5, 0.75, 0.45]], hemi: ['#6f86a8', '#0c0806', 0.1], environment: 0.12, exposure: 1.0, glow: { strength: 0.26, radius: 0.6, threshold: 1.02, shadows: [0.9, 0.99, 1.07], lights: [1.08, 1.0, 0.9], streak: 0.12 }, shadow: 4 },
 ]
 
 type StageProps = {
@@ -101,8 +98,12 @@ const swell = (p: number, a: number, b: number, c: number, d: number) => seg(p, 
 
 function Stage({ progress, picked, focus, onPick, onReady, level = quality.level }: StageProps) {
   const gl = useThree((s) => s.gl)
-  const sets = [useRef<Group>(null), useRef<Group>(null), useRef<Group>(null), useRef<Group>(null), useRef<Group>(null)]
-  const stage = useRef<Reveal>({ city: null, t: 0, fade: 1 })
+  const sets = [useRef<Group>(null), useRef<Group>(null), useRef<Group>(null), useRef<Group>(null)]
+  /** The box open on the table, if any. */
+  const opened = useRef<number | null>(picked)
+  useEffect(() => {
+    opened.current = picked
+  }, [picked])
   const hover = useRef<number | null>(null)
   const calm = useMemo(() => window.matchMedia('(prefers-reduced-motion: reduce)').matches, [])
   const dome = useRef<Mesh>(null)
@@ -145,6 +146,8 @@ function Stage({ progress, picked, focus, onPick, onReady, level = quality.level
   const shown = useMemo(() => motionValue(progress.get()), [progress])
   const frame = useRef(0)
   const roomCam = useRef({ pos: v(0, 2.7, 7.6), look: v(0, 1.2, 0) })
+  const wantPos = useMemo(() => new Vector3(), [])
+  const wantLook = useMemo(() => new Vector3(), [])
   const look = useMemo(() => new Vector3(), [])
   const spin = useMemo(() => new Quaternion(), [])
   const tilt = useMemo(() => new Euler(), [])
@@ -200,26 +203,7 @@ function Stage({ progress, picked, focus, onPick, onReady, level = quality.level
     const p = shown.get()
     const step = Math.min(dt, 0.05)
     frame.current++
-    // picking a box dips to black, moves it to the empty stage, and starts the clock on its opening
-    const solo = stage.current
-    if (p < T.insideAt) {
-      solo.city = null
-      solo.fade = 1
-    } else if (picked !== solo.city) {
-      solo.fade = calm ? 0 : Math.max(0, solo.fade - step / 0.34)
-      if (solo.fade === 0) {
-        solo.city = picked
-        // with reduced motion the box is simply shown already open
-        solo.t = calm ? 9 : 0
-        roomCam.current.pos.set(0, 2.72, 6.3)
-        roomCam.current.look.set(0, 1.36, 0)
-      }
-    } else {
-      solo.fade = calm ? 1 : Math.min(1, solo.fade + step / 0.6)
-      // real time, so the opening stays in step with the on-screen words on slower computers
-      if (solo.city !== null) solo.t += Math.min(dt, 0.1)
-    }
-    const set = p < T.explainEnd ? 0 : p < T.planeEnd ? 1 : p < T.insideAt ? 2 : solo.city === null ? 3 : 4
+    const set = p < T.explainEnd ? 0 : p < T.planeEnd ? 1 : p < T.insideAt ? 2 : 3
     onScreen.set = set
     const mood = LOOKS[set]
     // lights come up one by one as you walk in; they stay up while you open boxes
@@ -274,17 +258,6 @@ function Stage({ progress, picked, focus, onPick, onReady, level = quality.level
         warm.intensity = 5
         other.distance = 2.5
       }
-      if (set === 4) {
-        // the light inside the box, a rim of the city's colour behind, and one spot from above
-        warm.position.set(0, 0.62, 0.2)
-        warm.distance = 5
-        other.position.set(-1.7, 1.9, -1.7)
-        other.color.set(CITIES[solo.city ?? 0].tissue)
-        const key = lights.spots[1]
-        key.position.set(0.5, 5.2, 1.7)
-        key.target.position.set(0, 0.35, 0)
-        key.target.updateMatrixWorld()
-      }
       const cam = lights.sun.shadow.camera
       cam.left = cam.bottom = -mood.shadow
       cam.right = cam.top = mood.shadow
@@ -304,7 +277,7 @@ function Stage({ progress, picked, focus, onPick, onReady, level = quality.level
     const wanted =
       set === 0 || set === 1
         ? (2 * Math.atan(Math.tan(MathUtils.degToRad(set === 0 ? 24 : 28)) * Math.pow(tall, set === 0 ? 0.75 : 0.5)) * 180) / Math.PI
-        : [38, 42, 40][set - 2]
+        : [38, 42][set - 2]
     // nothing in the city comes close to the lens, so it can afford a deeper, steadier depth range
     const closest = set === 0 ? 0.2 : 0.05
     if (Math.abs(lens.fov - wanted) > 0.01 || lens.near !== closest) {
@@ -327,7 +300,7 @@ function Stage({ progress, picked, focus, onPick, onReady, level = quality.level
     if (quality.shadows && set >= 2 && frame.current % (set === 2 ? 2 : 4) === 0) gl.shadowMap.needsUpdate = true
 
     const wake = calm ? 1 : seg(since.current, 0.1, 1.5)
-    gl.toneMappingExposure = mood.exposure * wake * (set >= 3 ? solo.fade * solo.fade : 1)
+    gl.toneMappingExposure = mood.exposure * wake
 
     // Tall screens: pull the camera back from whatever it is looking at.
     const aspect = size.width / size.height
@@ -364,34 +337,31 @@ function Stage({ progress, picked, focus, onPick, onReady, level = quality.level
       const lamp = lights.lamps[1]
       lamp.position.set(truckX(p) - 1.28, 1.42, LANE)
       lamp.intensity = 1.5 * truckDoors(p)
-    } else if (set === 3) {
+    } else {
       const arrive = seg(p, T.insideAt, T.chooseAt)
-      const lean = hover.current === null ? 0 : BOX_X[hover.current] * 0.07
+      const open = opened.current
+      if (open === null) {
+        const lean = hover.current === null ? 0 : BOX_X[hover.current] * 0.07
+        wantPos.set(lean, 2.72, 6.3 + (1 - arrive) * 2.4)
+        wantLook.set(lean * 1.6, 1.36, 0)
+      } else {
+        // in toward the open box, looking down into it; a little lower on phones, where the list takes more room
+        const x = BOX_X[open]
+        wantPos.set(x * 0.82, 2.4, 4.25)
+        wantLook.set(x, TABLE_TOP + (narrow ? 0.2 : 0.42), 0)
+      }
       const c = roomCam.current
-      const k = 1 - Math.exp(-3.6 * step)
-      c.pos.lerp(v(lean, 2.72, 6.3 + (1 - arrive) * 2.4), k)
-      c.look.lerp(v(lean * 1.6, 1.36, 0), k)
+      const k = calm ? 1 : 1 - Math.exp(-(open === null ? 3.6 : 3) * step)
+      c.pos.lerp(wantPos, k)
+      c.look.lerp(wantLook, k)
       camera.position.copy(c.pos)
       camera.position.x += Math.sin(clock.elapsedTime * 0.23) * 0.09
       look.copy(c.look)
-      // each box has its own pool of light
+      // each box has its own pool of light; an open box keeps its light full and the others dim
       lights.spots.forEach((spot, i) => {
-        spot.intensity = MathUtils.damp(spot.intensity, (hover.current === i ? 62 : 30) * lampOn(arrived.current, i), 16, step)
+        const want = open === null ? (hover.current === i ? 62 : 30) : open === i ? 66 : 11
+        spot.intensity = MathUtils.damp(spot.intensity, want * lampOn(arrived.current, i), 16, step)
       })
-    } else {
-      // alone in the dark: drift in while it trembles, rise to look inside as it opens
-      const { t } = stage.current
-      const beat = opening(t)
-      const rise = MathUtils.smoothstep(t, 1.7, 3.9)
-      const orbit = Math.sin(clock.elapsedTime * 0.17) * 0.11 + (1 - MathUtils.smoothstep(t, 0, 2.6)) * 0.42
-      const reach = MathUtils.lerp(MathUtils.lerp(6.3, 5.3, MathUtils.smoothstep(t, 0, 2.05)), 5.1, rise)
-      camera.position.set(Math.sin(orbit) * reach, MathUtils.lerp(1.35, 2.7, rise), Math.cos(orbit) * reach)
-      look.set(0, MathUtils.lerp(0.56, 0.73, rise), 0)
-      pull = Math.min(back, 1.5)
-      lights.spots[1].intensity = 40 * beat.appear
-      lights.lamps[0].intensity = 5.2 * beat.burst + 0.45 * beat.spill + 0.6 * beat.seam
-      lights.lamps[1].intensity = 6.5 * beat.appear
-      glow.current.strength = 0.26 + beat.burst * 0.5
     }
 
     camera.position.sub(look).multiplyScalar(pull).add(look)
@@ -401,7 +371,7 @@ function Stage({ progress, picked, focus, onPick, onReady, level = quality.level
     // held still where one scene hands over to the next
     const free =
       set === 1 ? 1 - seg(p, T.planeEnd - 0.05, T.planeEnd - 0.02) : set === 2 ? seg(p, T.planeEnd + 0.025, T.planeEnd + 0.06) : 1
-    const reach = [0.07 + 0.13 * seg(p, 0.14, 0.18), 0.3, 0.15, 0.13, 0.24][set] * free
+    const reach = [0.07 + 0.13 * seg(p, 0.14, 0.18), 0.3, 0.15, 0.13][set] * free
     camera.translateX(sway.current.x * reach)
     camera.translateY(-sway.current.y * reach * 0.55)
     camera.lookAt(look)
@@ -414,8 +384,6 @@ function Stage({ progress, picked, focus, onPick, onReady, level = quality.level
     camera.position.y += Math.sin(clock.elapsedTime * 0.9) * 0.008 * free
     roll.current = MathUtils.damp(roll.current, bank, 5, step)
     camera.rotateZ(roll.current)
-    // keep the open box clear of the list on phones
-    if (set === 4 && narrow) camera.rotateX(-0.075)
 
     dome.current!.position.copy(camera.position)
 
@@ -497,10 +465,13 @@ function Stage({ progress, picked, focus, onPick, onReady, level = quality.level
         <StreetScene progress={shown} />
       </group>
       <group ref={sets[3]}>
-        <RoomScene hover={hover} enter={arrived} onPick={(i) => { if (progress.get() >= T.chooseAt - 0.02) onPick(i) }} />
-      </group>
-      <group ref={sets[4]}>
-        <RevealScene reveal={stage} focus={focus} />
+        <RoomScene
+          hover={hover}
+          enter={arrived}
+          opened={opened}
+          focus={focus}
+          onPick={(i) => { if (progress.get() >= T.chooseAt - 0.02) onPick(i) }}
+        />
       </group>
       <Effects glow={glow} rush={rush} veil={veil} sun={sunbeams} level={level} />
     </>

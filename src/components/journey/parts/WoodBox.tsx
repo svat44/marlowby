@@ -103,12 +103,17 @@ export function WoodBox({ city = 0, open, focus, filled = false, shadow = false 
   const info = CITIES[city]
   const lid = useRef<Group>(null)
   const goods = useRef<Group>(null)
+  const inside = useRef<Group>(null)
+  const frames = useRef(0)
   const parts = useWoodParts()
   const raised = useRef([0, 0, 0, 0])
 
   useFrame(({ clock }, dt) => {
     const o = open?.() ?? 0
     const pointed = focus?.() ?? null
+    // a shut box keeps its contents out of sight (some goods stand taller than the lid), though not on the
+    // first frames, when everything on screen is compiled up front
+    if (inside.current) inside.current.visible = o > 0.001 || ++frames.current < 4
     if (lid.current) {
       // swung back on its hinges, going a little too far and dropping back to rest
       const k = MathUtils.clamp(o / 0.55, 0, 1)
@@ -159,7 +164,7 @@ export function WoodBox({ city = 0, open, focus, filled = false, shadow = false 
       </group>
 
       {filled && (
-        <>
+        <group ref={inside}>
           <Filler color={info.tissue} />
           <group ref={goods}>
             {/* each product is wrapped so it can be moved as one piece */}
@@ -169,7 +174,7 @@ export function WoodBox({ city = 0, open, focus, filled = false, shadow = false 
               </group>
             ))}
           </group>
-        </>
+        </group>
       )}
     </group>
   )
