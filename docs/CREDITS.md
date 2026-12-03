@@ -13,11 +13,15 @@ on the page itself, under "3D credits".
 | `nyc-lower-manhattan.glb`, `nyc-plan.webp` | [New York (Brooklyn, Lower Manhattan), USA](https://sketchfab.com/3d-models/new-york-brooklyn-lower-manhattan-usa-54cebe9b2c1745dca59bbb0c4e4b24a0) | jack.simmons | CC BY 4.0 | Buildings repacked into a smaller file; the street and land shapes redrawn as a flat map picture; the page paints its own walls, windows, water, roads and lights |
 | `car-hatchback.glb` | [Dirty_car_061220](https://sketchfab.com/3d-models/dirty-car-061220-890c5f098d8e4edfaf67aa837705fd99) | 3D Error 404 | CC BY 4.0 | Textures made smaller; animation removed; the page adds head and tail lights |
 | `car-taxi.glb` | [Yellow Taxi/Cab - PS1 Car](https://sketchfab.com/3d-models/yellow-taxicab-ps1-car-056735b2dc7349938089d57ee9fde738) | MoiDev | **CC BY-SA 4.0** | File unchanged; the page adds head and tail lights |
-| `airplane-marlowby.glb` | [Airplane \| aircraft](https://sketchfab.com/3d-models/airplane-aircraft-6fb9a186c8884e679e56189d486169e8) | [Best top](https://sketchfab.com/ujlone786) | CC BY 4.0 | Repainted in Marlowby colours; painted lettering and logos removed; Marlowby name and lights added |
+| `airplane-marlowby.glb` | [Airplane \| aircraft](https://sketchfab.com/3d-models/airplane-aircraft-6fb9a186c8884e679e56189d486169e8) | [Best top](https://sketchfab.com/ujlone786) | CC BY 4.0 | Mesh thinned to about a third and compressed; repainted in Marlowby colours; painted lettering and logos removed; Marlowby name and lights added |
 | `sky-cloud-tunnel.glb` | [Ship in Clouds](https://sketchfab.com/3d-models/ship-in-clouds-c475323dc7f24e26ba2009c08c8e1941) | Bastien Genbrugge | CC BY 4.0 | **Not used right now** (the plane scene went back to clouds drawn in code). Ship removed; shown with its painted colours only; textures combined and compressed; thin white cracks filled; the page tints and shades the clouds |
 | `delivery-carton.glb` | [Ration cardboard box](https://sketchfab.com/3d-models/ration-cardboard-box-29e117f496344efca7ae99ad69a11468) | Sousinho | CC BY 4.0 | Military printing removed and the card warmed to kraft; the page colours the straps and adds our label and print |
-| `delivery-truck.glb` | [Truck](https://sketchfab.com/3d-models/truck-eda924f23ba04cd5b1e5160abf2320fa) | [ROY](https://sketchfab.com/roy.gearloft.in) | CC BY 4.0 | File unchanged; the page shortens it, drops two axles and the spare wheel, repaints it, adds lettering, and swaps the original load box for our own with opening doors and parcels inside |
+| `delivery-truck.glb` | [Truck](https://sketchfab.com/3d-models/truck-eda924f23ba04cd5b1e5160abf2320fa) | [ROY](https://sketchfab.com/roy.gearloft.in) | CC BY 4.0 | Compressed for the web; the page shortens it, drops two axles and the spare wheel, repaints it, adds lettering, and swaps the original load box for our own with opening doors and parcels inside |
 | `wooden-box.glb` | [Wooden box](https://sketchfab.com/3d-models/wooden-box-fcfae1d44a6f4b75b5f393dd374f21bf) | PrafullSingh | CC BY 4.0 | Mesh detail reduced and textures made smaller; the page opens the lid and adds a printed card, packing and sample goods |
+
+The airplane, truck, wooden box, carton and hatchback files are compressed for the web by
+`scripts/optimize-models.mjs` (meshopt geometry compression, WebP textures). The originals are kept in
+`assets-src/models/`, outside the repository.
 
 ## To check
 
