@@ -155,7 +155,7 @@ export default function Journey() {
   const bars = useTransform(p, [0.015, 0.06, T.chooseAt - 0.07, T.chooseAt - 0.025], [0, 1, 1, 0])
 
   return (
-    <section ref={ref} className={`journey${reduced ? ' journey--still' : ''}`} aria-label="How a city gets to your door">
+    <section ref={ref} className={`journey${reduced ? ' journey--still' : ''}${choosing ? ' journey--choosing' : ''}`} aria-label="How a city gets to your door">
       {/* the nav's "The box" link lands on the sample boxes */}
       <span id="box" className="journey__anchor" aria-hidden="true" />
       <div className="journey__stage">
@@ -231,16 +231,19 @@ export default function Journey() {
               <div key={`in-${city.label.name}`} className="journey__contents" aria-live="polite">
                 <ul>
                   {city.items.map((item, i) => (
-                    <li
-                      key={item}
-                      style={{ '--n': i } as React.CSSProperties}
-                      tabIndex={0}
-                      onPointerEnter={() => { focus.current = i }}
-                      onPointerLeave={() => { focus.current = null }}
-                      onFocus={() => { focus.current = i }}
-                      onBlur={() => { focus.current = null }}
-                    >
-                      {item}
+                    <li key={item} style={{ '--n': i } as React.CSSProperties}>
+                      {/* pointing, tapping or tabbing to an item lifts the real one out of the box */}
+                      <button
+                        type="button"
+                        className="journey__item"
+                        onClick={() => { focus.current = i }}
+                        onPointerEnter={() => { focus.current = i }}
+                        onPointerLeave={() => { focus.current = null }}
+                        onFocus={() => { focus.current = i }}
+                        onBlur={() => { focus.current = null }}
+                      >
+                        {item}
+                      </button>
                     </li>
                   ))}
                 </ul>

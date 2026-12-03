@@ -16,7 +16,7 @@ export function Rail({ p, onJump }: { p: MotionValue<number>; onJump: (at: numbe
         <ol>
           {CHAPTERS.map((c, i) => (
             <li key={c.name}>
-              <button type="button" aria-current={now === i ? 'step' : undefined} onClick={() => onJump(c.at)}>
+              <button type="button" aria-label={c.name} aria-current={now === i ? 'step' : undefined} onClick={() => onJump(c.at)}>
                 <span>{c.name}</span>
                 <i aria-hidden="true" />
               </button>
