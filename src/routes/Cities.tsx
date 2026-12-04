@@ -4,6 +4,7 @@ import { Link } from 'react-router-dom'
 import { PageHeader } from '../components/page/PageHeader'
 import { usePageTitle } from '../components/page/usePageTitle'
 import { BoxRender } from '../components/page/BoxRender'
+import { CityPhoto } from '../components/page/CityPhoto'
 import { EASE_OUT, Reveal, Words } from '../components/page/motion'
 import { ArrowRight } from '../components/Icons'
 import { PAST_BOXES } from '../data/pastBoxes'
@@ -63,6 +64,8 @@ export default function Cities() {
             </button>
           ))}
         </div>
+
+        <CityPhoto className="cities__photo" photo={city.photo} sizes="(max-width: 860px) 100vw, min(90vw, 1400px)" />
 
         <div className="cities__detail-grid">
           <motion.div className="cities__stage" animate={{ backgroundColor: city.accent }} transition={{ duration: 0.5, ease: EASE_OUT }}>

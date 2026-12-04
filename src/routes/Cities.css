@@ -32,6 +32,10 @@
   scroll-margin-top: 6rem;
 }
 
+.cities__photo {
+  margin-bottom: clamp(1rem, 2.5vw, 2rem);
+}
+
 .cities__detail-grid {
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);

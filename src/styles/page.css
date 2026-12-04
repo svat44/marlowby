@@ -378,3 +378,53 @@
     grid-template-columns: minmax(0, 1fr);
   }
 }
+
+/* A city's street photo with its credit (CityPhoto). The picture sits 6px larger than its frame on every side,
+   so the small pointer shift never shows an edge. */
+.city-photo {
+  margin: 0;
+  display: grid;
+  gap: 0.5rem;
+}
+
+.city-photo__frame {
+  position: relative;
+  aspect-ratio: 12 / 5;
+  overflow: hidden;
+  border-radius: var(--radius-lg);
+  background-color: var(--ground-raised);
+}
+
+.city-photo__img {
+  position: absolute;
+  inset: -6px;
+  width: calc(100% + 12px);
+  height: calc(100% + 12px);
+  object-fit: cover;
+  display: block;
+  translate: var(--shift-x, 0) var(--shift-y, 0);
+  transition: translate 0.6s var(--ease-out);
+}
+
+.city-photo__credit {
+  margin: 0;
+  font-size: var(--step--1);
+  color: var(--cream-muted);
+}
+
+.city-photo__credit a {
+  color: inherit;
+}
+
+@media (max-width: 860px) {
+  .city-photo__frame {
+    aspect-ratio: 3 / 2;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .city-photo__img {
+    translate: none;
+    transition: none;
+  }
+}
