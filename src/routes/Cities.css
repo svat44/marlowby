@@ -1,16 +1,43 @@
-/* Featured cities page. Flat: solid colors, no gradients, no blur. */
+/* Featured cities: a scroll tour. The stage stays pinned while the page scrolls through one stretch per city.
+   Flat: solid colors, no gradients, no blur. */
+
+.cities__tour {
+  /* one screen to look at the first city, then most of a screen per leg of the trip */
+  height: calc(100svh + var(--legs) * 85svh);
+}
+
+.cities__stage {
+  position: sticky;
+  top: 5rem;
+  height: calc(100svh - 6rem);
+  display: grid;
+  grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr);
+  grid-template-rows: auto minmax(0, 1fr);
+  gap: clamp(1rem, 2vw, 1.75rem) clamp(1.25rem, 3vw, 3rem);
+}
+
+.cities__top {
+  grid-column: 1 / -1;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  justify-content: space-between;
+  gap: 1rem;
+}
 
 .cities__picker {
   display: flex;
   flex-wrap: wrap;
   gap: 0.5rem;
-  margin-bottom: 1rem;
 }
 
 .cities__tab {
   min-height: 44px;
   color: var(--cream);
   box-shadow: inset 0 0 0 1px var(--outline);
+  transition:
+    background-color 0.2s var(--ease-standard),
+    box-shadow 0.2s var(--ease-standard);
 }
 
 .cities__tab:hover {
@@ -19,122 +46,239 @@
 
 .cities__tab[aria-pressed='true'] {
   background-color: var(--state-hover);
-  box-shadow: inset 0 0 0 1px rgb(var(--cream-rgb) / 0.6), inset 0 -4px 0 var(--tab-accent);
+  box-shadow: inset 0 0 0 1px var(--outline-strong), inset 0 -4px 0 var(--tab-accent);
 }
 
-.cities__tab {
-  transition:
-    background-color 0.2s var(--ease-standard),
-    box-shadow 0.2s var(--ease-standard);
-}
-
-.cities__detail {
-  scroll-margin-top: 6rem;
+/* the city: its street, its name, and the box sitting in front */
+.cities__panel {
+  position: relative;
+  min-height: 0;
 }
 
 .cities__photo {
-  margin-bottom: clamp(1rem, 2.5vw, 2rem);
-}
-
-.cities__detail-grid {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-  gap: clamp(1rem, 2.5vw, 2rem);
-  align-items: stretch;
-}
-
-/* the city's colour is the stage; its box sits on it */
-.cities__stage {
-  position: relative;
-  display: grid;
-  place-items: center;
-  align-content: center;
-  gap: 0.75rem;
-  min-height: clamp(300px, 38vw, 480px);
-  padding: clamp(1.25rem, 3vw, 2rem);
-  border-radius: var(--radius-lg);
-  overflow: hidden;
-  color: var(--cream);
-}
-
-.cities__square-coords {
-  display: inline-block;
-  padding: 0.2rem 0.5rem;
-  background-color: rgb(var(--scrim-rgb) / 0.72);
-  border-radius: var(--radius);
-  font-family: var(--font-body);
-  font-weight: 600;
-  font-size: var(--step--1);
-  letter-spacing: 0.01em;
-  margin: 0;
-}
-
-.cities__art {
-  position: absolute;
-  inset: 0;
-  width: 100%;
   height: 100%;
-  object-fit: cover;
-  display: block;
+  grid-template-rows: minmax(0, 1fr) auto;
 }
 
-.cities__card {
-  padding: clamp(1.25rem, 2.5vw, 2rem);
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  gap: 1rem;
+.cities__photo .city-photo__frame {
+  aspect-ratio: auto;
+  height: 100%;
+}
+
+.cities__plate {
+  position: absolute;
+  top: 0;
+  left: 0;
+  padding: clamp(0.9rem, 1.6vw, 1.4rem) clamp(1rem, 2vw, 1.75rem) clamp(0.8rem, 1.4vw, 1.2rem);
+  background-color: var(--ground);
+  border-bottom-right-radius: var(--radius-lg);
 }
 
 .cities__month {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin: 0;
   font-family: var(--font-body);
   font-weight: 600;
   font-size: var(--step--1);
-  letter-spacing: 0.01em;
-  margin: 0;
+  color: var(--cream-muted);
 }
 
-.cities__card-title {
-  font-family: var(--font-heading); word-spacing: var(--display-word-space);
+.cities__swatch {
+  width: 10px;
+  height: 10px;
+}
+
+.cities__name {
+  margin: 0.15rem 0 0;
+  font-family: var(--font-heading);
+  word-spacing: var(--display-word-space);
   font-weight: var(--heading-weight);
-  font-size: clamp(1.6rem, 1.1rem + 1.8vw, 2.5rem);
-  line-height: 1.08;
+  font-size: var(--step-4);
+  line-height: 1;
   letter-spacing: -0.02em;
+}
+
+.cities__box {
+  position: absolute;
+  right: clamp(0.5rem, 2vw, 1.5rem);
+  bottom: 2.25rem;
+  pointer-events: none;
+}
+
+.cities__art {
+  display: block;
+  width: clamp(130px, 13vw, 210px);
+  height: auto;
+}
+
+/* the map, and what's in the box under it */
+.cities__side {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+  gap: clamp(1rem, 2vw, 1.5rem);
+  min-height: 0;
+}
+
+.route-map {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+
+.route-map__land {
+  fill: rgb(var(--cream-rgb) / 0.06);
+  stroke: var(--rule-on-dark);
+  stroke-width: 2;
+  stroke-linejoin: round;
+}
+
+.route-map__leg {
+  fill: none;
+  stroke: var(--outline);
+  stroke-width: 2.5;
+  stroke-dasharray: 6 9;
+}
+
+.route-map__trail {
+  fill: none;
+  stroke: var(--cream);
+  stroke-width: 3;
+  stroke-linecap: round;
+}
+
+.route-map__stop circle {
+  fill: var(--ground);
+  stroke: var(--cream-muted);
+  stroke-width: 3;
+  transition: fill 0.3s var(--ease-standard);
+}
+
+.route-map__stop.is-past circle {
+  fill: var(--cream-muted);
+}
+
+.route-map__stop text {
+  font-family: var(--font-body);
+  font-weight: 600;
+  font-size: 26px;
+  fill: var(--cream-muted);
+  transition: fill 0.3s var(--ease-standard);
+}
+
+.route-map__stop.is-current text {
+  fill: var(--cream);
+}
+
+.route-map__ring {
+  fill: rgb(var(--cream-rgb) / 0);
+  stroke: var(--coral);
+  stroke-width: 2;
+  opacity: 0.6;
+}
+
+.route-map__dot {
+  fill: var(--coral);
+}
+
+.cities__contents {
+  min-height: 0;
+  overflow: auto;
+}
+
+.cities__contents-title {
   margin: 0;
+  font-family: var(--font-heading);
+  word-spacing: var(--display-word-space);
+  font-weight: var(--heading-weight);
+  font-size: var(--step-1);
+  line-height: 1.15;
+}
+
+.cities__line {
+  margin: 0.4rem 0 0.75rem;
+  color: var(--cream-muted);
+  max-width: 40ch;
 }
 
 .cities__items {
   list-style: none;
-  margin: 0;
+  margin: 0 0 0.75rem;
   padding: 0;
-  display: grid;
-  gap: 0.75rem;
 }
 
 .cities__items li {
-  display: flex;
-  align-items: baseline;
-  gap: 0.75rem;
-  font-size: var(--step-0);
-  line-height: 1.4;
+  padding: 0.6rem 0;
+  border-top: 1px solid var(--rule-on-dark);
+  line-height: 1.35;
 }
 
-.cities__bullet {
-  flex: 0 0 auto;
-  width: 10px;
-  height: 10px;
-  border-radius: 0;
-  transform: translateY(1px);
+.cities__items li:last-child {
+  border-bottom: 1px solid var(--rule-on-dark);
 }
 
+/* phones: photo on top, then the map beside the list; the city buttons scroll sideways in one row */
 @media (max-width: 860px) {
-  .cities__detail-grid {
+  .cities__tour {
+    height: calc(100svh + var(--legs) * 70svh);
+  }
+
+  .cities__stage {
+    top: 4.5rem;
+    height: calc(100svh - 5rem);
     grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto minmax(0, 0.9fr) minmax(0, 1fr);
+    gap: 0.75rem;
+  }
+
+  .cities__top .kit-chapter {
+    display: none;
+  }
+
+  .cities__picker {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    width: 100%;
+    padding-bottom: 2px;
+    scrollbar-width: none;
+  }
+
+  .cities__tab {
+    flex: 0 0 auto;
+  }
+
+  .cities__name {
+    font-size: var(--step-3);
+  }
+
+  .cities__box {
+    bottom: 2rem;
+  }
+
+  .cities__side {
+    grid-template-columns: minmax(0, 0.8fr) minmax(0, 1fr);
+    grid-template-rows: minmax(0, 1fr);
+    align-items: start;
+    gap: 0.75rem;
+  }
+
+  .cities__line,
+  .route-map__stop text {
+    display: none;
+  }
+
+  .cities__items li {
+    padding: 0.4rem 0;
+    font-size: var(--step--1);
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .cities__tab {
+  .cities__tab,
+  .route-map__stop circle,
+  .route-map__stop text {
     transition: none;
   }
 }
