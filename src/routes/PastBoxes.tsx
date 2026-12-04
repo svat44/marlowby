@@ -30,10 +30,10 @@ function Card({ box, i }: { box: PastBox; i: number }) {
       aria-labelledby={`past-${i}`}
     >
       <div className="past__text">
-        <p className="past__month mono">
+        <p className="past__month small-label">
           <span>{box.no}</span> {box.month}
         </p>
-        <p className="past__coords mono">{box.coords}</p>
+        <p className="past__coords small-label">{box.coords}</p>
         <h2 id={`past-${i}`} className="past__city">{box.city}</h2>
         <motion.ul
           className="past__items"
@@ -72,7 +72,7 @@ export default function PastBoxes() {
   return (
     <section className="past" aria-labelledby="past-title">
       <header className="past__head">
-        <motion.p className="past__eyebrow mono" initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 0.8 }}>
+        <motion.p className="past__eyebrow small-label" initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 0.8 }}>
           The archive
         </motion.p>
         <h1 id="past-title" className="past__title">

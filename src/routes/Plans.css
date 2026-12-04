@@ -21,10 +21,10 @@
   padding: 0.6rem var(--plan-pad);
   background-color: var(--ink);
   color: var(--cream);
-  font-family: var(--font-mono);
+  font-family: var(--font-body);
+  font-weight: 600;
   font-size: var(--step--1);
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
+  letter-spacing: 0.01em;
 }
 
 .plans__name {

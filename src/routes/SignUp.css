@@ -109,7 +109,8 @@
 .signup__counter {
   margin: 0;
   justify-self: end;
-  font-family: var(--font-mono);
+  font-family: var(--font-body);
+  font-weight: 600;
   font-size: var(--step--1);
   color: var(--ink);
 }
@@ -209,11 +210,10 @@
 .signup__tag {
   display: inline-block;
   padding: 0.15rem 0.45rem;
-  font-family: var(--font-mono);
+  font-family: var(--font-body);
   font-size: var(--step--1);
-  font-weight: 400;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
+  font-weight: 600;
+  letter-spacing: 0.01em;
   color: var(--cream);
   background-color: var(--ink);
   border-radius: var(--radius);
@@ -380,10 +380,10 @@
 }
 
 .signup__facts dt {
-  font-family: var(--font-mono);
+  font-family: var(--font-body);
+  font-weight: 600;
   font-size: var(--step--1);
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
+  letter-spacing: 0.01em;
   color: var(--cream-muted);
 }
 

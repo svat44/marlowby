@@ -35,12 +35,12 @@ export function Words({ text, delay = 0, now = false }: { text: string; delay?: 
   )
 }
 
-/** Small mono label with a coral rule that draws in under it, as on the homepage chapter titles. */
+/** Small label with a coral rule that draws in under it, as on the homepage chapter titles. */
 export function Chapter({ children, now = false }: { children: ReactNode; now?: boolean }) {
   const trigger = now ? { animate: 'on' } : { whileInView: 'on', viewport: { once: true, amount: 0.8 } }
   return (
     <motion.p className="kit-chapter" initial="off" {...trigger}>
-      <motion.span variants={{ off: { opacity: 0, letterSpacing: '0.24em' }, on: { opacity: 1, letterSpacing: '0.12em', transition: { duration: 0.9, ease: EASE_OUT } } }}>
+      <motion.span variants={{ off: { opacity: 0 }, on: { opacity: 1, transition: { duration: 0.6, ease: EASE_OUT } } }}>
         {children}
       </motion.span>
       <motion.i

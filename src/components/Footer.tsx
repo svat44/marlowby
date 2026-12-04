@@ -19,7 +19,7 @@ export default function Footer() {
         </nav>
       </div>
       <p className="footer__mark" aria-hidden="true">Marlowby</p>
-      <p className="mono footer__fine">© {new Date().getFullYear()} Marlowby</p>
+      <p className="small-label footer__fine">© {new Date().getFullYear()} Marlowby</p>
     </footer>
   )
 }

@@ -58,9 +58,10 @@
   padding: 0.2rem 0.5rem;
   background-color: rgb(var(--scrim-rgb) / 0.72);
   border-radius: var(--radius);
-  font-family: var(--font-mono);
+  font-family: var(--font-body);
+  font-weight: 600;
   font-size: var(--step--1);
-  letter-spacing: 0.04em;
+  letter-spacing: 0.01em;
   margin: 0;
 }
 
@@ -81,10 +82,10 @@
 }
 
 .cities__month {
-  font-family: var(--font-mono);
+  font-family: var(--font-body);
+  font-weight: 600;
   font-size: var(--step--1);
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
+  letter-spacing: 0.01em;
   margin: 0;
 }
 

@@ -17,7 +17,8 @@
 }
 
 .about__list li::marker {
-  font-family: var(--font-mono);
+  font-family: var(--font-body);
+  font-weight: 600;
   color: var(--cream-muted);
 }
 

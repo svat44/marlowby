@@ -54,7 +54,7 @@ export default function Partners() {
                 >
                   <h4>{p.kind}</h4>
                   <p>{p.makes}</p>
-                  <p className="partners__box mono">In the box: {p.inBox}</p>
+                  <p className="partners__box small-label">In the box: {p.inBox}</p>
                 </motion.article>
               ))}
             </div>

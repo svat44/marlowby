@@ -12,8 +12,7 @@
 .past__eyebrow {
   color: var(--cream-muted); /* 11.7:1 on ink */
   font-size: var(--step--1);
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
+  font-weight: 600;
 }
 
 .past__title {
@@ -73,8 +72,7 @@
 
 .past__month {
   font-size: var(--step--1);
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
+  font-weight: 600;
 }
 
 .past__month span {

@@ -156,8 +156,9 @@ main:focus {
   transform: translateX(3px);
 }
 
-.mono {
-  font-family: var(--font-mono);
+.small-label {
+  font-family: var(--font-body);
+  font-weight: 600;
   font-size: var(--step--1);
-  letter-spacing: 0.02em;
+  letter-spacing: 0.01em;
 }
