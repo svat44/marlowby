@@ -85,8 +85,8 @@ export default function Cities() {
               {city.items.map((item, i) => (
                 <motion.li
                   key={item}
-                  initial={{ opacity: 0, x: -14 }}
-                  animate={{ opacity: 1, x: 0 }}
+                  initial={{ opacity: 0, y: 12 }}
+                  animate={{ opacity: 1, y: 0 }}
                   transition={{ duration: 0.55, delay: 0.25 + i * 0.07, ease: EASE_OUT }}
                 >
                   <span className="cities__bullet" style={{ background: city.accent }} aria-hidden="true" />

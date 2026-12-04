@@ -31,7 +31,7 @@ NEW tokens:
 4. No hover lift. Remove `transform: translateY(...)` on hover. Press may keep `transform: scale(0.98)`.
 5. Cards on flat backgrounds: solid color, `box-shadow: var(--elev-1)`, no gradient. Cards that are not clickable get no hover change.
 6. No gradients on controls or cards. Full-screen readability scrims behind captions on 3D scenes (wide, soft gradients over the whole stage) may stay; they are not decoration.
-7. No blur anywhere: no `filter: blur(...)` in animations, no blurred entrance effects. Entrance animations are a fade plus a 12 to 18px upward move, 0.5 to 0.7s, ease `[0.16, 1, 0.3, 1]` (`EASE_OUT` in motion.tsx). Hover and press transitions use `var(--ease-standard)`.
+7. No blur anywhere: no `filter: blur(...)` in animations, no blurred entrance effects. Entrance animations are a fade plus a 12 to 18px upward move, 0.5 to 0.7s, never sideways, ease `[0.16, 1, 0.3, 1]` (`EASE_OUT` in motion.tsx). Hover and press transitions use `var(--ease-standard)`.
 8. Text-shadow is allowed only on text that sits directly on a moving 3D scene or video, for legibility.
 9. Transitions: 0.2s `var(--ease-standard)` on background-color, box-shadow, color.
 10. Keep accessibility: focus styles, aria attributes, reduced-motion rules, 44px touch targets.

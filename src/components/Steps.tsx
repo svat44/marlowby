@@ -17,10 +17,10 @@ export default function Steps() {
           How it works
         </h2>
         <motion.div
-          initial={{ opacity: 0, x: 24 }}
-          whileInView={{ opacity: 1, x: 0 }}
+          initial={{ opacity: 0, y: 12 }}
+          whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true, amount: 0.8 }}
-          transition={{ duration: 0.8, delay: 0.2, ease: [0.16, 1, 0.3, 1] }}
+          transition={{ duration: 0.6, delay: 0.2, ease: [0.16, 1, 0.3, 1] }}
         >
           <Link to="/boxes" className="btn steps__archive">
             View previous city boxes <ArrowRight />
@@ -32,10 +32,10 @@ export default function Steps() {
           <motion.li
             key={s.title}
             className="steps__item"
-            initial={{ opacity: 0, y: 28 }}
+            initial={{ opacity: 0, y: 16 }}
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true, amount: 0.6 }}
-            transition={{ duration: 0.8, delay: i * 0.12, ease: [0.16, 1, 0.3, 1] }}
+            transition={{ duration: 0.7, delay: i * 0.08, ease: [0.16, 1, 0.3, 1] }}
           >
             <span className="steps__num" aria-hidden="true">{i + 1}</span>
             <h3 className="steps__name">{s.title}</h3>

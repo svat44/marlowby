@@ -20,10 +20,10 @@ function Card({ box, i }: { box: PastBox; i: number }) {
     <motion.article
       className="past__card"
       style={{ '--city-accent': box.accent } as MotionStyle}
-      initial={{ opacity: 0, y: 48 }}
+      initial={{ opacity: 0, y: 16 }}
       whileInView={{ opacity: 1, y: 0 }}
       viewport={{ once: true, amount: 0.35 }}
-      transition={{ duration: 0.9, delay: (i % 2) * 0.12, ease: EASE }}
+      transition={{ duration: 0.7, delay: (i % 2) * 0.08, ease: EASE }}
       // pointer only: the cards don't link anywhere yet, so they take no keyboard focus and don't lift
       onHoverStart={() => setOpen(true)}
       onHoverEnd={() => setOpen(false)}
@@ -45,7 +45,7 @@ function Card({ box, i }: { box: PastBox; i: number }) {
           {box.items.map((item) => (
             <motion.li
               key={item}
-              variants={{ hidden: { opacity: 0, x: -12 }, shown: { opacity: 1, x: 0, transition: { duration: 0.6, ease: EASE } } }}
+              variants={{ hidden: { opacity: 0, y: 12 }, shown: { opacity: 1, y: 0, transition: { duration: 0.6, ease: EASE } } }}
             >
               {item}
             </motion.li>
@@ -72,7 +72,7 @@ export default function PastBoxes() {
   return (
     <section className="past" aria-labelledby="past-title">
       <header className="past__head">
-        <motion.p className="past__eyebrow small-label" initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 0.8 }}>
+        <motion.p className="past__eyebrow small-label" initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 0.6 }}>
           The archive
         </motion.p>
         <h1 id="past-title" className="past__title">
@@ -93,11 +93,11 @@ export default function PastBoxes() {
           className="past__lede"
           initial={{ opacity: 0, y: 16 }}
           animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.9, delay: 0.4, ease: EASE }}
+          transition={{ duration: 0.7, delay: 0.4, ease: EASE }}
         >
           Every month, a new city. Here’s where the box has been.
         </motion.p>
-        <motion.p className="past__note" initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 0.8, delay: 0.6 }}>
+        <motion.p className="past__note" initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 0.6, delay: 0.6 }}>
           Sample boxes for illustration. Contents describe the kinds of goods each city’s box holds.
         </motion.p>
       </header>
