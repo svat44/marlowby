@@ -425,7 +425,7 @@
 }
 
 /* the shipping label beside the box, on kraft like a real one */
-.signup__label {
+.signup__ship {
   display: grid;
   gap: 0.1rem;
   width: min(100%, 16rem);
@@ -439,10 +439,10 @@
   text-align: left;
   overflow-wrap: anywhere;
 }
-.signup__label span:first-child {
+.signup__ship span:first-child {
   font-weight: 600;
 }
-.signup__label strong {
+.signup__ship strong {
   font-family: var(--font-heading);
   font-weight: var(--heading-weight);
 }

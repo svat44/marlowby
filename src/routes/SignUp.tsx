@@ -530,7 +530,7 @@ export default function SignUp() {
           <div className="signup__box">
             <BoxRender size="clamp(200px, 19vw, 270px)" slide={done ? 0.35 : 0} />
             {/* the shipping label, filled in as the form is typed (the same details are in the summary below) */}
-            <div className="signup__label" aria-hidden="true">
+            <div className="signup__ship" aria-hidden="true">
               <span>{plan.name} · ${plan.price}/mo</span>
               <strong>{to ? `To: ${to}` : 'To: you'}</strong>
               <span>{place || 'Your address'}</span>
