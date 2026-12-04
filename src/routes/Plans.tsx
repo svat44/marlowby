@@ -58,7 +58,7 @@ function PlanCard({ plan, i }: { plan: Plan; i: number }) {
   const [open, setOpen] = useState(false)
   return (
     <motion.article
-      className={`card plans__card${best ? ' plans__card--best' : ''}`}
+      className={`plans__card${best ? ' plans__card--best' : ''}`}
       initial={{ opacity: 0, y: 24 }}
       whileInView={{ opacity: 1, y: 0 }}
       viewport={{ once: true, amount: 0.25 }}
@@ -105,7 +105,7 @@ export default function Plans() {
         note={PLANS_NOTE}
       />
 
-      <div className="page__grid-3 page__section plans__grid">
+      <div className="sheet rule-columns page__section plans__grid">
         {PLANS.map((plan, i) => (
           <PlanCard key={plan.id} plan={plan} i={i} />
         ))}

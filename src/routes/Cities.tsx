@@ -74,7 +74,7 @@ export default function Cities() {
             <p className="cities__square-coords">{city.coords}</p>
           </motion.div>
 
-          <div className="card cities__card" aria-live="polite">
+          <div className="sheet cities__card" aria-live="polite">
             <p className="cities__month">
               Box {city.no} · {city.month}
             </p>

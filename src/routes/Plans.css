@@ -5,22 +5,21 @@
 }
 
 .plans__card {
-  --plan-pad: clamp(1.25rem, 2.5vw, 2rem);
+  position: relative;
   display: flex;
   flex-direction: column;
-  padding: var(--plan-pad);
-  overflow: hidden;
 }
 
-.plans__card--best {
-  box-shadow: 0 0 0 2px var(--coral-ink), var(--elev-2);
-}
-
+/* the best value carries a kraft tab across its top edge, not an outline */
 .plans__badge {
-  margin: calc(-1 * var(--plan-pad)) calc(-1 * var(--plan-pad)) 1.25rem;
-  padding: 0.6rem var(--plan-pad);
-  background-color: var(--ink);
-  color: var(--cream);
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  margin: 0;
+  padding: 0.5rem clamp(1.25rem, 2.5vw, 2rem);
+  background-color: var(--kraft);
+  color: var(--ink);
   font-family: var(--font-body);
   font-weight: 600;
   font-size: var(--step--1);

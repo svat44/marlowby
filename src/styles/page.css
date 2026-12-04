@@ -48,7 +48,8 @@
 }
 
 /* inside cream cards: muted ink, 6.5:1 on cream */
-.card .page__note {
+.card .page__note,
+.sheet .page__note {
   color: var(--ink-muted);
 }
 
@@ -103,9 +104,64 @@
   color: var(--cream);
 }
 
+/* A cream page laid on the ink, for groups that read together (plans, a city's details). Not a floating card. */
+.sheet {
+  background-color: var(--cream);
+  color: var(--ink);
+  border-radius: var(--radius-lg);
+}
+
+/* Editorial columns: one group split by thin rules instead of separate outlined cards */
+.rule-columns {
+  display: grid;
+  grid-template-columns: repeat(var(--columns, 3), minmax(0, 1fr));
+}
+
+.rule-columns > * {
+  min-width: 0;
+  padding: clamp(1.25rem, 2.5vw, 2rem);
+}
+
+.rule-columns > * + * {
+  border-left: 1px solid var(--rule-on-light);
+}
+
+/* straight on the ink: no sheet, text runs from the left edge */
+.rule-columns--on-dark > * {
+  padding-block: 0.25rem;
+}
+
+.rule-columns--on-dark > :first-child {
+  padding-left: 0;
+}
+
+.rule-columns--on-dark > * + * {
+  border-left-color: var(--rule-on-dark);
+}
+
+@media (max-width: 860px) {
+  .rule-columns {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .rule-columns > * + * {
+    border-left: 0;
+    border-top: 1px solid var(--rule-on-light);
+  }
+
+  .rule-columns--on-dark > * {
+    padding: 1.25rem 0;
+  }
+
+  .rule-columns--on-dark > * + * {
+    border-top-color: var(--rule-on-dark);
+  }
+}
+
 /* The coral focus ring is only 2.7:1 on cream, so on cream surfaces it switches to ink (13.9:1) */
 .card:not(.card--dark) :focus-visible,
 .card:not(.card--dark):focus-visible,
+.sheet :focus-visible,
 .cta-band :focus-visible {
   outline-color: var(--ink);
 }

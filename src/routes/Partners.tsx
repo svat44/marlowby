@@ -42,11 +42,11 @@ export default function Partners() {
         {CITIES.map((city) => (
           <div key={city} className="partners__city">
             <h3 className="partners__city-name">{city}</h3>
-            <div className="page__grid-3">
+            <div className="rule-columns rule-columns--on-dark">
               {PARTNERS.filter((p) => p.city === city).map((p, i) => (
                 <motion.article
                   key={p.kind}
-                  className="card partners__card"
+                  className="partners__card"
                   initial={{ opacity: 0, y: 18 }}
                   whileInView={{ opacity: 1, y: 0 }}
                   viewport={{ once: true, amount: 0.3 }}

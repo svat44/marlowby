@@ -54,12 +54,9 @@
   grid-template-columns: minmax(0, 1fr) minmax(9rem, 42%);
   align-items: center;
   gap: clamp(1rem, 2.5vw, 2rem);
-  padding: clamp(1.25rem, 2.6vw, 2rem);
-  border-radius: var(--radius-lg);
-  background: var(--cream);
-  color: var(--ink);
-  box-shadow: var(--elev-1);
-  overflow: hidden;
+  padding: 1.25rem 0 0;
+  border-top: 1px solid var(--rule-on-dark);
+  color: var(--cream);
 }
 
 
@@ -76,7 +73,7 @@
 }
 
 .past__month span {
-  color: var(--coral-ink);
+  color: var(--cream-muted);
 }
 
 .past__city {
@@ -129,7 +126,7 @@
 
 .past__coords {
   margin-bottom: 0.4rem;
-  font-size: var(--step--1); /* ink on cream, 13.9:1 */
+  font-size: var(--step--1); /* cream on ink */
   letter-spacing: 0.02em;
 }
 
