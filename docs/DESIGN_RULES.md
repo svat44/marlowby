@@ -31,7 +31,7 @@ NEW tokens:
 4. No hover lift. Remove `transform: translateY(...)` on hover. Press may keep `transform: scale(0.98)`.
 5. Cards on flat backgrounds: solid color, `box-shadow: var(--elev-1)`, no gradient. Cards that are not clickable get no hover change.
 6. No gradients on controls or cards. Full-screen readability scrims behind captions on 3D scenes (wide, soft gradients over the whole stage) may stay; they are not decoration.
-7. No blur anywhere: no `filter: blur(...)` in animations, no blurred entrance effects. Text, headings, columns and lists don't animate in: they are simply there. Each page spends its motion on one thing that is its own (the Cities tour, the box opening on Plans and Past boxes, the steps on How it works, the story on the homepage). Content that swaps in place, such as a new city in the tour, may fade with a 12px rise, 0.45 to 0.6s, ease `[0.16, 1, 0.3, 1]` (`EASE_OUT` in motion.tsx). Hover and press transitions use `var(--ease-standard)`.
+7. No blur anywhere: no `filter: blur(...)` in animations, no blurred entrance effects. Text, headings, columns and lists don't animate in: they are simply there. Each page spends its motion on one thing that is its own (the Cities tour, the box opening on Past boxes, the steps on How it works, the story on the homepage). Content that swaps in place, such as a new city in the tour, may fade with a 12px rise, 0.45 to 0.6s, ease `[0.16, 1, 0.3, 1]` (`EASE_OUT` in motion.tsx). Hover and press transitions use `var(--ease-standard)`.
 8. Text-shadow is allowed only on text that sits directly on a moving 3D scene or video, for legibility.
 9. Transitions: 0.2s `var(--ease-standard)` on background-color, box-shadow, color.
 10. Keep accessibility: focus styles, aria attributes, reduced-motion rules, 44px touch targets.
@@ -63,6 +63,10 @@ The homepage story sets the style; every page reuses its pieces from `src/compon
 
 - `PageHeader`: the title, one plain line, the page's main action up front (`actions`), and optionally `art` beside it.
 - `RuleList`, `ScrollProgress`, `EASE_OUT` in `motion.tsx`: open rule columns (instead of cards for lists of ideas; the columns follow the number of items) and the coral progress bar.
+- `RouteLeg`: put it where a divider line would go between cities. It draws the dashed route from the Cities map with the real distance from the previous city ("1,360 miles from Boston"). Don't use plain horizontal rules between groups.
+- `PackingList`: any list of what's in a box, ticked off like a packing slip. Add `packing--on-paper` on cream or paper.
+- Plans are shipping labels (`.label` in Plans.css) stuck on a kraft sheet: postage square for the price, From and Ship to lines, a barcode drawn from the plan's id, and a "Best value" stamp in ink. Keep the slight tilt; it's what makes them look stuck on by hand.
+- Thin lines stay only inside tables and the FAQ, where they separate rows people read across.
 - No small label with a coral dash above headings, and no label that repeats the heading or the page's name in the nav. These read as generated.
 - Don't group things in threes by habit. Use the number the content really has, and let lists be uneven (two values, four things in the box, a different number of makers per city).
 - `BoxRender`: the wooden box from the homepage story, as pictures drawn from the same 3D model. It opens (`open`, or `openOnHover`), slides (`slide`) and, shut, can turn toward the cursor (`follow`). Use it where it shows something true about the page (a tier's size, a box being opened or shipped). It carries no words: anything a label would say goes in the text beside it. To redraw the pictures, open `/__box-studio` in the dev server, run `__shootAll()` in the console, then `node scripts/process-box-frames.mjs`.

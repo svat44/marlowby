@@ -1,7 +1,6 @@
-import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { PageHeader } from '../components/page/PageHeader'
-import { BoxRender } from '../components/page/BoxRender'
+import { PackingList } from '../components/page/PackingList'
 import { ArrowRight } from '../components/Icons'
 import { usePageTitle } from '../components/page/usePageTitle'
 import { PLANS, PLANS_NOTE, type Plan } from '../data/plans'
@@ -43,46 +42,64 @@ const COMPARE_ROWS: Row[] = [
   },
 ]
 
-/** Each tier is drawn a little bigger; pointing at a card opens its box. */
-const BOX: Record<Plan['id'], { size: string }> = {
-  taster: { size: 'clamp(170px, 15vw, 220px)' },
-  explorer: { size: 'clamp(200px, 18vw, 265px)' },
-  resident: { size: 'clamp(230px, 21vw, 310px)' },
+/** A barcode for the look of a real label: bar widths come from the plan's name, so each label's is its own. */
+function Barcode({ seed }: { seed: string }) {
+  const bars: { x: number; w: number }[] = []
+  let x = 0
+  for (let i = 0; i < 34; i++) {
+    const c = seed.charCodeAt(i % seed.length) + i * 7
+    const w = 1 + (c % 3)
+    if (i % 2 === 0) bars.push({ x, w })
+    x += w + (c % 2)
+  }
+  return (
+    <svg className="label__barcode" viewBox={`0 0 ${x} 20`} preserveAspectRatio="none" aria-hidden="true">
+      {bars.map((b) => (
+        <rect key={b.x} x={b.x} y={0} width={b.w} height={20} />
+      ))}
+    </svg>
+  )
 }
 
-function PlanCard({ plan }: { plan: Plan }) {
+/** Each plan is a shipping label, the thing that will really be stuck on its box. */
+function PlanLabel({ plan }: { plan: Plan }) {
   const best = Boolean(plan.bestValue)
-  const box = BOX[plan.id]
-  const [open, setOpen] = useState(false)
   return (
-    <article
-      className={`plans__card${best ? ' plans__card--best' : ''}`}
-      onPointerEnter={() => setOpen(true)}
-      onPointerLeave={() => setOpen(false)}
-      onFocus={() => setOpen(true)}
-      onBlur={() => setOpen(false)}
-    >
-      {best && <p className="plans__badge">Best value</p>}
-      <div className="plans__art">
-        <BoxRender size={box.size} open={open} />
+    <article className={`label plans__label plans__label--${plan.id}`} aria-labelledby={`plan-${plan.id}`}>
+      <div className="label__top">
+        <p className="label__brand" aria-hidden="true">
+          Marlowby
+        </p>
+        {best && <p className="label__stamp">Best value</p>}
+        <p className="label__postage">
+          <span className="label__amount">${plan.price}</span>
+          <span className="label__per">a month</span>
+        </p>
       </div>
-      <h2 className="plans__name">{plan.name}</h2>
-      <p className="plans__price">
-        <span className="plans__amount">${plan.price}</span>{' '}
-        <small className="plans__per">/ month</small>
-      </p>
-      <p className="plans__blurb">{plan.blurb}</p>
-      <ul className="plans__list">
-        {plan.includes.map((item) => (
-          <li key={item}>{item}</li>
-        ))}
-      </ul>
-      <Link
-        to={`/subscribe?plan=${plan.id}`}
-        className={best ? 'btn btn--primary plans__cta' : 'btn plans__choose plans__cta'}
-      >
-        Choose {plan.name}
-      </Link>
+      <dl className="label__address">
+        <div>
+          <dt>From</dt>
+          <dd>One U.S. city a month</dd>
+        </div>
+        <div>
+          <dt>Ship to</dt>
+          <dd>You, or someone you pick</dd>
+        </div>
+      </dl>
+      <h2 className="label__name" id={`plan-${plan.id}`}>
+        {plan.name}
+      </h2>
+      <p className="label__blurb">{plan.blurb}</p>
+      <PackingList className="packing--on-paper label__list" items={plan.includes} />
+      <div className="label__foot">
+        <Barcode seed={plan.id} />
+        <Link
+          to={`/subscribe?plan=${plan.id}`}
+          className={best ? 'btn btn--primary label__cta' : 'btn label__choose label__cta'}
+        >
+          Choose {plan.name}
+        </Link>
+      </div>
     </article>
   )
 }
@@ -98,9 +115,9 @@ export default function Plans() {
         note={PLANS_NOTE}
       />
 
-      <div className="sheet rule-columns page__section plans__grid">
+      <div className="page__section plans__grid">
         {PLANS.map((plan) => (
-          <PlanCard key={plan.id} plan={plan} />
+          <PlanLabel key={plan.id} plan={plan} />
         ))}
       </div>
 
