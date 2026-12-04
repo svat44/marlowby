@@ -195,37 +195,6 @@
   border: 0;
 }
 
-/* each word rises out from behind its own line */
-.kit-words__word {
-  display: inline-block;
-  vertical-align: top;
-  padding: 0.12em 0.06em;
-  margin: -0.12em -0.06em;
-  clip-path: inset(0);
-}
-
-.kit-words__word > span {
-  display: inline-block;
-  transform-origin: 0 100%;
-}
-
-.kit-chapter {
-  display: inline-grid;
-  justify-items: start;
-  gap: 0.55rem;
-  margin: 0;
-  font-family: var(--font-body);
-  font-weight: 600;
-  font-size: var(--step--1);
-  color: var(--cream-muted);
-}
-
-.kit-chapter i {
-  width: 3.5rem;
-  height: 2px;
-  background: var(--coral);
-  transform-origin: left;
-}
 
 .kit-progress {
   position: fixed;
@@ -339,7 +308,7 @@
 
 .page__rules {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr));
   gap: clamp(1.25rem, 3vw, 3rem);
   margin: 0;
   padding: 0;
@@ -352,15 +321,6 @@
   border-top: 2px solid rgb(var(--cream-rgb) / 0.22);
 }
 
-.page__rules li::before {
-  content: '';
-  position: absolute;
-  left: 0;
-  top: -6px;
-  width: 10px;
-  height: 10px;
-  background: var(--coral);
-}
 
 .page__rules h3 {
   margin: 0 0 0.5rem;

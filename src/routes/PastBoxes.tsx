@@ -6,8 +6,6 @@ import { ArrowRight } from '../components/Icons'
 import { PAST_BOXES, type PastBox } from '../data/pastBoxes'
 import './PastBoxes.css'
 
-const EASE = [0.16, 1, 0.3, 1] as const
-
 /** The city's symbol: its Blender render when there is one, otherwise the wooden box, which opens on hover. */
 function Art({ box, open }: { box: PastBox; open: boolean }) {
   if (box.art) return <img className="past__render" src={box.art} alt="" loading="lazy" />
@@ -20,10 +18,6 @@ function Card({ box, i }: { box: PastBox; i: number }) {
     <motion.article
       className="past__card"
       style={{ '--city-accent': box.accent } as MotionStyle}
-      initial={{ opacity: 0, y: 16 }}
-      whileInView={{ opacity: 1, y: 0 }}
-      viewport={{ once: true, amount: 0.35 }}
-      transition={{ duration: 0.7, delay: (i % 2) * 0.08, ease: EASE }}
       // pointer only: the cards don't link anywhere yet, so they take no keyboard focus and don't lift
       onHoverStart={() => setOpen(true)}
       onHoverEnd={() => setOpen(false)}
@@ -35,22 +29,11 @@ function Card({ box, i }: { box: PastBox; i: number }) {
         </p>
         <p className="past__coords small-label">{box.coords}</p>
         <h2 id={`past-${i}`} className="past__city">{box.city}</h2>
-        <motion.ul
-          className="past__items"
-          initial="hidden"
-          whileInView="shown"
-          viewport={{ once: true, amount: 0.6 }}
-          variants={{ shown: { transition: { staggerChildren: 0.07, delayChildren: 0.25 + (i % 2) * 0.12 } } }}
-        >
+        <ul className="past__items">
           {box.items.map((item) => (
-            <motion.li
-              key={item}
-              variants={{ hidden: { opacity: 0, y: 12 }, shown: { opacity: 1, y: 0, transition: { duration: 0.6, ease: EASE } } }}
-            >
-              {item}
-            </motion.li>
+            <li key={item}>{item}</li>
           ))}
-        </motion.ul>
+        </ul>
       </div>
       {/* decorative: the city and month are already in the text beside it */}
       <div className="past__art" aria-hidden="true">
@@ -72,34 +55,11 @@ export default function PastBoxes() {
   return (
     <section className="past" aria-labelledby="past-title">
       <header className="past__head">
-        <motion.p className="past__eyebrow small-label" initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 0.6 }}>
-          The archive
-        </motion.p>
         <h1 id="past-title" className="past__title">
-          {['Previous', 'city', 'boxes'].map((w, i) => (
-            <span key={w}>
-              {i > 0 && ' '}
-              <motion.span
-                initial={{ opacity: 0, y: '0.4em' }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.9, delay: 0.1 + i * 0.08, ease: EASE }}
-              >
-                {w}
-              </motion.span>
-            </span>
-          ))}
+          Previous city boxes
         </h1>
-        <motion.p
-          className="past__lede"
-          initial={{ opacity: 0, y: 16 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.7, delay: 0.4, ease: EASE }}
-        >
-          Every month, a new city. Here’s where the box has been.
-        </motion.p>
-        <motion.p className="past__note" initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 0.6, delay: 0.6 }}>
-          Sample boxes for illustration. Contents describe the kinds of goods each city’s box holds.
-        </motion.p>
+        <p className="past__lede">Where the box has been so far, one city a month.</p>
+        <p className="past__note">These six are samples. The contents describe the kind of thing each box would hold.</p>
       </header>
 
       <div className="past__grid">

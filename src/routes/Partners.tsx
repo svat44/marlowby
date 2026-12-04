@@ -1,16 +1,17 @@
-import { motion } from 'motion/react'
 import { Link } from 'react-router-dom'
 import { PageHeader } from '../components/page/PageHeader'
 import { usePageTitle } from '../components/page/usePageTitle'
-import { EASE_OUT, Reveal, RuleList, Words } from '../components/page/motion'
+import { RuleList } from '../components/page/motion'
 import { ArrowRight } from '../components/Icons'
 import { PARTNERS, PARTNERS_NOTE } from '../data/partners'
 import './Partners.css'
 
 const CRITERIA = [
-  { title: 'Local and independent', body: 'Owned and run in the featured city, not a chain passing through.' },
-  { title: 'Made, grown or roasted there', body: 'Products with real local roots, made or grown close to home.' },
-  { title: 'Fair to work with', body: 'Paid on time, at fair wholesale prices.' },
+  {
+    title: 'They live there, and so does the work',
+    body: 'Owned by people in the featured city, and the thing in the box is made, grown or roasted there. A chain with a store downtown doesn’t count.',
+  },
+  { title: 'We pay them properly', body: 'Wholesale prices they set, paid on time.' },
 ]
 
 // Cities in the order they first appear in PARTNERS
@@ -22,7 +23,6 @@ export default function Partners() {
   return (
     <div className="page partners">
       <PageHeader
-        eyebrow="Local partners"
         title="The makers behind every box"
         lede="Each box is filled by the small businesses that make its city what it is."
         note={PARTNERS_NOTE}
@@ -30,32 +30,28 @@ export default function Partners() {
 
       <section className="page__section" aria-labelledby="partners-criteria">
         <h2 id="partners-criteria" className="page__h2">
-          <Words text="What we look for" />
+          What we look for
         </h2>
         <RuleList items={CRITERIA} />
       </section>
 
       <section className="page__section" aria-labelledby="partners-profiles">
         <h2 id="partners-profiles" className="page__h2">
-          <Words text="Who fills a box" />
+          Who fills a box
         </h2>
         {CITIES.map((city) => (
           <div key={city} className="partners__city">
             <h3 className="partners__city-name">{city}</h3>
-            <div className="rule-columns rule-columns--on-dark">
-              {PARTNERS.filter((p) => p.city === city).map((p, i) => (
-                <motion.article
-                  key={p.kind}
-                  className="partners__card"
-                  initial={{ opacity: 0, y: 16 }}
-                  whileInView={{ opacity: 1, y: 0 }}
-                  viewport={{ once: true, amount: 0.3 }}
-                  transition={{ duration: 0.6, delay: i * 0.07, ease: EASE_OUT }}
-                >
+            <div
+              className="rule-columns rule-columns--on-dark"
+              style={{ '--columns': PARTNERS.filter((p) => p.city === city).length } as React.CSSProperties}
+            >
+              {PARTNERS.filter((p) => p.city === city).map((p) => (
+                <article key={p.kind} className="partners__card">
                   <h4>{p.kind}</h4>
                   <p>{p.makes}</p>
                   <p className="partners__box small-label">In the box: {p.inBox}</p>
-                </motion.article>
+                </article>
               ))}
             </div>
           </div>
@@ -65,7 +61,7 @@ export default function Partners() {
         </p>
       </section>
 
-      <Reveal className="cta-band">
+      <div className="cta-band">
         <p className="cta-band__title">Taste a city through its makers</p>
         <div className="cta-band__actions">
           <Link to="/plans" className="btn btn--primary">
@@ -75,7 +71,7 @@ export default function Partners() {
             Featured cities
           </Link>
         </div>
-      </Reveal>
+      </div>
     </div>
   )
 }

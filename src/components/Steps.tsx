@@ -1,4 +1,3 @@
-import { motion } from 'motion/react'
 import { Link } from 'react-router-dom'
 import { ArrowRight } from './Icons'
 import './Steps.css'
@@ -6,7 +5,7 @@ import './Steps.css'
 const STEPS = [
   { title: 'Pick a plan', body: 'Choose the plan that fits how you like to explore.' },
   { title: 'We pick the city', body: 'Each month is a different U.S. city, filled by its own small businesses.' },
-  { title: 'Open the city', body: 'Your box brings local goods, the people behind them, and a cultural experience from the city.' },
+  { title: 'Open the city', body: 'Unpack things made in that city, with a card about each person who made them.' },
 ]
 
 export default function Steps() {
@@ -16,31 +15,17 @@ export default function Steps() {
         <h2 id="how-title" className="steps__title">
           How it works
         </h2>
-        <motion.div
-          initial={{ opacity: 0, y: 12 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true, amount: 0.8 }}
-          transition={{ duration: 0.6, delay: 0.2, ease: [0.16, 1, 0.3, 1] }}
-        >
-          <Link to="/boxes" className="btn steps__archive">
-            View previous city boxes <ArrowRight />
-          </Link>
-        </motion.div>
+        <Link to="/boxes" className="btn steps__archive">
+          View previous city boxes <ArrowRight />
+        </Link>
       </div>
       <ol className="steps__list">
         {STEPS.map((s, i) => (
-          <motion.li
-            key={s.title}
-            className="steps__item"
-            initial={{ opacity: 0, y: 16 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true, amount: 0.6 }}
-            transition={{ duration: 0.7, delay: i * 0.08, ease: [0.16, 1, 0.3, 1] }}
-          >
+          <li key={s.title} className="steps__item">
             <span className="steps__num" aria-hidden="true">{i + 1}</span>
             <h3 className="steps__name">{s.title}</h3>
             <p className="steps__body">{s.body}</p>
-          </motion.li>
+          </li>
         ))}
       </ol>
     </section>

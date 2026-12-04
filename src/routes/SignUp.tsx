@@ -266,7 +266,6 @@ export default function SignUp() {
   return (
     <section className="page signup">
       <PageHeader
-        eyebrow="Sign up"
         title="Start your first city box"
         lede="Pick a plan, tell us where to send it, and the next city is on its way."
         note="This is a demonstration form. No payment is taken and nothing is sent."

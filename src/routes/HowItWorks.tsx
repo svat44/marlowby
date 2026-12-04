@@ -4,7 +4,7 @@ import { Link } from 'react-router-dom'
 import { PageHeader } from '../components/page/PageHeader'
 import { usePageTitle } from '../components/page/usePageTitle'
 import { BoxRender } from '../components/page/BoxRender'
-import { EASE_OUT, Reveal, RuleList, Words } from '../components/page/motion'
+import { EASE_OUT, RuleList } from '../components/page/motion'
 import { ArrowRight } from '../components/Icons'
 import './HowItWorks.css'
 
@@ -15,7 +15,7 @@ type Step = { title: string; body: string; tag?: string; box: { open?: boolean; 
 const STEPS: Step[] = [
   {
     title: 'Pick a plan',
-    body: 'Choose how much of each city you want: a small taste, the full box, or the box with extras. Any plan can be a gift.',
+    body: 'Pick a smaller box or a bigger one. Any plan can be sent as a gift.',
     box: {},
   },
   {
@@ -36,15 +36,16 @@ const STEPS: Step[] = [
   },
   {
     title: 'Open the city',
-    body: 'Meet the makers through their stories, then try the month’s experience: a recipe, a playlist or a walk.',
+    body: 'Read who made what, then cook the recipe on the back of the guide card.',
     box: { open: true },
   },
 ]
 
 const INSIDE = [
-  { title: 'Local goods', body: 'Food, drinks and small-batch things from the city’s own businesses.' },
-  { title: 'The people behind them', body: 'A short story from each maker: what they make, and why there.' },
-  { title: 'A way to experience it', body: 'Something to cook, listen to or walk, so the city is more than a box.' },
+  { title: 'Things made there', body: 'Mostly food and drink, plus one thing to keep.' },
+  { title: 'A card for each maker', body: 'Who they are and why they work in that city.' },
+  { title: 'A city guide card', body: 'Where to eat and walk if you ever go.' },
+  { title: 'Something to do at home', body: 'Usually a recipe that uses what’s in the box.' },
 ]
 
 const FAQ = [
@@ -79,7 +80,6 @@ export default function HowItWorks() {
   return (
     <div className="page how">
       <PageHeader
-        eyebrow="How it works"
         title="A new city at your door, every month"
         lede="Five steps from a city’s small businesses to your kitchen table."
         actions={
@@ -142,26 +142,26 @@ export default function HowItWorks() {
 
       <section className="page__section how__inside" aria-labelledby="how-inside">
         <h2 className="page__h2" id="how-inside">
-          <Words text="What’s inside every box" />
+          What’s inside every box
         </h2>
         <RuleList items={INSIDE} />
       </section>
 
       <section className="page__section how__faq" aria-labelledby="how-questions">
         <h2 className="page__h2" id="how-questions">
-          <Words text="Questions" />
+          Questions
         </h2>
-        <Reveal>
+        <div>
           {FAQ.map((item) => (
             <details key={item.q}>
               <summary>{item.q}</summary>
               <p>{item.a}</p>
             </details>
           ))}
-        </Reveal>
+        </div>
       </section>
 
-      <Reveal className="cta-band">
+      <div className="cta-band">
         <p className="cta-band__title">Ready for your first city?</p>
         <div className="cta-band__actions">
           <Link to="/subscribe" className="btn btn--primary">
@@ -171,7 +171,7 @@ export default function HowItWorks() {
             Compare plans
           </Link>
         </div>
-      </Reveal>
+      </div>
     </div>
   )
 }

@@ -6,7 +6,7 @@ import { usePageTitle } from '../components/page/usePageTitle'
 import { BoxRender } from '../components/page/BoxRender'
 import { CityPhoto } from '../components/page/CityPhoto'
 import { RouteMap, type MapStop } from '../components/page/RouteMap'
-import { Chapter, EASE_OUT, Reveal } from '../components/page/motion'
+import { EASE_OUT } from '../components/page/motion'
 import { ArrowRight } from '../components/Icons'
 import { PAST_BOXES } from '../data/pastBoxes'
 import './Cities.css'
@@ -86,7 +86,6 @@ export default function Cities() {
   return (
     <div className="page cities">
       <PageHeader
-        eyebrow="Featured cities"
         title="A different city every month"
         lede="One box, one city, packed with things made there. Scroll down and follow it around the country."
         note="These six are samples to show the idea. The real cities are announced soon."
@@ -100,7 +99,6 @@ export default function Cities() {
       >
         <div className="cities__stage">
           <div className="cities__top">
-            <Chapter>Six sample boxes, January to June</Chapter>
             <div className="cities__picker" ref={picker} role="group" aria-label="Jump to a city">
               {PAST_BOXES.map((box, i) => (
                 <button
@@ -172,7 +170,7 @@ export default function Cities() {
         </div>
       </section>
 
-      <Reveal className="cta-band">
+      <div className="cta-band">
         <p className="cta-band__title">Get next month’s city at your door</p>
         <div className="cta-band__actions">
           <Link to="/plans" className="btn btn--primary">
@@ -182,7 +180,7 @@ export default function Cities() {
             Previous city boxes
           </Link>
         </div>
-      </Reveal>
+      </div>
     </div>
   )
 }

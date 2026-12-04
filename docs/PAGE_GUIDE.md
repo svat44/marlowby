@@ -37,8 +37,8 @@ These are strict. They come from the team's product brief (see `PRODUCT.md`).
 
 Use these; they already exist.
 
-- `src/components/page/PageHeader.tsx` exports `PageHeader({ eyebrow, title, lede, note?, actions?, art? })`, the standard page top: chapter label, h1 with rising words, one line, the page's main action (`actions`) and optional `art` (usually a `BoxRender`). Use it once at the top of each page.
-- `src/components/page/motion.tsx` exports `Words`, `Chapter`, `Reveal`, `RuleList` and `ScrollProgress`; `src/components/page/BoxRender.tsx` exports the wooden box pictures. See docs/DESIGN_RULES.md, "Motion and the box".
+- `src/components/page/PageHeader.tsx` exports `PageHeader({ title, lede, note?, actions?, art? })`, the standard page top: h1, one line, the page's main action (`actions`) and optional `art` (usually a `BoxRender`). Use it once at the top of each page.
+- `src/components/page/motion.tsx` exports `RuleList`, `ScrollProgress` and `EASE_OUT`; `src/components/page/BoxRender.tsx` exports the wooden box pictures. See docs/DESIGN_RULES.md, "Motion and the box".
 - End every page with a `.cta-band` (title in `.cta-band__title`, buttons in `.cta-band__actions`; use `btn--ink` for the outlined button on cream).
 - `src/components/page/usePageTitle.ts` exports `usePageTitle(title: string)`: sets `document.title` to "<title> · Marlowby" and scrolls to top on mount. Call it first in each page component.
 - `src/styles/page.css` (imported globally) gives you:
@@ -53,7 +53,7 @@ Use these; they already exist.
 - Buttons: `className="btn btn--primary"` (coral, the one main action per view) and `"btn btn--ghost"` (outlined).
 - `src/components/Icons.tsx` exports `ArrowRight` (an inline svg) for "go" buttons.
 - Colors as CSS variables: `--ground` (ink page), `--ground-raised`, `--ink`, `--ink-muted`, `--cream`, `--cream-muted`, `--paper`, `--coral`, `--coral-ink` (coral text on cream), `--kraft`, `--gold`, and tints via `rgb(var(--cream-rgb) / a)` and friends (see tokens.css). Fonts: `--font-heading` (Charger Pro Extended at `--heading-weight`), `--font-body` (Trueno, also for small labels at 600). No monospace in the interface. Steps: `--step--1` through `--step-4`.
-- Entrance animation (optional, keep it calm): `motion.div` with `initial={{ opacity: 0, y: 12 }}`, `whileInView={{ opacity: 1, y: 0 }}`, `viewport={{ once: true, amount: 0.3 }}`, `transition={{ duration: 0.5, ease: [0.2, 0, 0, 1] }}`. No blur, no bounce.
+- No entrance animation on text, headings, columns or lists. A page gets one moment of motion of its own (see docs/DESIGN_RULES.md). No blur, no bounce.
 
 ## Writing
 

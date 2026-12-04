@@ -1,9 +1,7 @@
 import { useState } from 'react'
-import { motion } from 'motion/react'
 import { Link } from 'react-router-dom'
 import { PageHeader } from '../components/page/PageHeader'
 import { BoxRender } from '../components/page/BoxRender'
-import { EASE_OUT, Reveal, Words } from '../components/page/motion'
 import { ArrowRight } from '../components/Icons'
 import { usePageTitle } from '../components/page/usePageTitle'
 import { PLANS, PLANS_NOTE, type Plan } from '../data/plans'
@@ -52,17 +50,13 @@ const BOX: Record<Plan['id'], { size: string }> = {
   resident: { size: 'clamp(230px, 21vw, 310px)' },
 }
 
-function PlanCard({ plan, i }: { plan: Plan; i: number }) {
+function PlanCard({ plan }: { plan: Plan }) {
   const best = Boolean(plan.bestValue)
   const box = BOX[plan.id]
   const [open, setOpen] = useState(false)
   return (
-    <motion.article
+    <article
       className={`plans__card${best ? ' plans__card--best' : ''}`}
-      initial={{ opacity: 0, y: 16 }}
-      whileInView={{ opacity: 1, y: 0 }}
-      viewport={{ once: true, amount: 0.25 }}
-      transition={{ duration: 0.7, delay: i * 0.08, ease: EASE_OUT }}
       onPointerEnter={() => setOpen(true)}
       onPointerLeave={() => setOpen(false)}
       onFocus={() => setOpen(true)}
@@ -89,7 +83,7 @@ function PlanCard({ plan, i }: { plan: Plan; i: number }) {
       >
         Choose {plan.name}
       </Link>
-    </motion.article>
+    </article>
   )
 }
 
@@ -99,21 +93,20 @@ export default function Plans() {
   return (
     <section className="page plans">
       <PageHeader
-        eyebrow="Plans and pricing"
         title="Choose how much city you want"
         lede="Every plan brings a new U.S. city to your door each month."
         note={PLANS_NOTE}
       />
 
       <div className="sheet rule-columns page__section plans__grid">
-        {PLANS.map((plan, i) => (
-          <PlanCard key={plan.id} plan={plan} i={i} />
+        {PLANS.map((plan) => (
+          <PlanCard key={plan.id} plan={plan} />
         ))}
       </div>
 
       <section className="page__section" aria-labelledby="plans-compare">
         <h2 className="page__h2" id="plans-compare">
-          <Words text="Compare plans" />
+          Compare plans
         </h2>
         <div
           className="plans__scroll"
@@ -152,7 +145,7 @@ export default function Plans() {
         </div>
       </section>
 
-      <Reveal className="cta-band">
+      <div className="cta-band">
         <p className="cta-band__title">Sending it to someone else?</p>
         <p className="plans__gift-line">Every plan can be a gift. Add the recipient when you sign up.</p>
         <div className="cta-band__actions">
@@ -163,7 +156,7 @@ export default function Plans() {
             How it works
           </Link>
         </div>
-      </Reveal>
+      </div>
     </section>
   )
 }

@@ -31,7 +31,7 @@ NEW tokens:
 4. No hover lift. Remove `transform: translateY(...)` on hover. Press may keep `transform: scale(0.98)`.
 5. Cards on flat backgrounds: solid color, `box-shadow: var(--elev-1)`, no gradient. Cards that are not clickable get no hover change.
 6. No gradients on controls or cards. Full-screen readability scrims behind captions on 3D scenes (wide, soft gradients over the whole stage) may stay; they are not decoration.
-7. No blur anywhere: no `filter: blur(...)` in animations, no blurred entrance effects. Entrance animations are a fade plus a 12 to 18px upward move, 0.5 to 0.7s, never sideways, ease `[0.16, 1, 0.3, 1]` (`EASE_OUT` in motion.tsx). Hover and press transitions use `var(--ease-standard)`.
+7. No blur anywhere: no `filter: blur(...)` in animations, no blurred entrance effects. Text, headings, columns and lists don't animate in: they are simply there. Each page spends its motion on one thing that is its own (the Cities tour, the box opening on Plans and Past boxes, the steps on How it works, the story on the homepage). Content that swaps in place, such as a new city in the tour, may fade with a 12px rise, 0.45 to 0.6s, ease `[0.16, 1, 0.3, 1]` (`EASE_OUT` in motion.tsx). Hover and press transitions use `var(--ease-standard)`.
 8. Text-shadow is allowed only on text that sits directly on a moving 3D scene or video, for legibility.
 9. Transitions: 0.2s `var(--ease-standard)` on background-color, box-shadow, color.
 10. Keep accessibility: focus styles, aria attributes, reduced-motion rules, 44px touch targets.
@@ -40,7 +40,7 @@ NEW tokens:
 
 - Headings: `var(--font-heading)` (Charger Pro Extended) at `var(--heading-weight)` (700), sentence case, `word-spacing: var(--display-word-space)` (Charger's own space is too tight). Page titles use `var(--step-display)`. Never 900 uppercase except the MARLOWBY wordmark.
 - Body, ledes and controls: `var(--font-body)` (Trueno), weight 400 for body, 600 for controls and small headings.
-- Small labels (eyebrows, chapter tags, badges, counters): `var(--font-body)` (Trueno) at 600, `--step--1`, sentence case or uppercase with at most 0.08em letter-spacing. No DM Mono or other monospace in the interface.
+- Small labels (badges, counters, dates): `var(--font-body)` (Trueno) at 600, `--step--1`, sentence case or uppercase with at most 0.08em letter-spacing. No DM Mono or other monospace in the interface.
 - No serif in the interface. Literata is only loaded for text drawn inside the 3D scenes. Trueno has no italic, so never set italic text.
 
 ## Layout
@@ -61,8 +61,10 @@ Allowed only with `(pointer: fine)` and motion allowed; off on touch and with Re
 
 The homepage story sets the style; every page reuses its pieces from `src/components/page/`:
 
-- `PageHeader`: chapter label with a coral rule that draws in, a title whose words rise in, one plain line, the page's main action up front (`actions`), and optionally `art` beside it.
-- `Words`, `Chapter`, `Reveal`, `RuleList`, `ScrollProgress` in `motion.tsx`: rising words, chapter labels, fade-and-rise reveals, open rule columns (instead of cards for lists of ideas), and the coral progress bar.
+- `PageHeader`: the title, one plain line, the page's main action up front (`actions`), and optionally `art` beside it.
+- `RuleList`, `ScrollProgress`, `EASE_OUT` in `motion.tsx`: open rule columns (instead of cards for lists of ideas; the columns follow the number of items) and the coral progress bar.
+- No small label with a coral dash above headings, and no label that repeats the heading or the page's name in the nav. These read as generated.
+- Don't group things in threes by habit. Use the number the content really has, and let lists be uneven (two values, four things in the box, a different number of makers per city).
 - `BoxRender`: the wooden box from the homepage story, as pictures drawn from the same 3D model. It opens (`open`, or `openOnHover`), slides (`slide`) and, shut, can turn toward the cursor (`follow`). Use it where it shows something true about the page (a tier's size, a box being opened or shipped). It carries no words: anything a label would say goes in the text beside it. To redraw the pictures, open `/__box-studio` in the dev server, run `__shootAll()` in the console, then `node scripts/process-box-frames.mjs`.
 - Every page ends with the same `.cta-band`: one question and the main action. People who just want to buy should never have to hunt.
 - Motion is quick (0.5 to 0.8 s, ease `[0.16, 1, 0.3, 1]`), plays once, and never blocks reading or clicking. Reduced Motion turns it off.
