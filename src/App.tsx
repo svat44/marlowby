@@ -3,6 +3,7 @@ import { Navigate, Route, Routes } from 'react-router-dom'
 import { MotionConfig } from 'motion/react'
 import Nav from './components/Nav'
 import Footer from './components/Footer'
+import PointerFx from './components/page/PointerFx'
 import Home from './routes/Home'
 import Upcoming from './routes/Upcoming'
 import PastBoxes from './routes/PastBoxes'
@@ -19,6 +20,7 @@ const BoxStudio = import.meta.env.DEV ? lazy(() => import('./dev/BoxStudio')) : 
 export default function App() {
   return (
     <MotionConfig reducedMotion="user">
+      <PointerFx />
       <a className="skip-link" href="#main">Skip to content</a>
       <Nav />
       <main id="main" tabIndex={-1}>

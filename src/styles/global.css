@@ -10,6 +10,16 @@ html {
   -webkit-text-size-adjust: 100%;
 }
 
+/* Lamp light: a faint warm pool that follows a fine pointer across the ink sections.
+   PointerFx sets .has-lamp and the position; cream sheets and bands cover it, so it only shows on ink. */
+html.has-lamp body,
+html.has-lamp .page,
+html.has-lamp .past,
+html.has-lamp .footer {
+  background-image: radial-gradient(circle 30rem at var(--lamp-x, -100vw) var(--lamp-y, -100vh), var(--lamp), transparent 70%);
+  background-attachment: fixed;
+}
+
 body {
   margin: 0;
   background: var(--ground);
@@ -111,7 +121,8 @@ main:focus {
     background-color 0.2s var(--ease-standard),
     color 0.2s var(--ease-standard),
     box-shadow 0.2s var(--ease-standard),
-    transform 0.2s var(--ease-standard);
+    transform 0.2s var(--ease-standard),
+    translate 0.35s var(--ease-out);
 }
 
 .btn:active {
@@ -143,6 +154,7 @@ main:focus {
   .btn:hover,
   .btn:active {
     transform: none;
+    translate: none;
   }
 }
 

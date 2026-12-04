@@ -23,6 +23,8 @@
   --cream-rgb: 243 233 215;
   --ink-rgb: 27 22 18;
   --scrim-rgb: 15 12 9;
+  --kraft-rgb: 185 138 85;
+  --lamp: rgb(var(--kraft-rgb) / 0.08); /* the pointer's warm pool on ink sections; text contrast stays above 11:1 */
 
   --rule-on-dark: rgb(var(--cream-rgb) / 0.16);
   --rule-on-light: rgb(var(--ink-rgb) / 0.18);

@@ -52,7 +52,7 @@ NEW tokens:
 ## Cursor effects
 
 Allowed only with `(pointer: fine)` and motion allowed; off on touch and with Reduced Motion. They never carry meaning.
-- Lamp light: a soft warm spot that follows the pointer on ink sections, set with one custom property on the section background (no blur filter).
+- Lamp light: a soft warm spot that follows the pointer on ink sections, set with one custom property on the section background (no blur filter). Both this and the button pull live in `PointerFx` (src/components/page/), mounted once in App.
 - Box renders turn toward the pointer and open on hover.
 - City photos shift at most 6px; a small label may follow the cursor over a photo link.
 - Primary buttons may pull toward the pointer by at most 4px.
