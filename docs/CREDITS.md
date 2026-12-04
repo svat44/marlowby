@@ -25,7 +25,7 @@ The airplane, truck, wooden box, carton and hatchback files are compressed for t
 
 # City photo credits
 
-From Wikimedia Commons. License and author were read from each file's Commons page. Not on the site yet; when
+From Wikimedia Commons, one per sample city. License and author were read from each file's Commons page. Not on the site yet; when
 they are, the same list goes on the credits page. The 1920px downloads are kept in `assets-src/city-photos/`,
 outside the repository; `scripts/process-city-photos.mjs` makes the site's copies.
 
@@ -38,9 +38,8 @@ outside the repository; `scripts/process-city-photos.mjs` makes the site's copie
 | `new-orleans-*.webp` | [Burgundy St, French Quarter, New Orleans, USA](https://commons.wikimedia.org/wiki/File:Burgundy_St,_French_Quarter,_New_Orleans,_USA2.jpg) | Diego Delso | CC BY-SA 3.0 | Resized to 480, 960 and 1600px wide; converted to WebP |
 | `chicago-*.webp` | [Chicago River bridges](https://commons.wikimedia.org/wiki/File:Chicago_River_bridges.jpg) | Daniel Schwen | CC BY-SA 4.0 | Resized to 480, 960 and 1600px wide; converted to WebP |
 | `austin-*.webp` | [6th Street historic district Austin, Texas](https://commons.wikimedia.org/wiki/File:6th_Street_historic_district_Austin,_Texas.jpg) | Kenneth C. Zirkel | CC BY-SA 3.0 | Resized to 480, 960 and 1600px wide; converted to WebP |
+| `seattle-*.webp` | [Pike Place Market Seattle](https://commons.wikimedia.org/wiki/File:Pike_Place_Market_Seattle.jpg) | Daniel Schwen | CC BY-SA 4.0 | Resized to 480, 960 and 1600px wide; converted to WebP |
 | `santa-fe-*.webp` | [Santa Fe downtown](https://commons.wikimedia.org/wiki/File:Santa_Fe_downtown.jpg) | Daniel Schwen | CC BY-SA 4.0 | Resized to 480, 960 and 1600px wide; converted to WebP |
-
-Seattle still needs a photo.
 
 ## To check
 
