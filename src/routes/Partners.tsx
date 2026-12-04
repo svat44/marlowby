@@ -2,6 +2,7 @@ import { Link } from 'react-router-dom'
 import { PageHeader } from '../components/page/PageHeader'
 import { usePageTitle } from '../components/page/usePageTitle'
 import { RuleList } from '../components/page/motion'
+import { RouteLeg } from '../components/page/RouteLeg'
 import { ArrowRight } from '../components/Icons'
 import { PARTNERS, PARTNERS_NOTE } from '../data/partners'
 import './Partners.css'
@@ -41,6 +42,7 @@ export default function Partners() {
         </h2>
         {CITIES.map((city) => (
           <div key={city} className="partners__city">
+            <RouteLeg city={city} />
             <h3 className="partners__city-name">{city}</h3>
             <div
               className="rule-columns rule-columns--on-dark"

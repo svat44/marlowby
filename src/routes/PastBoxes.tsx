@@ -2,6 +2,8 @@ import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { motion, type MotionStyle } from 'motion/react'
 import { BoxRender } from '../components/page/BoxRender'
+import { PackingList } from '../components/page/PackingList'
+import { RouteLeg } from '../components/page/RouteLeg'
 import { ArrowRight } from '../components/Icons'
 import { PAST_BOXES, type PastBox } from '../data/pastBoxes'
 import './PastBoxes.css'
@@ -23,17 +25,14 @@ function Card({ box, i }: { box: PastBox; i: number }) {
       onHoverEnd={() => setOpen(false)}
       aria-labelledby={`past-${i}`}
     >
+      <RouteLeg className="past__leg" city={box.city} />
       <div className="past__text">
         <p className="past__month small-label">
           <span>{box.no}</span> {box.month}
         </p>
         <p className="past__coords small-label">{box.coords}</p>
         <h2 id={`past-${i}`} className="past__city">{box.city}</h2>
-        <ul className="past__items">
-          {box.items.map((item) => (
-            <li key={item}>{item}</li>
-          ))}
-        </ul>
+        <PackingList className="past__items" items={box.items} />
       </div>
       {/* decorative: the city and month are already in the text beside it */}
       <div className="past__art" aria-hidden="true">

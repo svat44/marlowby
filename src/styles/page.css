@@ -317,8 +317,6 @@
 
 .page__rules li {
   position: relative;
-  padding-top: 1.25rem;
-  border-top: 2px solid rgb(var(--cream-rgb) / 0.22);
 }
 
 
@@ -337,6 +335,86 @@
   .page__rules {
     grid-template-columns: minmax(0, 1fr);
   }
+}
+
+/* RouteLeg: where a divider line would go, the leg of the trip that brought the box to this city */
+.route-leg {
+  position: relative;
+  display: grid;
+  gap: 0.4rem;
+  padding-top: 0.15rem;
+}
+
+.route-leg__line {
+  display: block;
+  width: 100%;
+  height: 10px;
+  overflow: visible;
+}
+
+.route-leg__line line {
+  stroke: var(--kraft);
+  stroke-width: 2;
+  stroke-dasharray: 5 7;
+}
+
+.route-leg__from,
+.route-leg__to {
+  position: absolute;
+  top: calc(0.15rem + 1px);
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+}
+
+.route-leg__from {
+  left: 0;
+  background-color: var(--ground);
+  box-shadow: inset 0 0 0 2px var(--kraft);
+}
+
+.route-leg__to {
+  right: 0;
+  background-color: var(--kraft);
+}
+
+.route-leg__label {
+  margin: 0;
+  font-weight: 600;
+  font-size: var(--step--1);
+  color: var(--kraft); /* 6.0:1 on ink */
+}
+
+/* PackingList: a box's contents, ticked off like a packing slip */
+.packing {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 0.55rem;
+  color: inherit;
+}
+
+.packing li {
+  display: grid;
+  grid-template-columns: 1.05em minmax(0, 1fr);
+  gap: 0.6rem;
+  line-height: 1.35;
+}
+
+.packing__tick {
+  width: 1.05em;
+  height: 1.05em;
+  margin-top: 0.12em;
+  fill: none;
+  stroke: var(--kraft);
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.packing--on-paper .packing__tick {
+  stroke: var(--ink);
 }
 
 /* A city's street photo with its credit (CityPhoto). The picture sits 6px larger than its frame on every side,

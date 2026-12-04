@@ -6,9 +6,11 @@ import { usePageTitle } from '../components/page/usePageTitle'
 import { BoxRender } from '../components/page/BoxRender'
 import { CityPhoto } from '../components/page/CityPhoto'
 import { RouteMap, type MapStop } from '../components/page/RouteMap'
+import { PackingList } from '../components/page/PackingList'
 import { EASE_OUT } from '../components/page/motion'
 import { ArrowRight } from '../components/Icons'
 import { PAST_BOXES } from '../data/pastBoxes'
+import { parseCoords } from '../data/geo'
 import './Cities.css'
 
 const LEGS = PAST_BOXES.length - 1
@@ -20,15 +22,6 @@ const LABEL_SIDE: Record<string, MapStop['label']> = {
   Austin: 'w',
   Seattle: 's',
   'Santa Fe': 'n',
-}
-
-/** "42.3601° N · 71.0589° W" to numbers, west and south negative. */
-function parseCoords(coords: string) {
-  const [lat, lon] = coords.split('·').map((part) => {
-    const n = parseFloat(part)
-    return /[SW]/.test(part) ? -n : n
-  })
-  return { lat, lon }
 }
 
 /**
@@ -152,18 +145,14 @@ export default function Cities() {
               <p className="cities__line" key={`line-${city.city}`}>
                 {city.line}
               </p>
-              <ul className="cities__items" key={`items-${city.city}`}>
-                {city.items.map((item, i) => (
-                  <motion.li
-                    key={item}
-                    initial={{ opacity: 0, y: 12 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    transition={{ duration: 0.5, delay: 0.1 + i * 0.06, ease: EASE_OUT }}
-                  >
-                    {item}
-                  </motion.li>
-                ))}
-              </ul>
+              <motion.div
+                key={`items-${city.city}`}
+                initial={{ opacity: 0, y: 12 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.5, delay: 0.1, ease: EASE_OUT }}
+              >
+                <PackingList className="cities__items" items={city.items} />
+              </motion.div>
               <p className="page__note">Sample contents.</p>
             </div>
           </div>

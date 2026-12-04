@@ -203,19 +203,7 @@
 }
 
 .cities__items {
-  list-style: none;
-  margin: 0 0 0.75rem;
-  padding: 0;
-}
-
-.cities__items li {
-  padding: 0.6rem 0;
-  border-top: 1px solid var(--rule-on-dark);
-  line-height: 1.35;
-}
-
-.cities__items li:last-child {
-  border-bottom: 1px solid var(--rule-on-dark);
+  margin-bottom: 0.9rem;
 }
 
 /* phones: photo on top, then the map beside the list; the city buttons scroll sideways in one row */
@@ -264,9 +252,9 @@
     display: none;
   }
 
-  .cities__items li {
-    padding: 0.4rem 0;
+  .cities__items {
     font-size: var(--step--1);
+    gap: 0.4rem;
   }
 }
 

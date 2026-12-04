@@ -194,3 +194,13 @@
     transition: none;
   }
 }
+
+.how__inside-list {
+  max-width: 44rem;
+  font-size: var(--step-1);
+  gap: 0.9rem;
+}
+
+.how__inside-list strong {
+  font-weight: 600;
+}

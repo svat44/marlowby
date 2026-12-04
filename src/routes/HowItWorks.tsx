@@ -4,7 +4,8 @@ import { Link } from 'react-router-dom'
 import { PageHeader } from '../components/page/PageHeader'
 import { usePageTitle } from '../components/page/usePageTitle'
 import { BoxRender } from '../components/page/BoxRender'
-import { EASE_OUT, RuleList } from '../components/page/motion'
+import { EASE_OUT } from '../components/page/motion'
+import { PackingList } from '../components/page/PackingList'
 import { ArrowRight } from '../components/Icons'
 import './HowItWorks.css'
 
@@ -144,7 +145,14 @@ export default function HowItWorks() {
         <h2 className="page__h2" id="how-inside">
           What’s inside every box
         </h2>
-        <RuleList items={INSIDE} />
+        <PackingList
+          className="how__inside-list"
+          items={INSIDE.map((thing) => (
+            <>
+              <strong>{thing.title}.</strong> {thing.body}
+            </>
+          ))}
+        />
       </section>
 
       <section className="page__section how__faq" aria-labelledby="how-questions">
