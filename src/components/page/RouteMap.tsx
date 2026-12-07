@@ -1,6 +1,18 @@
 import { useMemo } from 'react'
 import { motion, useTransform, type MotionValue } from 'motion/react'
-import { LOWER_48, albers } from '../../data/usOutline'
+import { geoAlbers, geoPath } from 'd3-geo'
+import { feature, merge, mesh } from 'topojson-client'
+import type { GeometryCollection, MultiPolygon, Polygon, Topology } from 'topojson-specification'
+import atlas from 'us-atlas/states-10m.json'
+
+/** State boundaries from the U.S. Census Bureau's cartographic boundary files, via the us-atlas package. */
+const us = atlas as unknown as Topology<{ states: GeometryCollection<{ name: string }> }>
+/** Alaska, Hawaii and the territories: the route only crosses the lower 48. */
+const NOT_LOWER_48 = new Set(['02', '15', '60', '66', '69', '72', '78'])
+const lower48 = {
+  ...us.objects.states,
+  geometries: us.objects.states.geometries.filter((g) => !NOT_LOWER_48.has(String(g.id))),
+}
 
 export type MapStop = { name: string; lat: number; lon: number; label: 'n' | 's' | 'e' | 'w' }
 
@@ -20,18 +32,13 @@ const PAD = 0.035
  * and the order are in the page text too.
  */
 export function RouteMap({ stops, travel, current }: Props) {
-  const { outline, points, legs, box } = useMemo(() => {
-    const land = LOWER_48.map(([lon, lat]) => albers(lon, lat))
-    const xs = land.map((p) => p[0])
-    const ys = land.map((p) => p[1])
-    const minX = Math.min(...xs)
-    const minY = Math.min(...ys)
-    const w = Math.max(...xs) - minX
-    const h = Math.max(...ys) - minY
-    // 1000 units wide, whatever the projection's own scale
-    const k = 1000 / w
-    const at = ([x, y]: [number, number]): [number, number] => [(x - minX) * k, (y - minY) * k]
-    const pts = stops.map((s) => at(albers(s.lon, s.lat)))
+  const { land, borders, points, legs, box } = useMemo(() => {
+    const states = feature(us, lower48)
+    // Albers equal-area conic, the projection most U.S. maps use; fitted to 1000 units wide
+    const projection = geoAlbers().fitWidth(1000, states)
+    const path = geoPath(projection)
+    const [, [, bottom]] = path.bounds(states)
+    const pts = stops.map((s) => projection([s.lon, s.lat]) as [number, number])
     const arcs = pts.slice(0, -1).map((a, i) => {
       const b = pts[i + 1]
       const dx = b[0] - a[0]
@@ -43,10 +50,12 @@ export function RouteMap({ stops, travel, current }: Props) {
     })
     const pad = 1000 * PAD
     return {
-      outline: 'M' + land.map((p) => at(p).map((v) => v.toFixed(1)).join(' ')).join('L') + 'Z',
+      // the land as one shape, and the lines between states drawn once each
+      land: path(merge(us, lower48.geometries as Array<Polygon | MultiPolygon>)) ?? '',
+      borders: path(mesh(us, lower48, (a, b) => a !== b)) ?? '',
       points: pts,
       legs: arcs,
-      box: `${-pad} ${-pad} ${1000 + pad * 2} ${(h * k + pad * 2).toFixed(0)}`,
+      box: `${-pad} ${-pad} ${1000 + pad * 2} ${(bottom + pad * 2).toFixed(0)}`,
     }
   }, [stops])
 
@@ -63,7 +72,8 @@ export function RouteMap({ stops, travel, current }: Props) {
 
   return (
     <svg className="route-map" viewBox={box} role="img" aria-label={`Map of the box's route: ${stops.map((s) => s.name).join(', then ')}`}>
-      <path className="route-map__land" d={outline} />
+      <path className="route-map__land" d={land} />
+      <path className="route-map__borders" d={borders} />
       {legs.map((leg, i) => (
         <g key={i}>
           <path className="route-map__leg" d={leg.d} />

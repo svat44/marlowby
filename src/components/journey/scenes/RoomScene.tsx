@@ -11,6 +11,7 @@ import { beamMaterial } from '../lib/beam'
 import { grain, outdoorView, plaque, plaster, poster, puff, rug, softDot, softShadow, tiled, wood } from '../lib/textures'
 import { instanced, rng, type Inst } from '../lib/util'
 import { foliage } from '../parts/foliage'
+import { env } from '../lib/env'
 import { Solid } from '../parts/Solid'
 import { WoodBox } from '../parts/WoodBox'
 
@@ -363,9 +364,9 @@ function RoomBox({ i, onPick, hover, opened, focus, enter }: Pick & { i: number;
   const rest = useRef(0)
   const turned = useRef(TURN[i])
   const open = useRef(0)
-  const calm = useMemo(() => window.matchMedia('(prefers-reduced-motion: reduce)').matches, [])
+  const calm = env.calm
 
-  useEffect(() => () => { document.body.style.cursor = '' }, [])
+  useEffect(() => () => env.cursor(false), [])
 
   useFrame(({ clock }, dt) => {
     if (stage.set !== 3) return
@@ -394,7 +395,7 @@ function RoomBox({ i, onPick, hover, opened, focus, enter }: Pick & { i: number;
   const point = (on: boolean) => {
     if (on) hover.current = i
     else if (hover.current === i) hover.current = null
-    document.body.style.cursor = on ? 'pointer' : ''
+    env.cursor(on)
   }
 
   return (

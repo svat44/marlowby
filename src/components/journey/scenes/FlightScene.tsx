@@ -4,7 +4,7 @@ import { stage } from '../lib/active'
 import type { MotionValue } from 'motion/react'
 import {
   BufferGeometry, Color, DoubleSide, Float32BufferAttribute, MathUtils,
-  Matrix4, Quaternion, ShaderMaterial, SphereGeometry, Sprite, SpriteMaterial, Vector3, type Group,
+  Matrix4, Quaternion, ShaderMaterial, SphereGeometry, Sprite, SpriteMaterial, SRGBColorSpace, TextureLoader, Vector3, type Group,
 } from 'three'
 import { T } from '../data'
 import { NOISE_GLSL } from '../lib/sky'
@@ -19,49 +19,63 @@ import { flightPath, flightShot, labelFit } from '../path'
 /** The delivery box in the air. */
 const BOX_SCALE = 0.52
 
+/** Northern New Jersey from the air: a USGS aerial photograph (public domain), seen through gaps in the clouds. */
+const LAND = '/models/flight-ground.jpg'
+const SEA_SIZE: [number, number] = [900, 700]
+const SEA_AT: [number, number, number] = [0, -15, -150]
+
 /** The solid-looking cloud floor far below, with glimpses of land through the gaps. */
 function CloudSea() {
-  const material = useMemo(
-    () =>
-      new ShaderMaterial({
-        uniforms: { time: { value: 0 }, horizon: { value: new Color('#f0b49a') } },
-        vertexShader: /* glsl */ `
-          varying vec3 vW;
-          void main() {
-            vec4 w = modelMatrix * vec4(position, 1.0);
-            vW = w.xyz;
-            gl_Position = projectionMatrix * viewMatrix * w;
-          }`,
-        fragmentShader: /* glsl */ `
-          uniform float time;
-          uniform vec3 horizon;
-          varying vec3 vW;
-          ${NOISE_GLSL}
-          void main() {
-            vec2 p = vW.xz * 0.065 + vec2(time * 0.012, 0.0);
-            float n = mFbm(p + mFbm(p * 1.9) * 0.9);
-            float lightSide = mFbm(p + mFbm(p * 1.9) * 0.9 + vec2(0.09, 0.11));
-            vec3 cloud = mix(vec3(0.19, 0.2, 0.4), vec3(1.0, 0.68, 0.52), clamp(0.5 + (n - lightSide) * 6.0, 0.0, 1.0));
-            float ground = mFbm(vW.xz * 0.12 + 11.0);
-            vec3 land = mix(vec3(0.03, 0.055, 0.14), vec3(0.07, 0.1, 0.12), smoothstep(0.42, 0.54, ground));
-            land = mix(land, vec3(0.17, 0.13, 0.12), smoothstep(0.55, 0.68, mFbm(vW.xz * 0.31)) * smoothstep(0.46, 0.56, ground));
-            vec3 col = mix(land, cloud, smoothstep(0.36, 0.56, n));
-            float dist = length(vW.xz - cameraPosition.xz);
-            col = mix(col, horizon, smoothstep(30.0, 230.0, dist));
-            gl_FragColor = vec4(col, 1.0);
-            #include <tonemapping_fragment>
-            #include <colorspace_fragment>
-          }`,
-      }),
-    [],
-  )
+  const material = useMemo(() => {
+    const land = new TextureLoader().load(LAND)
+    land.colorSpace = SRGBColorSpace
+    land.anisotropy = 4
+    return new ShaderMaterial({
+      uniforms: {
+        time: { value: 0 },
+        horizon: { value: new Color('#f0b49a') },
+        land: { value: land },
+        size: { value: SEA_SIZE },
+        middle: { value: [SEA_AT[0], SEA_AT[2]] },
+      },
+      vertexShader: /* glsl */ `
+        varying vec3 vW;
+        void main() {
+          vec4 w = modelMatrix * vec4(position, 1.0);
+          vW = w.xyz;
+          gl_Position = projectionMatrix * viewMatrix * w;
+        }`,
+      fragmentShader: /* glsl */ `
+        uniform float time;
+        uniform vec3 horizon;
+        uniform sampler2D land;
+        uniform vec2 size;
+        uniform vec2 middle;
+        varying vec3 vW;
+        ${NOISE_GLSL}
+        void main() {
+          vec2 p = vW.xz * 0.065 + vec2(time * 0.012, 0.0);
+          float n = mFbm(p + mFbm(p * 1.9) * 0.9);
+          float lightSide = mFbm(p + mFbm(p * 1.9) * 0.9 + vec2(0.09, 0.11));
+          vec3 cloud = mix(vec3(0.19, 0.2, 0.4), vec3(1.0, 0.68, 0.52), clamp(0.5 + (n - lightSide) * 6.0, 0.0, 1.0));
+          // the photograph was taken at midday; down here it is in the clouds' shadow, lit by the blue sky
+          vec3 below = texture2D(land, (vW.xz - middle) / size + 0.5).rgb * vec3(0.42, 0.5, 0.78);
+          vec3 col = mix(below, cloud, smoothstep(0.36, 0.56, n));
+          float dist = length(vW.xz - cameraPosition.xz);
+          col = mix(col, horizon, smoothstep(30.0, 230.0, dist));
+          gl_FragColor = vec4(col, 1.0);
+          #include <tonemapping_fragment>
+          #include <colorspace_fragment>
+        }`,
+    })
+  }, [])
   useFrame(({ clock }) => {
     if (stage.set !== 1) return
     material.uniforms.time.value = clock.elapsedTime
   })
   return (
-    <mesh material={material} rotation={[-Math.PI / 2, 0, 0]} position={[0, -15, -150]}>
-      <planeGeometry args={[900, 700]} />
+    <mesh material={material} rotation={[-Math.PI / 2, 0, 0]} position={SEA_AT}>
+      <planeGeometry args={SEA_SIZE} />
     </mesh>
   )
 }

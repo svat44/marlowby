@@ -27,13 +27,14 @@ const TREES: [number, number, number][] = [
 /** Individual blades on the lawns nearest the camera. */
 function Grass() {
   const blades = useMemo(() => {
-    const count = Math.round(26000 * quality.grass)
+    const count = Math.round(34000 * quality.grass)
     if (!count) return null
     const r = rng(33)
     const blade = new BufferGeometry()
-    blade.setAttribute('position', new Float32BufferAttribute([-0.012, 0, 0, 0.012, 0, 0, 0.004, 0.11, 0.012], 3))
+    blade.setAttribute('position', new Float32BufferAttribute([-0.0055, 0, 0, 0.0055, 0, 0, 0.003, 0.085, 0.014], 3))
     blade.setAttribute('normal', new Float32BufferAttribute([0, 1, 0, 0, 1, 0, 0, 1, 0], 3))
-    const tints = ['#6f9a3c', '#82ad48', '#567f2e', '#9ab455']
+    // greens taken from the lawn photograph, so the blades sit in it
+    const tints = ['#5d7b35', '#6f8c40', '#4b6a2b', '#80904a']
     const list: Inst[] = []
     while (list.length < count) {
       const x = -13 + r() * 25
@@ -41,7 +42,7 @@ function Grass() {
       const onHouse = (Math.abs(x) < 2.9 && z < -2.1) || (Math.abs(x) < 4.65 && z < -4.1)
       const onPath = Math.abs(x) < 0.8 && z > -2.5 && z < -1.3
       if (onHouse || onPath) continue
-      const s = 0.65 + r() * 0.8
+      const s = 0.55 + r() * 0.9
       list.push({ p: [x, 0, z], s: [s, s, s], r: [(r() - 0.5) * 0.5, r() * Math.PI, (r() - 0.5) * 0.5], c: tints[Math.floor(r() * 4)] })
     }
     return instanced(blade, new MeshStandardMaterial({ side: DoubleSide, roughness: 0.9 }), list, { receive: true })

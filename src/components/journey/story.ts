@@ -1,5 +1,5 @@
 /* Chapters for the progress rail, and the timing used by "Play the story". */
-import { through } from './lib/util'
+import { through } from './lib/curve'
 
 export const CHAPTERS = [
   { name: 'The city', from: 0, at: 0 },
@@ -40,3 +40,24 @@ export function storyTime(p: number) {
   }
   return low
 }
+
+/*
+ * The homepage plays the story as a recorded video (public/media/story-*.mp4, made by scripts/record-story.mjs)
+ * instead of drawing it live. It was filmed at the pace above, then a short hold in the room while the lamps come
+ * up, and the page scrubs through it with the scroll.
+ */
+export const VIDEO = {
+  /** Frames in the video, evenly spread over the filmed time. */
+  frames: 360,
+  /** Seconds held at the end, in the room. */
+  hold: 1.6,
+}
+
+/** Seconds of story the video covers. */
+export const FILMED_SECONDS = PLAY_SECONDS + VIDEO.hold
+
+/** Story position shown at a share of the video (0 to 1). */
+export const storyAtVideo = (share: number) => storyAt(Math.min(Math.max(share, 0), 1) * FILMED_SECONDS)
+
+/** Share of the video where a story position is shown. */
+export const videoAtStory = (p: number) => (p >= STOPS[STOPS.length - 1] ? 1 : storyTime(p) / FILMED_SECONDS)

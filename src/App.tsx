@@ -16,6 +16,8 @@ import SignUp from './routes/SignUp'
 
 /** Development only: draws the box pictures (see src/dev/BoxStudio.tsx). Left out of the built site. */
 const BoxStudio = import.meta.env.DEV ? lazy(() => import('./dev/BoxStudio')) : null
+/** Development only: films the 3D story for the homepage video (see scripts/record-story.mjs). */
+const StoryRecorder = import.meta.env.DEV ? lazy(() => import('./dev/StoryRecorder')) : null
 
 export default function App() {
   return (
@@ -34,6 +36,7 @@ export default function App() {
           <Route path="/partners" element={<Partners />} />
           <Route path="/about" element={<About />} />
           <Route path="/subscribe" element={<SignUp />} />
+          {StoryRecorder && <Route path="/__record-story" element={<Suspense fallback={null}><StoryRecorder /></Suspense>} />}
           {BoxStudio && <Route path="/__box-studio" element={<Suspense fallback={null}><BoxStudio /></Suspense>} />}
           <Route path="*" element={<Upcoming title="Page not found" notFound />} />
         </Routes>

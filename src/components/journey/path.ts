@@ -67,7 +67,7 @@ export function cityShot(p: number): Required<Shot> {
   gaze.normalize()
   const climb = CITY_ROUTE.getTangentAt(s).y
   gaze.y = clamp(climb * 0.2 - 0.045, -0.075, 0.045)
-  // near the top, turn to the view: the city below, the mountains across the middle, the sky above
+  // near the top, turn to the view: the city below, the harbor and the far shore across the middle, the sky above
   vista.copy(SKYLINE).sub(pos).setY(0).normalize()
   gaze.lerp(vista.setY(-0.115), seg(s, 0.72, 0.95))
   const look = pos.clone().addScaledVector(gaze.normalize(), 14)

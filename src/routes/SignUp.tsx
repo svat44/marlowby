@@ -8,16 +8,14 @@ import { PLANS, PLANS_NOTE, type Plan } from '../data/plans'
 import './SignUp.css'
 
 type PlanId = Plan['id']
-type FieldKey = 'name' | 'email' | 'street' | 'city' | 'state' | 'zip' | 'recipient' | 'terms'
+type FieldKey = 'name' | 'email' | 'state' | 'recipient' | 'terms'
 type Errors = Partial<Record<FieldKey, string>>
 
 type Values = {
   name: string
   email: string
-  street: string
-  city: string
+  /** Only the state: a demo shouldn't collect a real street address. */
   state: string
-  zip: string
   gift: boolean
   recipient: string
   giftMessage: string
@@ -41,10 +39,7 @@ const STATES: [string, string][] = [
 const EMPTY_VALUES: Values = {
   name: '',
   email: '',
-  street: '',
-  city: '',
   state: '',
-  zip: '',
   gift: false,
   recipient: '',
   giftMessage: '',
@@ -52,22 +47,18 @@ const EMPTY_VALUES: Values = {
 }
 
 // Order matters: the first invalid field in this list gets focus on submit.
-const FIELD_ORDER: FieldKey[] = ['name', 'email', 'street', 'city', 'state', 'zip', 'recipient', 'terms']
+const FIELD_ORDER: FieldKey[] = ['name', 'email', 'state', 'recipient', 'terms']
 
 const FIELD_IDS: Record<FieldKey, string> = {
   name: 'su-name',
   email: 'su-email',
-  street: 'su-street',
-  city: 'su-city',
   state: 'su-state',
-  zip: 'su-zip',
   recipient: 'su-recipient',
   terms: 'su-terms',
 }
 
 const GIFT_MESSAGE_MAX = 200
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
-const ZIP_RE = /^\d{5}(-\d{4})?$/
 
 function isPlanId(v: string | null): v is PlanId {
   return PLANS.some((p) => p.id === v)
@@ -90,10 +81,7 @@ function validate(v: Values): Errors {
   const email = v.email.trim()
   if (!EMAIL_RE.test(email)) e.email = 'Enter your email, like name@example.com'
 
-  if (!v.street.trim()) e.street = 'Enter your street address, like 12 Main St'
-  if (!v.city.trim()) e.city = 'Enter your city'
   if (!v.state) e.state = 'Choose a state'
-  if (!ZIP_RE.test(v.zip.trim())) e.zip = 'Enter a 5-digit ZIP code, like 10001'
 
   if (v.gift && !v.recipient.trim()) e.recipient = 'Enter the recipient’s name'
   if (!v.terms) e.terms = 'Tick this box to continue. It confirms this is a demo'
@@ -181,13 +169,12 @@ function Confirmation({
   return (
     <div className="card signup__done" role="status">
       <h2 ref={headingRef} tabIndex={-1} className="signup__done-title">
-        You’re in, {firstName}.
+        That’s the end of the demo, {firstName}.
       </h2>
       <p>
-        Your {plan.name} plan is set. Your first city will be revealed when your box ships.
+        In the real sign-up, this is where your {plan.name} plan{gift ? `, as a gift for ${recipient.trim()},` : ''} would be confirmed.
       </p>
-      {gift && <p>Your gift box for {recipient.trim()} is set.</p>}
-      <p className="page__note">Demo only: no payment was taken and nothing was sent.</p>
+      <p className="page__note">Nothing was saved or sent, and no payment was taken.</p>
       <div className="page__actions">
         <Link to="/" className="btn btn--ghost signup__outline">
           Back to the homepage
@@ -261,14 +248,14 @@ export default function SignUp() {
 
   const firstName = values.name.trim().split(/\s+/)[0] ?? ''
   const to = (values.gift ? values.recipient : values.name).trim()
-  const place = [values.city.trim(), values.state].filter(Boolean).join(', ')
+  const place = STATES.find(([code]) => code === values.state)?.[1] ?? ''
 
   return (
     <section className="page signup">
       <PageHeader
-        title="Start your first city box"
-        lede="Pick a plan, tell us where to send it, and the next city is on its way."
-        note="This is a demonstration form. No payment is taken and nothing is sent."
+        title="Try the sign-up"
+        lede="This is a demo of how joining will work: pick a plan and fill in a few details. Marlowby hasn’t launched yet."
+        note="Demo only. Nothing you type is saved or sent, no payment is taken, and we don’t ask for a street address."
       />
 
       <div className="signup__layout page__section">
@@ -385,32 +372,6 @@ export default function SignUp() {
                   autoComplete="email"
                 />
 
-                <TextField
-                  id={FIELD_IDS.street}
-                  label="Street address"
-                  value={values.street}
-                  error={errorFor('street')}
-                  inputRef={(el) => {
-                    refs.current.street = el
-                  }}
-                  onChange={(v) => setField('street', v)}
-                  onBlur={() => markTouched('street')}
-                  autoComplete="street-address"
-                />
-
-                <TextField
-                  id={FIELD_IDS.city}
-                  label="City"
-                  value={values.city}
-                  error={errorFor('city')}
-                  inputRef={(el) => {
-                    refs.current.city = el
-                  }}
-                  onChange={(v) => setField('city', v)}
-                  onBlur={() => markTouched('city')}
-                  autoComplete="address-level2"
-                />
-
                 <div className="signup__pair">
                   <div className="signup__field">
                     <label className="signup__label" htmlFor={FIELD_IDS.state}>
@@ -438,20 +399,6 @@ export default function SignUp() {
                     </select>
                     <ErrorText id={`${FIELD_IDS.state}-error`} message={errorFor('state')} />
                   </div>
-
-                  <TextField
-                    id={FIELD_IDS.zip}
-                    label="ZIP code"
-                    value={values.zip}
-                    error={errorFor('zip')}
-                    inputRef={(el) => {
-                      refs.current.zip = el
-                    }}
-                    onChange={(v) => setField('zip', v)}
-                    onBlur={() => markTouched('zip')}
-                    autoComplete="postal-code"
-                    inputMode="numeric"
-                  />
                 </div>
 
                 <label className="signup__check">
@@ -517,7 +464,7 @@ export default function SignUp() {
 
                 <div className="page__actions">
                   <button type="submit" className="btn btn--primary">
-                    Start my box
+                    Finish the demo
                   </button>
                 </div>
               </motion.form>
@@ -532,12 +479,12 @@ export default function SignUp() {
             <div className="signup__ship" aria-hidden="true">
               <span>{plan.name} · ${plan.price}/mo</span>
               <strong>{to ? `To: ${to}` : 'To: you'}</strong>
-              <span>{place || 'Your address'}</span>
+              <span>{place || 'Your state'}</span>
             </div>
-            <p className="signup__box-note">{done ? 'On its way.' : 'Your shipping label fills in as you type.'}</p>
+            <p className="signup__box-note">{done ? 'Demo complete.' : 'The label fills in as you type.'}</p>
           </div>
           <h2 id="su-summary-title" className="signup__summary-title">
-            Order summary
+            Demo summary
           </h2>
           <p className="signup__summary-plan">{plan.name}</p>
           <p className="signup__summary-price">
@@ -546,10 +493,10 @@ export default function SignUp() {
           <dl className="signup__facts">
             <div>
               <dt>First city</dt>
-              <dd>Revealed when your box ships</dd>
+              <dd>Announced before launch</dd>
             </div>
             <div>
-              <dt>Ships to</dt>
+              <dt>Would ship to</dt>
               <dd>{[to, place].filter(Boolean).join(' · ') || 'Fill in the form'}</dd>
             </div>
             {values.gift && (

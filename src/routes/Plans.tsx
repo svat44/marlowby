@@ -3,6 +3,7 @@ import { PageHeader } from '../components/page/PageHeader'
 import { PackingList } from '../components/page/PackingList'
 import { ArrowRight } from '../components/Icons'
 import { usePageTitle } from '../components/page/usePageTitle'
+import { RuleList } from '../components/page/motion'
 import { PLANS, PLANS_NOTE, type Plan } from '../data/plans'
 import './Plans.css'
 
@@ -42,25 +43,6 @@ const COMPARE_ROWS: Row[] = [
   },
 ]
 
-/** A barcode for the look of a real label: bar widths come from the plan's name, so each label's is its own. */
-function Barcode({ seed }: { seed: string }) {
-  const bars: { x: number; w: number }[] = []
-  let x = 0
-  for (let i = 0; i < 34; i++) {
-    const c = seed.charCodeAt(i % seed.length) + i * 7
-    const w = 1 + (c % 3)
-    if (i % 2 === 0) bars.push({ x, w })
-    x += w + (c % 2)
-  }
-  return (
-    <svg className="label__barcode" viewBox={`0 0 ${x} 20`} preserveAspectRatio="none" aria-hidden="true">
-      {bars.map((b) => (
-        <rect key={b.x} x={b.x} y={0} width={b.w} height={20} />
-      ))}
-    </svg>
-  )
-}
-
 /** Each plan is a shipping label, the thing that will really be stuck on its box. */
 function PlanLabel({ plan }: { plan: Plan }) {
   const best = Boolean(plan.bestValue)
@@ -90,19 +72,29 @@ function PlanLabel({ plan }: { plan: Plan }) {
         {plan.name}
       </h2>
       <p className="label__blurb">{plan.blurb}</p>
+      {plan.why && <p className="label__why">{plan.why}</p>}
       <PackingList className="packing--on-paper label__list" items={plan.includes} />
       <div className="label__foot">
-        <Barcode seed={plan.id} />
         <Link
           to={`/subscribe?plan=${plan.id}`}
           className={best ? 'btn btn--primary label__cta' : 'btn label__choose label__cta'}
         >
           Choose {plan.name}
         </Link>
+        <p className="label__demo">Sample price, billed monthly. Sign-up is a demo: no payment is taken.</p>
       </div>
     </article>
   )
 }
+
+/** What a subscriber would need to know that the team hasn't settled yet. Said plainly, not papered over. */
+const OPEN_QUESTIONS = [
+  { title: 'When boxes ship', body: 'The day of the month each box leaves, and how long delivery takes.' },
+  { title: 'Pausing and cancelling', body: 'How to skip a month, pause, or cancel, and by when.' },
+  { title: 'Food and allergens', body: 'How food in a box is labelled, and what happens when an item can’t be included.' },
+  { title: 'Returns and damaged boxes', body: 'What we do if a box arrives damaged or something is missing.' },
+  { title: 'Getting in touch', body: 'A support email and reply times, published before launch.' },
+]
 
 export default function Plans() {
   usePageTitle('Plans and pricing')
@@ -160,6 +152,14 @@ export default function Plans() {
             </tbody>
           </table>
         </div>
+      </section>
+
+      <section className="page__section" aria-labelledby="plans-open">
+        <h2 className="page__h2" id="plans-open">
+          Still being decided
+        </h2>
+        <p className="page__note">Marlowby hasn’t launched yet. These answers come before the first box ships.</p>
+        <RuleList items={OPEN_QUESTIONS} />
       </section>
 
       <div className="cta-band">

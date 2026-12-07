@@ -100,7 +100,6 @@ export default function Cities() {
                   className="btn cities__tab"
                   aria-pressed={i === index}
                   onClick={() => goTo(i)}
-                  style={{ '--tab-accent': box.accent } as React.CSSProperties}
                 >
                   {box.city}
                 </button>
@@ -139,7 +138,10 @@ export default function Cities() {
           </div>
 
           <div className="cities__side">
-            <RouteMap stops={stops} travel={trip} current={index} />
+            <figure className="cities__map">
+              <RouteMap stops={stops} travel={trip} current={index} />
+              <figcaption className="route-map__credit">Map data: U.S. Census Bureau</figcaption>
+            </figure>
             <div className="cities__contents">
               <h3 className="cities__contents-title">In the {city.city} box</h3>
               <p className="cities__line" key={`line-${city.city}`}>
@@ -166,7 +168,7 @@ export default function Cities() {
             See plans <ArrowRight />
           </Link>
           <Link to="/boxes" className="btn btn--ink">
-            Previous city boxes
+            Sample city boxes
           </Link>
         </div>
       </div>

@@ -31,4 +31,7 @@ function boxFrames(): Plugin {
 
 export default defineConfig({
   plugins: [react(), boxFrames()],
+  // the homepage's live 3D room runs in a background thread (src/components/journey/room.worker.ts), which loads
+  // the room's code in pieces; that needs the thread built as a module
+  worker: { format: 'es' },
 })

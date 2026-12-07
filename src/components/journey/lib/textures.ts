@@ -1,18 +1,18 @@
-/* The journey's surfaces are painted here in code. The downloaded 3D models are listed in docs/CREDITS.md. */
-import { CanvasTexture, NoColorSpace, RepeatWrapping, SRGBColorSpace, type Texture } from 'three'
+/* The journey's surfaces: most are painted here in code, and the plain building materials are photographs.
+ * The downloaded 3D models and photographs are listed in docs/CREDITS.md. */
+import { CanvasTexture, NoColorSpace, RepeatWrapping, SRGBColorSpace, TextureLoader, type Texture } from 'three'
 import { rng } from './util'
+import { makeCanvas } from './env'
 
-type G = CanvasRenderingContext2D
+type G = CanvasRenderingContext2D | OffscreenCanvasRenderingContext2D
 type Draw = (g: G, w: number, h: number) => void
-const cache = new Map<string, CanvasTexture>()
+const cache = new Map<string, Texture>()
 
 function tex(key: string, w: number, h: number, draw: Draw, opts: { data?: boolean; repeat?: boolean } = {}) {
   const hit = cache.get(key)
   if (hit) return hit
-  const c = document.createElement('canvas')
-  c.width = w
-  c.height = h
-  draw(c.getContext('2d')!, w, h)
+  const c = makeCanvas(w, h)
+  draw(c.getContext('2d') as G, w, h)
   const t = new CanvasTexture(c)
   t.colorSpace = opts.data ? NoColorSpace : SRGBColorSpace
   t.anisotropy = 8
@@ -35,13 +35,11 @@ const later = (fn: (deadline?: IdleDeadline) => void) => {
 function painted(key: string, w: number, h: number, make: () => Pixel) {
   const hit = cache.get(key)
   if (hit) return hit
-  const c = document.createElement('canvas')
-  c.width = w
-  c.height = h
+  const c = makeCanvas(w, h)
   const t = new CanvasTexture(c)
   t.colorSpace = SRGBColorSpace
   cache.set(key, t)
-  const g = c.getContext('2d')!
+  const g = c.getContext('2d') as G
   const img = g.createImageData(w, h)
   let pixel: Pixel | null = null
   let y = 0
@@ -185,108 +183,34 @@ export const wood = (key: string, light: [number, number, number], planks: numbe
     speckle(g, w, h, 9, 4000, ['rgba(40,20,8,0.2)'])
   }, { repeat: true })
 
-export const asphalt = () =>
-  tex('asphalt', 1024, 1024, (g, w, h) => {
-    g.fillStyle = '#3c3e43'
-    g.fillRect(0, 0, w, h)
-    mottle(g, w, h, 10, 90, ['95,96,102', '24,25,28'], [40, 170], 0.22)
-    speckle(g, w, h, 11, 42000, ['#2a2b2f', '#55575d', '#6b6c70', '#33343a'], 2.2)
-  }, { repeat: true })
+/* ---------- photographed surfaces ----------
+ * Real photographs (CC0, from Poly Haven and ambientCG; see docs/CREDITS.md), each about the size of
+ * one small image. They were evened out to the average colour of the painted versions they replace, so
+ * the tints the scenes put on them still hold. Each is blank for the moment it takes to arrive. */
+const loader = new TextureLoader()
+function photo(name: string) {
+  const hit = cache.get(name)
+  if (hit) return hit
+  const t = loader.load(`/textures/${name}.jpg`)
+  t.colorSpace = SRGBColorSpace
+  t.anisotropy = 8
+  t.wrapS = t.wrapT = RepeatWrapping
+  cache.set(name, t)
+  return t
+}
 
-export const concrete = () =>
-  tex('concrete', 512, 512, (g, w, h) => {
-    g.fillStyle = '#bcb5a9'
-    g.fillRect(0, 0, w, h)
-    mottle(g, w, h, 12, 70, ['225,218,205', '140,132,120'], [20, 90], 0.22)
-    speckle(g, w, h, 13, 9000, ['rgba(90,84,74,0.4)', 'rgba(255,250,240,0.4)'])
-    g.fillStyle = 'rgba(70,64,56,0.6)'
-    g.fillRect(0, 0, 4, h)
-    g.fillRect(0, 0, w, 4)
-  }, { repeat: true })
-
-/** Painted clapboards, drawn pale so each house can tint them. */
-export const siding = () =>
-  tex('siding', 512, 512, (g, w, h) => {
-    const rows = 8
-    const bh = h / rows
-    for (let i = 0; i < rows; i++) {
-      const grad = g.createLinearGradient(0, i * bh, 0, (i + 1) * bh)
-      grad.addColorStop(0, '#d8d8d8')
-      grad.addColorStop(0.12, '#ffffff')
-      grad.addColorStop(0.9, '#e9e9e9')
-      grad.addColorStop(0.93, '#9a9a9a')
-      grad.addColorStop(1, '#767676')
-      g.fillStyle = grad
-      g.fillRect(0, i * bh, w, bh)
-    }
-    speckle(g, w, h, 14, 3000, ['rgba(0,0,0,0.06)', 'rgba(255,255,255,0.3)'])
-  }, { repeat: true })
-
-export const shingles = () =>
-  tex('shingles', 512, 512, (g, w, h) => {
-    const r = rng(15)
-    const rows = 10
-    const rh = h / rows
-    g.fillStyle = '#8a8a8a'
-    g.fillRect(0, 0, w, h)
-    for (let i = 0; i < rows; i++) {
-      let x = -r() * 40
-      while (x < w) {
-        const sw = 34 + r() * 40
-        const k = 178 + r() * 70
-        g.fillStyle = `rgb(${k},${k},${k})`
-        g.fillRect(x, i * rh, sw - 2.5, rh - 2)
-        x += sw
-      }
-      const shade = g.createLinearGradient(0, i * rh, 0, i * rh + rh * 0.35)
-      shade.addColorStop(0, 'rgba(0,0,0,0.5)')
-      shade.addColorStop(1, 'rgba(0,0,0,0)')
-      g.fillStyle = shade
-      g.fillRect(0, i * rh, w, rh * 0.35)
-    }
-    speckle(g, w, h, 16, 9000, ['rgba(0,0,0,0.18)', 'rgba(255,255,255,0.18)'])
-  }, { repeat: true })
-
-export const brick = () =>
-  tex('brick', 512, 512, (g, w, h) => {
-    const r = rng(17)
-    g.fillStyle = '#bcae9c'
-    g.fillRect(0, 0, w, h)
-    const rows = 16
-    const bh = h / rows
-    for (let i = 0; i < rows; i++)
-      for (let x = (i % 2) * -32; x < w; x += 64) {
-        g.fillStyle = `hsl(${10 + r() * 12},${42 + r() * 14}%,${32 + r() * 14}%)`
-        g.fillRect(x + 3, i * bh + 3, 58, bh - 5)
-      }
-    speckle(g, w, h, 18, 8000, ['rgba(0,0,0,0.2)', 'rgba(255,230,210,0.2)'])
-  }, { repeat: true })
-
-export const lawn = () =>
-  tex('lawn', 1024, 1024, (g, w, h) => {
-    g.fillStyle = '#4c7a32'
-    g.fillRect(0, 0, w, h)
-    mottle(g, w, h, 19, 160, ['122,158,62', '38,72,26', '150,150,70'], [30, 150], 0.28)
-    const r = rng(20)
-    for (let i = 0; i < 22000; i++) {
-      const x = r() * w
-      const y = r() * h
-      g.strokeStyle = `hsl(${78 + r() * 34},${38 + r() * 22}%,${22 + r() * 28}%)`
-      g.lineWidth = 1.1
-      g.beginPath()
-      g.moveTo(x, y)
-      g.lineTo(x + (r() - 0.5) * 6, y - 3 - r() * 8)
-      g.stroke()
-    }
-  }, { repeat: true })
-
-export const plaster = () =>
-  tex('plaster', 512, 512, (g, w, h) => {
-    g.fillStyle = '#e8e8e8'
-    g.fillRect(0, 0, w, h)
-    mottle(g, w, h, 21, 220, ['255,255,255', '170,170,170'], [10, 60], 0.22)
-    speckle(g, w, h, 22, 5000, ['rgba(0,0,0,0.05)', 'rgba(255,255,255,0.25)'])
-  }, { repeat: true })
+/** Road surface: Poly Haven "Asphalt 02". */
+export const asphalt = () => photo('asphalt')
+/** Pavement slabs: Poly Haven "Concrete Pavement". */
+export const concrete = () => photo('concrete')
+/** Clapboards, made grey so each house can tint them: ambientCG "Wood Siding 005". */
+export const siding = () => photo('siding')
+/** Roof slates, made grey so each roof can tint them: Poly Haven "Roof Slates 02". */
+export const shingles = () => photo('shingles')
+/** Grass: Poly Haven "Leafy Grass". */
+export const lawn = () => photo('lawn')
+/** Stucco: Poly Haven "White Stucco". */
+export const plaster = () => photo('plaster')
 
 export const leaves = () =>
   tex('leaves', 256, 256, (g) => {
@@ -676,25 +600,8 @@ export const plaque = (city: string) =>
     g.fillText(city.toUpperCase(), w / 2, h / 2 + 3)
   })
 
-/** Warm limestone blocks, pale enough to be tinted. */
-export const stone = () =>
-  tex('stone', 512, 512, (g, w, h) => {
-    g.fillStyle = '#b9ac95'
-    g.fillRect(0, 0, w, h)
-    const r = rng(412)
-    const course = h / 6
-    for (let row = 0; row < 6; row++) {
-      for (let x = -(row % 2) * 60; x < w; ) {
-        const wide = 90 + r() * 90
-        const k = 0.9 + r() * 0.16
-        g.fillStyle = `rgb(${236 * k},${226 * k},${206 * k})`
-        g.fillRect(x + 3, row * course + 3, wide - 6, course - 6)
-        x += wide
-      }
-    }
-    mottle(g, w, h, 413, 260, ['255,250,238', '120,100,74'], [6, 40], 0.16)
-    speckle(g, w, h, 414, 5000, ['rgba(90,72,50,0.22)', 'rgba(255,250,236,0.35)'])
-  }, { repeat: true })
+/** Pale sandstone blocks, to be tinted: Poly Haven "Sandstone Blocks 05". */
+export const stone = () => photo('stone')
 
 /** The lettering down both sides of the delivery truck. */
 export const truckSide = () =>

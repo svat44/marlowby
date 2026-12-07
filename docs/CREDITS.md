@@ -1,6 +1,6 @@
 # 3D model credits
 
-Used on the `/journey` draft page. Title, creator, license and source were read from the information stored
+Filmed into the homepage story video (`public/media/story/`, made by `scripts/record-story.mjs`). Title, creator, license and source were read from the information stored
 inside each downloaded file. Copy these into the Works Cited for the BPA submission. The same list is shown
 on the page itself, under "3D credits".
 
@@ -57,9 +57,37 @@ outside the repository; `scripts/process-city-photos.mjs` makes the site's copie
 - `mercedes-benz_slk_55_amg.glb`: it carries the real Mercedes-Benz badge.
 - `370_jay_st._brooklyn_new_york.glb`: not needed, since the city model already covers the area.
 
-The street, houses, trees, ramp, pop-up clouds, packing, sample goods and the backup room are drawn in code.
+The shapes of the street, houses, trees, ramp, pop-up clouds, packing, sample goods and the backup room are drawn in code; the road, pavement, lawns, walls, stone and roofs wear the photographs listed below.
 
 In the opening city scene, the Manhattan model supplies only the plain building blocks. The brickwork, windows,
-rooms, shopfronts, rooftop details, street furniture, trees, steam, shadows, haze, sun rays and mountains are
-all drawn by our own code, with no photos or downloaded textures. The mountains are invented for the picture:
-Lower Manhattan has none, and the page makes no claim that it does.
+rooms, shopfronts, rooftop details, street furniture, trees, steam, shadows, haze and sun rays are drawn by our
+own code. The ground under the city is a real aerial photograph (below), so the land, the water and the view
+out to the horizon are the real place. The invented mountains that used to stand on the horizon are gone.
+
+# Photograph and texture credits
+
+Filmed into the homepage story video. Shown on the page under "3D credits".
+
+| File | Source | License | What we changed |
+|---|---|---|---|
+| `public/models/nyc-aerial.jpg`, `public/models/nyc-aerial-wide.webp` | USGS [National Map](https://www.usgs.gov/programs/national-geospatial-program/national-map) orthoimagery, `USGSImageryOnly` map service, Lower Manhattan, Brooklyn and the harbor | Public domain (U.S. government work) | Cropped and lined up with the city model's street plan; a land and water mask added to the wide picture; darkened and warmed in the scene for evening |
+| `public/models/flight-ground.jpg` | USGS National Map orthoimagery, northern New Jersey | Public domain (U.S. government work) | Cropped; shown darkened and blue-tinted through gaps in the clouds |
+| `public/textures/asphalt.jpg` | [Asphalt 02](https://polyhaven.com/a/asphalt_02), Poly Haven | CC0 | Colour evened out to match the scene; 1024px |
+| `public/textures/concrete.jpg` | [Concrete Pavement](https://polyhaven.com/a/concrete_pavement), Poly Haven | CC0 | Colour evened out; 512px |
+| `public/textures/lawn.jpg` | [Leafy Grass](https://polyhaven.com/a/leafy_grass), Poly Haven | CC0 | Colour evened out; 1024px |
+| `public/textures/plaster.jpg` | [White Stucco](https://polyhaven.com/a/white_stucco), Poly Haven | CC0 | Colour evened out; 512px |
+| `public/textures/shingles.jpg` | [Roof Slates 02](https://polyhaven.com/a/roof_slates_02), Poly Haven | CC0 | Made grey so each roof can be tinted; 512px |
+| `public/textures/stone.jpg` | [Sandstone Blocks 05](https://polyhaven.com/a/sandstone_blocks_05), Poly Haven | CC0 | Colour evened out; 512px |
+| `public/textures/siding.jpg` | [Wood Siding 005](https://ambientcg.com/view?id=WoodSiding005), ambientCG | CC0 | Made grey so each house can be tinted; 512px |
+
+The aerial pictures were downloaded and lined up by a one-off script; to redo them, export the same areas from
+the USGS map service and match the plan's water edges to the photograph's.
+
+# Map data credits
+
+The U.S. map on the Featured cities page (`src/components/page/RouteMap.tsx`) draws real state boundaries
+rather than a hand-traced outline. The page credits it under the map.
+
+| Data | Source | License | What we changed |
+|---|---|---|---|
+| Lower 48 state boundaries | [us-atlas](https://github.com/topojson/us-atlas) `states-10m.json`, made from the U.S. Census Bureau's [cartographic boundary files](https://www.census.gov/geographies/mapping-files/time-series/geo/carto-boundary-file.html) | Census data: public domain (U.S. government work). us-atlas package: ISC | Alaska, Hawaii and the territories left out; drawn with [d3-geo](https://github.com/d3/d3-geo) (ISC) in an Albers projection, in the site's colours |

@@ -1,11 +1,11 @@
 ---
 name: Marlowby
-description: A monthly box from a different U.S. city, staged as one object on a deep teal stage.
+description: A monthly box from a different U.S. city, staged on a warm ink ground with cream, kraft and coral.
 colors:
-  ground: "#0e4a47"
-  ground-deep: "#0a3634"
-  ground-raised: "#135955"
-  ink: "#142221"
+  ground: "#17130f"
+  ground-deep: "#0f0c09"
+  ground-raised: "#231d17"
+  ink: "#1b1612"
   cream: "#f3e9d7"
   cream-muted: "#d8ccb7"
   coral: "#e8664e"
@@ -21,12 +21,12 @@ colors:
   cream-hairline-foot: "rgb(243 233 215 / 0.16)"
   cream-wash-hover: "rgb(243 233 215 / 0.22)"
   cream-ring: "rgb(243 233 215 / 0.45)"
-  ink-fold: "rgb(20 34 33 / 0.18)"
-  ink-shadow: "rgb(20 34 33 / 0.28)"
-  ink-ring: "rgb(20 34 33 / 0.4)"
+  ink-fold: "rgb(27 22 18 / 0.18)"
+  ink-shadow: "rgb(27 22 18 / 0.28)"
+  ink-ring: "rgb(27 22 18 / 0.4)"
   ground-shadow: "rgb(0 0 0 / 0.55)"
   hero-veil: "rgb(0 0 0 / 0.6)"
-  ground-deep-nav: "rgb(10 54 52 / 0.96)"
+  ground-deep-nav: "rgb(15 12 9 / 0.96)"
 typography:
   display:
     fontFamily: "Charger Pro Extended, Arial Black, system-ui, sans-serif"
@@ -152,6 +152,12 @@ components:
     textColor: "{colors.ink}"
     padding: "clamp(5rem, 3rem + 9vw, 11rem) clamp(1rem, 0.4rem + 3vw, 3rem)"
 ---
+
+> **Superseded in parts (2026-12-04).** The colour values above now match `src/styles/tokens.css`. The prose below still
+> describes the first draft: a deep teal ground, pill buttons, a serif voice, monospace data, outlined ghost buttons and a
+> coral "How it works" band. All of that is retired. The live rules are `src/styles/tokens.css` and
+> `docs/DESIGN_RULES.md`; where this file disagrees with them, they win. Read "teal" below as the warm ink ground.
+
 > Note: the current visual rules are in docs/DESIGN_RULES.md (flat, rectangular, Literata headings). Where this file differs, DESIGN_RULES.md wins.
 
 # Design System: Marlowby

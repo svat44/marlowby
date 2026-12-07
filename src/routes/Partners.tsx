@@ -12,7 +12,7 @@ const CRITERIA = [
     title: 'They live there, and so does the work',
     body: 'Owned by people in the featured city, and the thing in the box is made, grown or roasted there. A chain with a store downtown doesn’t count.',
   },
-  { title: 'We pay them properly', body: 'Wholesale prices they set, paid on time.' },
+  { title: 'We’ll pay them properly', body: 'The plan: wholesale prices they set, paid on time. No partnerships exist yet.' },
 ]
 
 // Cities in the order they first appear in PARTNERS
@@ -24,8 +24,8 @@ export default function Partners() {
   return (
     <div className="page partners">
       <PageHeader
-        title="The makers behind every box"
-        lede="Each box is filled by the small businesses that make its city what it is."
+        title="The kind of makers who would fill a box"
+        lede="Example profiles of the small businesses we want in each city’s box. None of them are real partners yet."
         note={PARTNERS_NOTE}
       />
 
@@ -38,7 +38,7 @@ export default function Partners() {
 
       <section className="page__section" aria-labelledby="partners-profiles">
         <h2 id="partners-profiles" className="page__h2">
-          Who fills a box
+          Example makers, city by city
         </h2>
         {CITIES.map((city) => (
           <div key={city} className="partners__city">
@@ -70,7 +70,7 @@ export default function Partners() {
             See plans <ArrowRight />
           </Link>
           <Link to="/cities" className="btn btn--ink">
-            Featured cities
+            Sample cities
           </Link>
         </div>
       </div>

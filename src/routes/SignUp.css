@@ -312,12 +312,12 @@
 .signup .signup__outline:hover,
 .signup .signup__outline:active {
   color: var(--ink);
-  background-color: transparent;
-  box-shadow: inset 0 0 0 1px var(--ink);
+  background-color: rgb(var(--ink-rgb) / 0.08);
+  box-shadow: none;
 }
 
 .signup .signup__outline:hover {
-  background-color: rgb(var(--ink-rgb) / 0.06);
+  background-color: rgb(var(--ink-rgb) / 0.14);
 }
 
 .signup__text-btn {

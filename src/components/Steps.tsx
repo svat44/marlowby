@@ -16,7 +16,7 @@ export default function Steps() {
           How it works
         </h2>
         <Link to="/boxes" className="btn steps__archive">
-          View previous city boxes <ArrowRight />
+          See the sample boxes <ArrowRight />
         </Link>
       </div>
       <ol className="steps__list">

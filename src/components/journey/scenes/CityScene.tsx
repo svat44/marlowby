@@ -5,13 +5,13 @@ import { useGLTF, useTexture } from '@react-three/drei'
 import {
   AdditiveBlending, BoxGeometry, BufferAttribute, BufferGeometry, Color, CylinderGeometry, DoubleSide, Float32BufferAttribute,
   InstancedMesh, Matrix4, Mesh, MeshBasicMaterial, MeshStandardMaterial, PlaneGeometry, Points, PointsMaterial, Quaternion,
-  SphereGeometry, Sprite, SpriteMaterial, Vector3, type Group, type Material, type Texture,
+  SphereGeometry, Sprite, SRGBColorSpace, SpriteMaterial, Vector3, type Group, type Material, type Texture,
 } from 'three'
 import city from '../data/city-meta.json'
+import { CITY_SUN } from './sun'
 import { dressRoofs, readRoofs } from '../lib/city/detail'
 import { buildingMaterial } from '../lib/city/facade'
 import { AIR_GLSL, buildCityField, cityAir, HAZE_FOG, shadeLighting, underCitySky } from '../lib/city/field'
-import { mountains } from '../lib/city/mountains'
 import { pieces } from '../lib/model'
 import { NOISE_GLSL } from '../lib/sky'
 import { puff, softDot } from '../lib/textures'
@@ -26,11 +26,15 @@ import { foliage, type Clump } from '../parts/foliage'
  */
 const BUILDINGS = '/models/nyc-lower-manhattan.glb'
 const PLAN = '/models/nyc-plan.webp'
+/** USGS aerial photographs (public domain), lined up with the street plan: the plan's own patch, and the city around it. */
+const AERIAL = '/models/nyc-aerial.jpg'
+const AERIAL_WIDE = '/models/nyc-aerial-wide.webp'
+/** The ground runs this far each way, and the wide photograph covers all of it. */
+const GROUND = 1300
 const HATCHBACK = '/models/car-hatchback.glb'
 const TAXI = '/models/car-taxi.glb'
 
-/** Where the low sun sits, so the water can throw it back. Matches the sky. */
-export const CITY_SUN: [number, number, number] = [-0.52, 0.1, 0.85]
+export { CITY_SUN }
 
 const SIDE = new Vector3(AVENUE_DIR.z, 0, -AVENUE_DIR.x)
 /** A point `along` the avenue and `across` it (positive is the left of the way we fly). */
@@ -40,12 +44,14 @@ const HEADING = Math.atan2(AVENUE_DIR.x, AVENUE_DIR.z)
 
 /* ---------- surfaces ---------- */
 
-/** Land, glowing streets and rippled water, all read from the street plan. */
-function groundMaterial(plan: Texture) {
+/** The real city from the air, with the streets lit and the water rippling, read from the street plan. */
+function groundMaterial(plan: Texture, aerial: Texture, wide: Texture) {
   const material = new MeshStandardMaterial({ roughness: 0.9, metalness: 0 })
   const time = { value: 0 }
   material.onBeforeCompile = (shader) => {
     shader.uniforms.plan = { value: plan }
+    shader.uniforms.aerial = { value: aerial }
+    shader.uniforms.wide = { value: wide }
     shader.uniforms.time = time
     shader.uniforms.span = { value: [city.size[0], city.size[1]] }
     shader.uniforms.sunWay = { value: new Vector3(...CITY_SUN).normalize() }
@@ -54,7 +60,7 @@ function groundMaterial(plan: Texture) {
       'varying vec3 vW;\n' +
       shader.vertexShader.replace('#include <worldpos_vertex>', '#include <worldpos_vertex>\n vW = (modelMatrix * vec4(transformed, 1.0)).xyz;')
     shader.fragmentShader =
-      `uniform sampler2D plan;\nuniform float time;\nuniform vec2 span;\nuniform vec3 sunWay;\n#define vAir vW\nvarying vec3 vW;\n${NOISE_GLSL}\n${AIR_GLSL}\n` +
+      `uniform sampler2D plan;\nuniform sampler2D aerial;\nuniform sampler2D wide;\nuniform float time;\nuniform vec2 span;\nuniform vec3 sunWay;\n#define vAir vW\nvarying vec3 vW;\n${NOISE_GLSL}\n${AIR_GLSL}\n` +
       shader.fragmentShader
         .replace('#include <lights_fragment_end>', shadeLighting('vW', 'vec3(0.0, 0.3, 0.0)'))
         .replace('#include <fog_fragment>', HAZE_FOG)
@@ -63,17 +69,21 @@ function groundMaterial(plan: Texture) {
           `#include <color_fragment>
            vec2 at = vW.xz / span + 0.5;
            vec4 map = texture2D(plan, clamp(at, 0.001, 0.999));
-           float dry = smoothstep(0.35, 0.65, map.g);
-           float street = map.r * dry;
+           // the wide photograph carries its own land mask in its alpha
+           vec4 around = texture2D(wide, vW.xz / ${GROUND.toFixed(1)} + 0.5);
+           vec2 edge = min(at, 1.0 - at);
+           float inside = smoothstep(0.0, 0.025, min(edge.x, edge.y));
+           vec3 photo = mix(around.rgb, texture2D(aerial, clamp(at, 0.001, 0.999)).rgb, inside);
+           float dry = mix(smoothstep(0.3, 0.7, around.a), smoothstep(0.35, 0.65, map.g), inside);
+           float street = map.r * dry * inside;
            float fine = clamp(1.4 - length(fwidth(vW.xz)) * 5.0, 0.0, 1.0);
-           float lots = mHash(floor(vW.xz * 2.6));
-           vec3 ground = mix(vec3(0.075, 0.062, 0.052), vec3(0.135, 0.11, 0.09), mix(0.5, lots, fine));
-           ground = mix(ground, vec3(0.045, 0.075, 0.032), step(0.72, mNoise(vW.xz * 0.34)) * (1.0 - street));
-           ground = mix(ground, vec3(0.03, 0.031, 0.038), smoothstep(0.12, 0.7, street));
+           // photographed at midday: tone it down, so the evening light does the lighting
+           vec3 ground = photo * vec3(0.78, 0.74, 0.7);
+           ground = mix(ground, ground * 0.55, smoothstep(0.12, 0.7, street) * 0.6);
            float swell = mNoise(vW.xz * 0.12 + time * 0.03);
            vec3 sea = mix(vec3(0.006, 0.026, 0.045), vec3(0.018, 0.05, 0.068), swell);
            // a pale line where the water meets the sea walls
-           float shore = smoothstep(0.08, 0.35, map.g) * (1.0 - dry);
+           float shore = smoothstep(0.08, 0.35, map.g) * (1.0 - dry) * inside;
            sea = mix(sea, vec3(0.1, 0.13, 0.14), shore * 0.7);
            diffuseColor.rgb = mix(sea, ground, dry);`,
         )
@@ -425,12 +435,15 @@ function Birds() {
 
 export function CityScene() {
   const { scene } = useGLTF(BUILDINGS)
-  const plan = useTexture(PLAN)
+  const [plan, aerial, wide] = useTexture([PLAN, AERIAL, AERIAL_WIDE])
 
   const built = useMemo(() => {
-    plan.flipY = false
-    plan.anisotropy = 8
-    plan.needsUpdate = true
+    for (const map of [plan, aerial, wide]) {
+      map.flipY = false
+      map.anisotropy = 8
+      map.needsUpdate = true
+    }
+    aerial.colorSpace = wide.colorSpace = SRGBColorSpace
     const stone = buildingMaterial()
     const model = scene.clone()
     // the sun's shadows, then the rims, ledges and water tanks, all read from the roofs
@@ -460,8 +473,8 @@ export function CityScene() {
       new BufferGeometry().setAttribute('position', new Float32BufferAttribute(beacons, 3)),
       new PointsMaterial({ map: softDot(), color: new Color(5, 0.6, 0.3), size: 0.36, transparent: true, depthWrite: false, blending: AdditiveBlending }),
     )
-    return { model, red, roofline, hills: mountains(), ground: groundMaterial(plan), plane: new PlaneGeometry(1300, 1300) }
-  }, [scene, plan])
+    return { model, red, roofline, ground: groundMaterial(plan, aerial, wide), plane: new PlaneGeometry(GROUND, GROUND) }
+  }, [scene, plan, aerial, wide])
 
   useFrame(({ clock }) => {
     if (stage.set !== 0) return
@@ -477,7 +490,6 @@ export function CityScene() {
       {built.roofline.map((mesh) => (
         <primitive key={mesh.uuid} object={mesh} />
       ))}
-      <primitive object={built.hills} />
       <Avenue />
       <Steam />
       <Cars />
@@ -490,4 +502,4 @@ export function CityScene() {
 useGLTF.preload(BUILDINGS)
 useGLTF.preload(HATCHBACK)
 useGLTF.preload(TAXI)
-useTexture.preload(PLAN)
+useTexture.preload([PLAN, AERIAL, AERIAL_WIDE])

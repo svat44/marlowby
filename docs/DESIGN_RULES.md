@@ -26,7 +26,7 @@ NEW tokens:
 ## Rules
 
 1. Delete every `background-image: var(--gloss...)`, every `backdrop-filter` and `-webkit-backdrop-filter`, and every use of `--edge-light`, `--glass-*`, `--shadow-1`, `--shadow-2`. Do not leave empty declarations.
-2. Controls floating over 3D or video (play/skip buttons, city buttons, caption boxes, rail labels, credits box, the scrolled nav bar): `background-color: var(--surface-float); box-shadow: var(--elev-1);`. For outlined variants, use `box-shadow: inset 0 0 0 1px var(--outline), var(--elev-1);`. On hover, add the state layer with `background-image: linear-gradient(var(--state-hover), var(--state-hover));` (a flat tint, not a sheen).
+2. Controls floating over 3D or video (play/skip buttons, city buttons, caption boxes, rail labels, credits box, the scrolled nav bar): `background-color: var(--surface-float); box-shadow: var(--elev-1);`. No outlines on these. On hover, add the state layer with `background-image: linear-gradient(var(--state-hover), var(--state-hover));` (a flat tint, not a sheen).
 3. Filled buttons (coral, cream): solid color, NO shadow at rest (Material filled buttons are flat). Hover: the existing hover color, or the state layer. Press: `--state-press`.
 4. No hover lift. Remove `transform: translateY(...)` on hover. Press may keep `transform: scale(0.98)`.
 5. Cards on flat backgrounds: solid color, `box-shadow: var(--elev-1)`, no gradient. Cards that are not clickable get no hover change.
@@ -35,6 +35,7 @@ NEW tokens:
 8. Text-shadow is allowed only on text that sits directly on a moving 3D scene or video, for legibility.
 9. Transitions: 0.2s `var(--ease-standard)` on background-color, box-shadow, color.
 10. Keep accessibility: focus styles, aria attributes, reduced-motion rules, 44px touch targets.
+11. No outlined buttons, tabs, tags or chips, and no coloured edge on a card (team decision 2026-12-04). Quiet buttons are filled instead: `--ground-raised` on ink, `rgb(var(--ink-rgb) / 0.08)` on cream, kraft or coral, with the state layer on hover. The selected button in a group turns solid cream with ink text. Form fields keep their visible edge for accessibility, and the shipping labels on Plans keep their printed ink border.
 
 ## Type
 

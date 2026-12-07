@@ -115,17 +115,24 @@
   font-size: var(--step--1);
 }
 
+.label__why {
+  margin: 0;
+  padding-top: 0.6rem;
+  border-top: 1px solid var(--rule-on-light);
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.label__demo {
+  margin: 0;
+  font-size: var(--step--1);
+  color: var(--ink-muted);
+}
+
 .label__foot {
   display: grid;
   gap: 0.9rem;
   margin-top: 0.25rem;
-}
-
-.label__barcode {
-  display: block;
-  width: 100%;
-  height: 2.25rem;
-  fill: var(--ink);
 }
 
 .label__cta {
@@ -137,13 +144,12 @@
 }
 
 .label__choose {
-  background-color: transparent;
+  background-color: rgb(var(--ink-rgb) / 0.08);
   color: var(--ink);
-  box-shadow: inset 0 0 0 1px var(--ink);
 }
 
 .label__choose:hover {
-  background-color: var(--state-hover-on-light);
+  background-color: rgb(var(--ink-rgb) / 0.14);
 }
 
 .label__cta:focus-visible {

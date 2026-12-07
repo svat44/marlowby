@@ -9,6 +9,8 @@ export type Plan = {
   blurb: string
   includes: string[]
   bestValue?: boolean
+  /** Why this plan is the recommendation: the difference, not just the badge. */
+  why?: string
 }
 
 export const PLANS: Plan[] = [
@@ -26,6 +28,7 @@ export const PLANS: Plan[] = [
     blurb: 'The full city box, with the people behind it.',
     includes: ['5 to 6 local goods', 'A cultural experience, like a recipe, playlist or walking map', 'Stories from the makers', 'Free shipping in the U.S.'],
     bestValue: true,
+    why: 'Why it’s the best value: for $16 more than Taster it adds two or more goods, a cultural experience and the makers’ stories.',
   },
   {
     id: 'resident',

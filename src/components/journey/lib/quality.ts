@@ -30,7 +30,7 @@ const LEVELS: Record<Level, Quality> = {
 
 function gpuName() {
   try {
-    const gl = document.createElement('canvas').getContext('webgl')
+    const gl = new OffscreenCanvas(1, 1).getContext('webgl')
     const info = gl?.getExtension('WEBGL_debug_renderer_info')
     const name = info ? String(gl!.getParameter(info.UNMASKED_RENDERER_WEBGL)) : ''
     gl?.getExtension('WEBGL_lose_context')?.loseContext()
@@ -41,6 +41,8 @@ function gpuName() {
 }
 
 function pick(): Level {
+  // the background thread that draws the homepage's room is told the page's level (see setLevel)
+  if (typeof document === 'undefined') return 'medium'
   const asked = new URLSearchParams(window.location.search).get('quality')
   if (asked === 'low' || asked === 'medium' || asked === 'high') return asked
   const touch = window.matchMedia('(pointer: coarse)').matches
@@ -57,6 +59,11 @@ function pick(): Level {
 
 /** Chosen once per visit, before any scene is built. */
 export const quality: Quality = { ...LEVELS[pick()] }
+
+/** Sets the level by hand: the homepage's room thread uses the one the page picked. */
+export function setLevel(level: Level) {
+  Object.assign(quality, LEVELS[level])
+}
 
 /** One step lighter, for when the frame rate keeps falling short. Returns false at the lightest level. */
 export function lighter(): Quality | null {

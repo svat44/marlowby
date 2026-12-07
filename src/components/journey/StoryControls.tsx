@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { useMotionValueEvent, useTransform, motion, type MotionValue } from 'motion/react'
-import { CHAPTERS, PLAY_SECONDS, storyAt, storyTime } from './story'
+import { CHAPTERS } from './story'
 
 const chapterAt = (p: number) => CHAPTERS.reduce((found, c, i) => (p >= c.from ? i : found), 0)
 
@@ -29,16 +29,10 @@ export function Rail({ p, onJump }: { p: MotionValue<number>; onJump: (at: numbe
 }
 
 /**
- * Scrolls the page through the story at a steady, filmed pace, so it can be presented hands-free.
+ * Scrolls the page through the whole story in `seconds`, at an even pace, so it can be presented hands-free.
  * Any scroll, touch, click or key press hands control straight back.
  */
-export function usePlayStory(
-  section: { current: HTMLElement | null },
-  /** Progress through the 3D story, 0 to 1. */
-  p: MotionValue<number>,
-  /** The real footage that opens the section: its share of the scroll, and how long Play spends on it. */
-  lead = { share: 0, seconds: 0 },
-) {
+export function usePlayStory(section: { current: HTMLElement | null }, seconds: number) {
   const [playing, setPlaying] = useState(false)
   const frame = useRef(0)
 
@@ -47,27 +41,23 @@ export function usePlayStory(
     setPlaying(false)
   }, [])
 
-  const play = useCallback(
-    (fromStart: boolean) => {
-      const el = section.current!
-      // negative time is the footage lead-in; from 0 on, the story's own timing takes over
-      let time = fromStart || p.get() <= 0 ? -lead.seconds : storyTime(p.get())
-      let before = performance.now()
-      const at = (t: number) =>
-        t < 0 ? lead.share * (1 + t / lead.seconds) : lead.share + (1 - lead.share) * storyAt(t)
-      const tick = (now: number) => {
-        time += Math.min((now - before) / 1000, 0.1)
-        before = now
-        window.scrollTo({ top: el.offsetTop + (el.offsetHeight - window.innerHeight) * at(time), behavior: 'instant' })
-        if (time < PLAY_SECONDS) frame.current = requestAnimationFrame(tick)
-        else setPlaying(false)
-      }
-      cancelAnimationFrame(frame.current)
-      setPlaying(true)
-      frame.current = requestAnimationFrame(tick)
-    },
-    [section, p, lead.share, lead.seconds],
-  )
+  const play = useCallback(() => {
+    const el = section.current!
+    const span = el.offsetHeight - window.innerHeight
+    const from = Math.min(Math.max((window.scrollY - el.offsetTop) / span, 0), 1)
+    // from the top it takes the full time; from part way, only what is left of it
+    const length = seconds * (1 - from) * 1000
+    const begun = performance.now()
+    const tick = (now: number) => {
+      const t = Math.min((now - begun) / length, 1)
+      window.scrollTo({ top: el.offsetTop + span * (from + (1 - from) * t), behavior: 'instant' })
+      if (t < 1) frame.current = requestAnimationFrame(tick)
+      else setPlaying(false)
+    }
+    cancelAnimationFrame(frame.current)
+    setPlaying(true)
+    frame.current = requestAnimationFrame(tick)
+  }, [section, seconds])
 
   useEffect(() => {
     if (!playing) return

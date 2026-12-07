@@ -1,6 +1,7 @@
 import { useEffect, useMemo } from 'react'
 import { quality } from './quality'
 import { useFrame, useThree } from '@react-three/fiber'
+import { stage } from './active'
 import { HalfFloatType, Vector2, Vector3, WebGLRenderTarget } from 'three'
 import { EffectComposer } from 'three/examples/jsm/postprocessing/EffectComposer.js'
 import { RenderPass } from 'three/examples/jsm/postprocessing/RenderPass.js'
@@ -185,6 +186,8 @@ export function Effects({ glow, rush, veil, sun, level }: Props) {
   useEffect(() => () => fx.composer.dispose(), [fx])
 
   useFrame(({ clock }) => {
+    // wait for the shaders, instead of freezing the page until they are done
+    if (stage.compiling) return
     fx.bloom.strength = glow.current.strength
     fx.bloom.radius = glow.current.radius
     fx.bloom.threshold = glow.current.threshold

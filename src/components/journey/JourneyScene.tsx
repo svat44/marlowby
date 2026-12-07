@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { lazy, useEffect, useMemo, useRef, useState } from 'react'
 import { Canvas, useFrame, useThree } from '@react-three/fiber'
 import { PerformanceMonitor } from '@react-three/drei'
 import { motionValue, type MotionValue } from 'motion/react'
@@ -12,6 +12,7 @@ import { T } from './data'
 import { Effects, type Glow, type Sunbeams, type Veil } from './lib/Effects'
 import { stage as onScreen } from './lib/active'
 import { lighter, quality } from './lib/quality'
+import { env } from './lib/env'
 import { cloudPop } from './lib/cloudPop'
 import { cityStream } from './lib/stream'
 import { softDot } from './lib/textures'
@@ -20,10 +21,17 @@ import { seg, v, type V3 } from './lib/util'
 import { Carton } from './parts/Carton'
 import { AVENUE_DIR, cityShot, flightShot, LANE, streetShot, truckDoors, truckX } from './path'
 import { CITY_LIGHT } from './lib/city/field'
-import { CITY_SUN, CityScene } from './scenes/CityScene'
-import { FlightScene } from './scenes/FlightScene'
 import { BOX_X, lampOn, RoomScene, TABLE_TOP } from './scenes/RoomScene'
-import { StreetScene } from './scenes/StreetScene'
+import { CITY_SUN } from './scenes/sun'
+
+/*
+ * The city, the flight and the street are only ever filmed: the homepage plays them as a video. So they load
+ * only for the recorder, and the homepage's live 3D builds just the room with the sample boxes. Building the
+ * city there would hold up the page for seconds while the visitor is scrolling the video.
+ */
+const CityScene = lazy(() => import('./scenes/CityScene').then((m) => ({ default: m.CityScene })))
+const FlightScene = lazy(() => import('./scenes/FlightScene').then((m) => ({ default: m.FlightScene })))
+const StreetScene = lazy(() => import('./scenes/StreetScene').then((m) => ({ default: m.StreetScene })))
 
 /* DRAFT. The downloaded models, and what was changed in each, are listed in docs/CREDITS.md. */
 
@@ -57,7 +65,7 @@ const LOOKS: Look[] = [
   { fog: ['#0d0c0f', 0], sun: ['#ffd3a6', 1.35, [-0.55, 0.72, 0.48]], hemi: ['#d3d9ff', '#4a2e1c', 1.25], environment: 0.62, exposure: 1.06, glow: { strength: 0.3, radius: 0.6, threshold: 1.04, shadows: [0.93, 0.98, 1.07], lights: [1.07, 1.0, 0.91], streak: 0.1 }, shadow: 6 },
 ]
 
-type StageProps = {
+export type StageProps = {
   progress: MotionValue<number>
   picked: number | null
   focus: { current: number | null }
@@ -65,6 +73,11 @@ type StageProps = {
   onReady: () => void
   /** The quality level in use; effects are rebuilt when it drops. */
   level?: string
+  /**
+   * Set by the homepage when it hands over from the recorded video: seconds the room's lights have been coming up
+   * in the video at that moment, so the live scene picks up exactly there. Read once, then cleared.
+   */
+  arrival?: { current: number | null }
 }
 
 /**
@@ -75,9 +88,13 @@ type StageProps = {
 function warmUp(gl: WebGLRenderer, scene: Scene, camera: Camera) {
   const buffer = new WebGLRenderTarget(4, 4)
   gl.setRenderTarget(buffer)
+  onScreen.compiling = true
   const compiled = gl.compileAsync(scene, camera).catch(() => undefined)
   gl.setRenderTarget(null)
-  compiled.then(() => buffer.dispose())
+  compiled.then(() => {
+    buffer.dispose()
+    onScreen.compiling = false
+  })
   const queue: Texture[] = []
   const sent = new Set<Texture>()
   scene.traverse((o) => {
@@ -96,7 +113,7 @@ function warmUp(gl: WebGLRenderer, scene: Scene, camera: Camera) {
 /** Up to 1 between `a` and `b`, holds until `c`, and back down by `d`. */
 const swell = (p: number, a: number, b: number, c: number, d: number) => seg(p, a, b) * (1 - seg(p, c, d))
 
-function Stage({ progress, picked, focus, onPick, onReady, level = quality.level }: StageProps) {
+export function Stage({ progress, picked, focus, onPick, onReady, arrival, whole = false, level = quality.level }: StageProps & { whole?: boolean }) {
   const gl = useThree((s) => s.gl)
   const sets = [useRef<Group>(null), useRef<Group>(null), useRef<Group>(null), useRef<Group>(null)]
   /** The box open on the table, if any. */
@@ -105,7 +122,7 @@ function Stage({ progress, picked, focus, onPick, onReady, level = quality.level
     opened.current = picked
   }, [picked])
   const hover = useRef<number | null>(null)
-  const calm = useMemo(() => window.matchMedia('(prefers-reduced-motion: reduce)').matches, [])
+  const calm = env.calm
   const dome = useRef<Mesh>(null)
   const hero = useRef<Group>(null)
   const lastSet = useRef(-1)
@@ -118,25 +135,24 @@ function Stage({ progress, picked, focus, onPick, onReady, level = quality.level
   const sunbeams = useRef<Sunbeams>({ x: 0.5, y: 0.5, amount: 0 })
   /** Seconds since the first picture, for the opening move. */
   const since = useRef(0)
+  const readied = useRef(false)
   /** Seconds since walking into the room, for the lights coming up. */
   const arrived = useRef(0)
   const mouse = useRef({ x: 0, y: 0 })
   const sway = useRef({ x: 0, y: 0 })
-  const stream = useMemo(cityStream, [])
-  const clouds = useMemo(cloudPop, [])
+  // the city's light pouring into the box, and the clouds popping up: only in the filmed part
+  const stream = useMemo(() => (whole ? cityStream() : null), [whole])
+  const clouds = useMemo(() => (whole ? cloudPop() : null), [whole])
   const glint = useRef<Mesh>(null)
   const mouth = useMemo(() => new Vector3(), [])
 
   // the camera leans a little toward the pointer, so the scenes feel like places you can peer into
   useEffect(() => {
     if (calm) return
-    const move = (e: PointerEvent) => {
-      if (e.pointerType !== 'mouse') return
-      mouse.current.x = (e.clientX / window.innerWidth) * 2 - 1
-      mouse.current.y = (e.clientY / window.innerHeight) * 2 - 1
-    }
-    window.addEventListener('pointermove', move, { passive: true })
-    return () => window.removeEventListener('pointermove', move)
+    return env.onMouse((x, y) => {
+      mouse.current.x = x
+      mouse.current.y = y
+    })
   }, [calm])
   const lastP = useRef(progress.get())
   /**
@@ -153,13 +169,14 @@ function Stage({ progress, picked, focus, onPick, onReady, level = quality.level
   const tilt = useMemo(() => new Euler(), [])
 
   const assets = useMemo(() => {
-    const skies = SKIES.map(skyMaterial)
-    const reflections = SKIES.map((s) => skyReflections(gl, s))
+    // with only the room to show, the three outdoor skies and their reflections are not needed
+    const skies = whole ? SKIES.map(skyMaterial) : [skyMaterial(SKIES[0])]
     const pmrem = new PMREMGenerator(gl)
     const room = pmrem.fromScene(new RoomEnvironment(), 0.04).texture
     pmrem.dispose()
-    return { skies, reflections: [...reflections, room], dome: new SphereGeometry(600, 48, 32) }
-  }, [gl])
+    const reflections = whole ? [...SKIES.map((s) => skyReflections(gl, s)), room] : [room, room, room, room]
+    return { skies, reflections, dome: new SphereGeometry(600, 48, 32) }
+  }, [gl, whole])
 
   // The same few lights serve every scene, so nothing has to be rebuilt between them.
   const lights = useMemo(() => {
@@ -211,7 +228,16 @@ function Stage({ progress, picked, focus, onPick, onReady, level = quality.level
     else if (p > T.insideAt + 0.014) arrived.current += Math.min(dt, 0.1)
     // the first picture fades up while the camera eases forward
     since.current += Math.min(dt, 0.05)
-    if (since.current > 0.2 && since.current - Math.min(dt, 0.05) <= 0.2) onReady()
+    if (!readied.current && since.current > 0.2) {
+      readied.current = true
+      onReady()
+    }
+    // taking over from the video: match its lights, and skip the fade up from dark
+    if (arrival && arrival.current !== null) {
+      arrived.current = arrival.current
+      since.current = Math.max(since.current, 4)
+      arrival.current = null
+    }
     // quick scrolling smears the edges of the frame, the way a moving camera would
     const pace = Math.abs(p - lastP.current) / Math.max(dt, 1 / 120)
     lastP.current = p
@@ -268,7 +294,7 @@ function Stage({ progress, picked, focus, onPick, onReady, level = quality.level
       // only the street and the room cast shadows, and they are redrawn on a budget (below)
       gl.shadowMap.autoUpdate = false
       gl.shadowMap.needsUpdate = true
-      if (set < 3) dome.current!.material = assets.skies[set]
+      if (set < 3) dome.current!.material = assets.skies[Math.min(set, assets.skies.length - 1)]
     }
 
     // each chapter is shot through its own lens, opened up on tall screens to keep the sides in view
@@ -430,11 +456,11 @@ function Stage({ progress, picked, focus, onPick, onReady, level = quality.level
     // "all of this in one box": the city's light streams out of the skyline and into it
     const pour = set === 0 ? swell(p, T.droneEnd + 0.03, T.droneEnd + 0.072, T.explainEnd - 0.062, T.explainEnd - 0.036) : 0
     mouth.set(x, y + 1.2, z)
-    stream.update(pour, mouth, clock.elapsedTime, camera)
+    stream?.update(pour, mouth, clock.elapsedTime, camera)
     if (glint.current) (glint.current.material as MeshBasicMaterial).opacity = pour * (0.75 + Math.sin(clock.elapsedTime * 7) * 0.08)
     if (set === 0) lights.lamps[0].intensity = 55 * show + 25 * pour
     // billows pop up until they fill the frame, then part to show the sky ahead
-    clouds.update(p, clock.elapsedTime, camera as PerspectiveCamera)
+    clouds?.update(p, clock.elapsedTime, camera as PerspectiveCamera)
   })
 
   return (
@@ -446,23 +472,23 @@ function Stage({ progress, picked, focus, onPick, onReady, level = quality.level
       ))}
       <mesh ref={dome} geometry={assets.dome} material={assets.skies[0]} renderOrder={-1} frustumCulled={false} />
       <group ref={sets[0]}>
-        <CityScene />
+        {whole && <CityScene />}
       </group>
       <group ref={hero} visible={false}>
-        <Carton centred />
+        {whole && <Carton centred />}
         {/* the glow of everything going in through the top */}
         <mesh ref={glint} position={[0, 0.57, 0]} rotation={[-Math.PI / 2, 0, 0]}>
           <planeGeometry args={[2.1, 3]} />
           <meshBasicMaterial map={softDot()} color="#ffc468" transparent opacity={0} depthWrite={false} blending={AdditiveBlending} />
         </mesh>
       </group>
-      <primitive object={stream.object} />
-      <primitive object={clouds.object} />
+      {stream && <primitive object={stream.object} />}
+      {clouds && <primitive object={clouds.object} />}
       <group ref={sets[1]}>
-        <FlightScene progress={shown} />
+        {whole && <FlightScene progress={shown} />}
       </group>
       <group ref={sets[2]}>
-        <StreetScene progress={shown} />
+        {whole && <StreetScene progress={shown} />}
       </group>
       <group ref={sets[3]}>
         <RoomScene
@@ -500,7 +526,33 @@ function useFonts() {
   return ready
 }
 
-export default function JourneyCanvas(props: StageProps) {
+/** What the story recorder (src/dev/StoryRecorder.tsx) can do with the scene: step the clock, and read the picture. */
+export type RecordHandle = {
+  /** Draw one frame at `time` seconds on the scene's own clock. */
+  step: (time: number) => void
+  canvas: HTMLCanvasElement
+}
+
+/** The recorder draws at twice the video's size and scales down, for clean edges (supersampling). */
+const RECORD_SHARPNESS = 2
+
+/** Hands the recorder a way to step frames by hand. */
+function Recording({ onHandle }: { onHandle: (h: RecordHandle) => void }) {
+  const advance = useThree((s) => s.advance)
+  const gl = useThree((s) => s.gl)
+  useEffect(() => onHandle({ step: (time) => advance(time), canvas: gl.domElement }), [advance, gl, onHandle])
+  return null
+}
+
+/**
+ * The live 3D story. The homepage no longer shows it: it plays a video recorded from it (scripts/record-story.mjs).
+ * With `record`, frames are drawn only when the recorder asks, at full quality and a fixed sharpness.
+ */
+export default function JourneyCanvas({
+  record,
+  active = true,
+  ...props
+}: StageProps & { record?: (h: RecordHandle) => void; /** False to stop drawing while it isn't needed. */ active?: boolean }) {
   const ready = useFonts()
   const [sharpness, setSharpness] = useState(quality.dpr)
   const [level, setLevel] = useState(quality.level)
@@ -529,15 +581,15 @@ export default function JourneyCanvas(props: StageProps) {
   return (
     <div ref={host} className="journey__canvas">
       <Canvas
-        dpr={Math.min(window.devicePixelRatio, sharpness)}
-        frameloop={onPage ? 'always' : 'never'}
+        dpr={record ? RECORD_SHARPNESS : Math.min(window.devicePixelRatio, sharpness)}
+        frameloop={record || !onPage || !active ? 'never' : 'always'}
         shadows={quality.shadows ? { type: quality.level === 'high' ? PCFSoftShadowMap : PCFShadowMap } : false}
-        gl={{ antialias: false, powerPreference: 'high-performance', toneMapping: ACESFilmicToneMapping }}
+        gl={{ antialias: false, powerPreference: 'high-performance', toneMapping: ACESFilmicToneMapping, preserveDrawingBuffer: !!record }}
         camera={{ position: [-83.3, 1.5, -66.8], fov: 48, near: 0.05, far: 1500 }}
         aria-hidden="true"
       >
-        <PerformanceMonitor bounds={() => [45, 58]} flipflops={4} onDecline={decline} />
-        <Stage {...props} level={level} />
+        {record ? <Recording onHandle={record} /> : <PerformanceMonitor bounds={() => [45, 58]} flipflops={4} onDecline={decline} />}
+        <Stage {...props} whole={!!record} level={level} />
       </Canvas>
     </div>
   )

@@ -44,7 +44,7 @@ function Card({ box, i }: { box: PastBox; i: number }) {
 
 export default function PastBoxes() {
   useEffect(() => {
-    document.title = 'Previous city boxes · Marlowby'
+    document.title = 'Sample city boxes · Marlowby'
     window.scrollTo(0, 0)
     return () => {
       document.title = 'Marlowby: Explore Your City, One Box at a Time'
@@ -55,9 +55,9 @@ export default function PastBoxes() {
     <section className="past" aria-labelledby="past-title">
       <header className="past__head">
         <h1 id="past-title" className="past__title">
-          Previous city boxes
+          Sample city boxes
         </h1>
-        <p className="past__lede">Where the box has been so far, one city a month.</p>
+        <p className="past__lede">Box concepts for six sample cities, to show what a month could hold. None of these have shipped.</p>
         <p className="past__note">These six are samples. The contents describe the kind of thing each box would hold.</p>
       </header>
 
