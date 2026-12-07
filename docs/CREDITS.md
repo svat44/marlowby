@@ -91,3 +91,12 @@ rather than a hand-traced outline. The page credits it under the map.
 | Data | Source | License | What we changed |
 |---|---|---|---|
 | Lower 48 state boundaries | [us-atlas](https://github.com/topojson/us-atlas) `states-10m.json`, made from the U.S. Census Bureau's [cartographic boundary files](https://www.census.gov/geographies/mapping-files/time-series/geo/carto-boundary-file.html) | Census data: public domain (U.S. government work). us-atlas package: ISC | Alaska, Hawaii and the territories left out; drawn with [d3-geo](https://github.com/d3/d3-geo) (ISC) in an Albers projection, in the site's colours |
+
+# Footage
+
+| File in `public/media/` | What it is | Source and permission | What we changed |
+|---|---|---|---|
+| `nyc-hero.mp4`, `nyc-hero.webm`, `nyc-poster.jpg`, `nyc-scrub.mp4`, `nyc-scrub-small.mp4`, `nyc-play.mp4`, `nyc-play-small.mp4` | Drone footage over New York City, the homepage opening | Supplied by the team and used with the owner's permission. **Still to fill in before submission: the owner's name, where it came from and the permission on record.** | Cut to 12 s and re-encoded at smaller sizes; `nyc-play*` is smoothed from 25 to 50 frames a second (`scripts/encode-play.mjs`) so it does not step when played slowly |
+| `intro-plate-wide.webp`, `intro-plate-tall.webp` | A single frame of the recorded 3D city at evening, used as the sunset the footage fades into | Made from `public/media/story/` (the 3D models credited above) | One frame taken out and compressed |
+
+| `public/media/about-plane.webp` | A frame of our recorded 3D story video (the plane and the box on its parachute), made from the models credited above | CC BY 4.0 / CC BY-SA 4.0 as listed for the airplane and carton models | Single frame, resized to 1280px wide; used in the about tour |

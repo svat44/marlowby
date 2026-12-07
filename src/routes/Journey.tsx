@@ -1,13 +1,17 @@
-import { Fragment, useCallback, useEffect, useRef, useState } from 'react'
+import { Fragment, Suspense, lazy, useCallback, useEffect, useRef, useState } from 'react'
 import { motion, useMotionValue, useMotionValueEvent, useReducedMotion, useScroll, useSpring, useTransform, type MotionValue } from 'motion/react'
 import { Link } from 'react-router-dom'
 import { CITIES, T } from '../components/journey/data'
 import { Rail, usePlayStory } from '../components/journey/StoryControls'
-import { Footage } from '../components/journey/Footage'
+import { Intro } from '../components/journey/Intro'
+import { SEQ, introOfStory, storyOfIntro } from '../components/journey/introTimeline'
 import { StoryVideo } from '../components/journey/StoryVideo'
 import { LiveRoom } from '../components/journey/LiveRoom'
 import { FILMED_SECONDS, storyAtVideo, storyTime, videoAtStory } from '../components/journey/story'
 import '../components/journey/Journey.css'
+
+/** The about tour that follows the opening carries the map and the sample plans: its own chunk, loaded while the footage plays. */
+const AboutTour = lazy(() => import('../components/journey/AboutTour'))
 
 /**
  * Start the live 3D room once the page has loaded. It is built and drawn in a background thread
@@ -40,8 +44,6 @@ const PROMISE = 'A different U.S. city, delivered every month.'
 
 /** Where each tagline over the story shows, as story positions [from, to]. */
 const CAPTIONS = {
-  imagine: [0.098, 0.19],
-  marlowby: [0.196, 0.29],
   air: [T.explainEnd + 0.03, T.drop + 0.052],
   road: [T.planeEnd + 0.036, T.driveEnd - 0.012],
   door: [T.driveEnd + 0.008, T.landAt + 0.026],
@@ -95,17 +97,35 @@ function scrollAtVideo(v: number) {
   return scroll[i] + (scroll[i + 1] - scroll[i]) * (at - i)
 }
 
-/** The section's scroll, in screen heights: the opening footage, then the story, longer by the taglines' extra time. */
-const FOOTAGE_SCREENS = 0.3
-const STORY_SCREENS = 2.7 * pacing.stretch
-/** Share of the scroll given to the real footage before the 3D journey starts. */
-const INTRO = FOOTAGE_SCREENS / (FOOTAGE_SCREENS + STORY_SCREENS)
+/**
+ * The recorded story picks up here (a share of the video): the clouds have closed over the 3D city and the plane
+ * is about to come out of them. The 3D city flyover before it is not used; the real footage and the box stand in for it.
+ */
+const VIDEO_FROM = 0.37
+/** Share of the recorded story's scroll that comes before that point, so the story's own scroll starts after it. */
+const SCROLL_FROM = scrollAtVideo(VIDEO_FROM)
+
+/**
+ * The section's scroll, in screen heights: the opening (footage, box, zoom) that scroll pushes along, a stretch where
+ * the black gives way to the clouds, then the story, longer by the taglines' extra time.
+ */
+const INTRO_SCREENS = Math.round((SEQ.total / 10.5) * 10) / 10 // about ten seconds of the opening to a screen of scroll
+const WAKE_SCREENS = 0.4
+const STORY_SCREENS = 2.7 * pacing.stretch * (1 - SCROLL_FROM)
+const SCROLL_SCREENS = INTRO_SCREENS + WAKE_SCREENS + STORY_SCREENS
+/** Shares (0 to 1) of the section's scroll where the opening ends and where the black has cleared. */
+const INTRO = INTRO_SCREENS / SCROLL_SCREENS
+const WAKE = (INTRO_SCREENS + WAKE_SCREENS) / SCROLL_SCREENS
 /** Height of the section: the scroll, plus the screen it is seen through. */
-const SECTION_HEIGHT = `${Math.round((1 + FOOTAGE_SCREENS + STORY_SCREENS) * 100)}vh`
+const SECTION_HEIGHT = `${Math.round((1 + SCROLL_SCREENS) * 100)}vh`
 /** "Play the story" runs the whole thing in this many seconds. */
 const PLAY_SECONDS = 3
-/** Scroll position (0 to 1 down the section) for a point in the 3D story. */
-const toScroll = (story: number) => INTRO + (1 - INTRO) * scrollAtVideo(videoAtStory(story))
+/** Scroll position (0 to 1 down the section) for a point in the story. */
+const toScroll = (story: number) => {
+  if (story < T.explainEnd) return INTRO * introOfStory(story)
+  const along = (scrollAtVideo(videoAtStory(story)) - SCROLL_FROM) / (1 - SCROLL_FROM)
+  return WAKE + (1 - WAKE) * Math.max(along, 0)
+}
 
 /** A caption tied to a stretch of the scroll. Its words animate in each time it arrives. */
 function Beat({ p, from, to, ready = true, className = '', children }: { p: MotionValue<number>; from: number; to: number; ready?: boolean; className?: string; children: React.ReactNode }) {
@@ -166,14 +186,22 @@ export default function Journey() {
   // glides after the scroll, and settles all the way so it never snaps the last little bit
   const spring = useSpring(scrollYProgress, { stiffness: 90, damping: 24, mass: 0.5, restDelta: 0.00005, restSpeed: 0.0005 })
   const still = useMotionValue(0.93)
-  // the real footage plays out over the first stretch; the recorded story gets the rest, a frame per step of scroll
-  const intro = useTransform(spring, (s) => s / INTRO)
-  const film = useTransform(spring, (s) => videoAtScroll((s - INTRO) / (1 - INTRO)))
+  // the opening runs on its own clock, and scrolling through its stretch pushes it along (components/journey/Intro.tsx)
+  const playhead = useMotionValue(0)
+  /** The about tour's pause button holds the opening's clock. */
+  const hold = useMotionValue(false)
+  const introScroll = useTransform(spring, (s) => Math.min(s / INTRO, 1))
+  // the story's clouds wait until the opening has played to its end (scroll can only hurry it, see Intro.tsx)
+  const wake = useTransform([spring, playhead], ([sp, h]: number[]) => (h < 1 ? 0 : Math.min(Math.max((sp - INTRO) / (WAKE - INTRO), 0), 1)))
+  // the recorded story gets the rest of the scroll, a frame per step of it
+  const film = useTransform(spring, (s) => (s <= WAKE ? VIDEO_FROM : videoAtScroll(SCROLL_FROM + ((s - WAKE) / (1 - WAKE)) * (1 - SCROLL_FROM))))
   const end = useMotionValue(1)
   const share = reduced ? end : film
-  // where the story is, for the captions, the chapter rail and the boxes at the end
+  // where the story is, for the captions and the boxes at the end
   const story = useTransform(film, storyAtVideo)
   const p = reduced ? still : story
+  // and the chapter rail, which counts the opening as the story's first two chapters
+  const rail = useTransform([playhead, story], ([h, s]: number[]) => (h < 1 ? storyOfIntro(h) : s))
   // the live room is parked just before the boxes, so it is ready to take over from the video there
   const roomP = useTransform(p, (x) => Math.max(x, T.chooseAt - 0.03))
   const [choosing, setChoosing] = useState(!!reduced)
@@ -253,8 +281,8 @@ export default function Journey() {
   }
 
   const city = picked === null ? null : CITIES[picked]
-  // widescreen bars slide in for the story and away again when it is the visitor's turn
-  const bars = useTransform(p, [0.015, 0.06, T.chooseAt - 0.07, T.chooseAt - 0.025], [0, 1, 1, 0])
+  // widescreen bars slide in as the black clears for the plane and away again when it is the visitor's turn
+  const bars = useTransform([wake, p], ([w, x]: number[]) => Math.min(w, 1 - Math.min(Math.max((x - (T.chooseAt - 0.07)) / 0.045, 0), 1)))
 
   return (
     <section ref={ref} className={`journey${reduced ? ' journey--still' : ''}${choosing ? ' journey--choosing' : ''}`} style={reduced ? undefined : { height: SECTION_HEIGHT }} aria-label="How a city gets to your door">
@@ -280,22 +308,28 @@ export default function Journey() {
 
         {!reduced && (
           <>
-            <Footage intro={intro} />
             <motion.div className="journey__bar journey__bar--top" style={{ scaleY: bars }} aria-hidden="true" />
             <motion.div className="journey__bar journey__bar--bottom" style={{ scaleY: bars }} aria-hidden="true" />
-            <Beat p={p} from={-0.02} to={0.062} className="journey__beat--top journey__beat--opening">
+            <Intro playhead={playhead} scroll={introScroll} wake={wake} hold={hold} />
+            {load3d && (
+              <Suspense fallback={null}>
+                <AboutTour playhead={playhead} wake={wake} hold={hold} />
+              </Suspense>
+            )}
+            {/* the opening's words follow its playhead, not the story */}
+            <Beat p={playhead} from={-0.02} to={SEQ.absorbFrom * 0.36} className="journey__beat--top journey__beat--opening">
               <div>
                 <p className="journey__chapter">{SLOGAN}</p>
                 <h1 className="journey__title"><Words text={PROMISE} after={900} /></h1>
               </div>
             </Beat>
-            <Beat p={p} from={-0.02} to={0.045} className="journey__beat--low">
+            <Beat p={playhead} from={-0.02} to={SEQ.absorbFrom * 0.3} className="journey__beat--low">
               <p className="journey__cue">Local goods and a cultural experience, from one city’s small businesses</p>
             </Beat>
-            <Beat p={p} from={CAPTIONS.imagine[0]} to={CAPTIONS.imagine[1]} className="journey__beat--top">
+            <Beat p={playhead} from={SEQ.fadeFrom} to={SEQ.panFrom} className="journey__beat--top">
               <h2 className="journey__title"><Words text="Imagine all of this in one box." /></h2>
             </Beat>
-            <Beat p={p} from={CAPTIONS.marlowby[0]} to={CAPTIONS.marlowby[1]} className="journey__beat--left">
+            <Beat p={playhead} from={SEQ.panFrom - 0.02} to={SEQ.zoomFrom + (SEQ.splashFrom - SEQ.zoomFrom) * 0.3} className="journey__beat--top">
               <div className="journey__panel">
                 <h2><Words text="That’s Marlowby." /></h2>
                 <p>A subscription box that brings you a different U.S. city every month.</p>
@@ -377,7 +411,7 @@ export default function Journey() {
 
         {!reduced && (
           <>
-            <Rail p={p} onJump={jump} />
+            <Rail p={rail} onJump={jump} />
             <div className="journey__transport">
               {!choosing && (
                 <>
