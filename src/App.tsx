@@ -1,5 +1,5 @@
 import { lazy, Suspense } from 'react'
-import { Navigate, Route, Routes } from 'react-router-dom'
+import { Route, Routes } from 'react-router-dom'
 import { MotionConfig } from 'motion/react'
 import Nav from './components/Nav'
 import Footer from './components/Footer'
@@ -13,6 +13,11 @@ import Cities from './routes/Cities'
 import Partners from './routes/Partners'
 import About from './routes/About'
 import SignUp from './routes/SignUp'
+import Experience from './routes/Experience'
+import Credits from './routes/Credits'
+
+// Keep the existing cinematic story available without loading its 3D engine on every visit.
+const Journey = lazy(() => import('./routes/Journey'))
 
 /** Development only: draws the box pictures (see src/dev/BoxStudio.tsx). Left out of the built site. */
 const BoxStudio = import.meta.env.DEV ? lazy(() => import('./dev/BoxStudio')) : null
@@ -28,7 +33,9 @@ export default function App() {
       <main id="main" tabIndex={-1}>
         <Routes>
           <Route path="/" element={<Home />} />
-          <Route path="/journey" element={<Navigate to="/" replace />} />
+          <Route path="/journey" element={<Suspense fallback={<p className="page" role="status">Loading the Journey…</p>}><Journey /></Suspense>} />
+          <Route path="/experience" element={<Experience />} />
+          <Route path="/credits" element={<Credits />} />
           <Route path="/boxes" element={<PastBoxes />} />
           <Route path="/how-it-works" element={<HowItWorks />} />
           <Route path="/plans" element={<Plans />} />

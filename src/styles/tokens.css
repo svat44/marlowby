@@ -1,4 +1,13 @@
 :root {
+  /* Current user-approved mockups take precedence over the earlier team theme. */
+  --editorial-paper: #f7eee1;
+  --editorial-ink: #11110e;
+  --editorial-night: #12100e;
+  --editorial-red: #e73e18;
+  --editorial-blue: #193de4;
+  --editorial-rule: rgb(17 17 14 / .55);
+  --editorial-serif: 'Bodoni Moda Variable', Georgia, serif;
+  --editorial-sans: 'Manrope', sans-serif;
   /* Palette: warm ink, cream, kraft and coral (team decision 2026-12-03; the teal is retired).
      Ratios are WCAG contrast, computed from these hex values. */
   --ground: #17130f; /* warm ink: the page ground. Cream on it 15.4:1 */

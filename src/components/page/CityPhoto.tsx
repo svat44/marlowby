@@ -10,6 +10,7 @@ type Props = {
   /** CSS sizes for the browser's pick among the 480, 960 and 1600px files */
   sizes?: string
   className?: string
+  loading?: 'lazy' | 'eager'
 }
 
 /**
@@ -17,7 +18,7 @@ type Props = {
  * pointer and motion allowed the picture shifts up to 6px with the pointer. The credit is always shown, as the
  * photos' licenses ask.
  */
-export function CityPhoto({ photo, sizes = '(max-width: 860px) 100vw, 90vw', className }: Props) {
+export function CityPhoto({ photo, sizes = '(max-width: 860px) 100vw, 90vw', className, loading = 'eager' }: Props) {
   const reduce = useReducedMotion()
   const frame = useRef<HTMLDivElement>(null)
   const fine = useMemo(() => window.matchMedia('(hover: hover) and (pointer: fine)').matches, [])
@@ -62,11 +63,14 @@ export function CityPhoto({ photo, sizes = '(max-width: 860px) 100vw, 90vw', cla
             srcSet={`${src(480)} 480w, ${src(960)} 960w, ${src(1600)} 1600w`}
             sizes={sizes}
             alt={photo.alt}
+            width={1600}
+            height={1067}
+            loading={loading}
             decoding="async"
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            transition={{ duration: 0.6, ease: EASE_OUT }}
+            transition={{ duration: reduce ? 0 : 0.6, ease: EASE_OUT }}
           />
         </AnimatePresence>
       </div>

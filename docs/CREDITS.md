@@ -1,3 +1,20 @@
+# Interactive design additions (December 2026)
+
+- Latest matched carton: `public/media/editorial/box-pair-v2.webp`, generated with the built-in OpenAI image tool. Base and lid are display crops from one transparent sheet, so perspective and footprint match.
+- City-specific goods: `public/media/products/{city}-{1–4}.webp`, 24 individual 627px transparent cutouts from six generated sheets. Concept packaging and maps are illustrative, not actual inventory or navigation resources. Exact prompts and original paths: `ARTWORK_PROMPTS.md`.
+- Higher-resolution photo variants: `*-hd.webp`, 3200px wide for Boston, Chicago, New Orleans, Seattle and Santa Fe; 2000px for Austin, limited by its source. Chicago now uses Matthew T Rader's dusk photograph below. Resized/converted without enlargement.
+
+- `public/media/unboxing/{coffee,cup,map}.webp`: generated with OpenAI image generation for this Marlowby concept. Prompts requested isolated, transparent product illustrations: Chicago coffee packaging, a cream/cobalt ceramic cup, and a folded Chicago map. These represent fictional sample goods, not actual inventory or partnerships. Converted to 600 × 600 WebP with transparent padding. AI-assisted implementation: OpenAI Codex.
+- `public/media/editorial/{box,lid}.webp`: OpenAI-generated red-orange Marlowby carton and separate lid. The lid was generated using the approved homepage concept as a reference. Converted to transparent WebP. The original wooden box remains on older routes; the new main screens use this red carton.
+- The new screens reuse the Wikimedia city photographs credited below. Public credits are available at `/credits`.
+- Animation engine: [Anime.js](https://github.com/juliangarnier/anime), version 4.2.2, MIT license. Existing Motion remains in use for photo and content transitions.
+- Design reference: [VoltAgent awesome-design-md](https://github.com/VoltAgent/awesome-design-md), Clay reference, MIT license. A copy and license are in `docs/design-references/`.
+- [React Bits Magnet](https://github.com/DavidHDev/react-bits/blob/c58b18c20c0ef0e22a22b01fec3ae2ff59f5d5e3/src/ts-default/Animations/Magnet/Magnet.tsx), David Haz: actual source used for magnetic CTA buttons. License: MIT + Commons Clause, preserved in `docs/licenses/ReactBits-LICENSE.md`.
+- [Watermelon Carousel Slider](https://github.com/WatermelonCorp/watermelon-platform/blob/db38cb4f26e41202c5785cc06961ea1e0ab5892c/src/data/contents/animated-components/carousel-slider/original.tsx): MIT source adapted into the city carousel. Drag rotation, threshold handling and spring motion informed the adaptation. A continuous repeated track now replaces independent enter/exit slides. License retained in `docs/licenses/Watermelon-LICENSE.txt`.
+- Type: Bodoni Moda (SIL OFL, `docs/licenses/Bodoni-Moda-OFL.txt`) and Manrope (SIL OFL, `public/fonts/Manrope-OFL.txt`).
+- Visual/motion references: [MANA](https://en.manayerbamate.com/), [Messenger / Abeto](https://messenger.abeto.co/), [Corn Revolution / Resn](https://cornrevolution.resn.global/). No site artwork or proprietary source copied.
+- [Kokonut UI](https://kokonutui.com/) was reviewed as an interaction reference. [Apache ECharts](https://echarts.apache.org/) was reviewed for future data views; neither has a copied/bundled component here.
+
 # 3D model credits
 
 Filmed into the homepage story video (`public/media/story/`, made by `scripts/record-story.mjs`). Title, creator, license and source were read from the information stored
@@ -25,9 +42,7 @@ The airplane, truck, wooden box, carton and hatchback files are compressed for t
 
 # City photo credits
 
-From Wikimedia Commons, one per sample city. License and author were read from each file's Commons page. Not on the site yet; when
-they are, the same list goes on the credits page. The 1920px downloads are kept in `assets-src/city-photos/`,
-outside the repository; `scripts/process-city-photos.mjs` makes the site's copies.
+From Wikimedia Commons, one per sample city. License and author were read from each file's Commons page and are shown beside the main photographs and on `/credits`. Original downloads are retained in `assets-src/city-photos/`, outside the repository. `scripts/process-city-photos.mjs` makes the smaller variants; `scripts/upgrade-editorial-media.mjs` prepares the newer high-resolution copies.
 
 - [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/) and [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/)
   ask for credit and a note of what changed, and a changed copy has to be shared under the same license.
@@ -36,7 +51,7 @@ outside the repository; `scripts/process-city-photos.mjs` makes the site's copie
 |---|---|---|---|---|
 | `boston-*.webp` | [Newbury Street Boston May 2018](https://commons.wikimedia.org/wiki/File:Newbury_Street_Boston_May_2018.jpg) | King of Hearts | CC BY-SA 4.0 | Resized to 480, 960 and 1600px wide; converted to WebP |
 | `new-orleans-*.webp` | [Burgundy St, French Quarter, New Orleans, USA](https://commons.wikimedia.org/wiki/File:Burgundy_St,_French_Quarter,_New_Orleans,_USA2.jpg) | Diego Delso | CC BY-SA 3.0 | Resized to 480, 960 and 1600px wide; converted to WebP |
-| `chicago-*.webp` | [Chicago River bridges](https://commons.wikimedia.org/wiki/File:Chicago_River_bridges.jpg) | Daniel Schwen | CC BY-SA 4.0 | Resized to 480, 960 and 1600px wide; converted to WebP |
+| `chicago-*.webp` | [Chicago at Dusk](https://commons.wikimedia.org/wiki/File:Chicago_at_Dusk.jpg) | [Matthew T Rader](https://matthewtrader.com) | CC BY-SA 4.0 | Resized to 480, 960, 1600 and 3200px wide; converted to WebP |
 | `austin-*.webp` | [6th Street historic district Austin, Texas](https://commons.wikimedia.org/wiki/File:6th_Street_historic_district_Austin,_Texas.jpg) | Kenneth C. Zirkel | CC BY-SA 3.0 | Resized to 480, 960 and 1600px wide; converted to WebP |
 | `seattle-*.webp` | [Pike Place Market Seattle](https://commons.wikimedia.org/wiki/File:Pike_Place_Market_Seattle.jpg) | Daniel Schwen | CC BY-SA 4.0 | Resized to 480, 960 and 1600px wide; converted to WebP |
 | `santa-fe-*.webp` | [Santa Fe downtown](https://commons.wikimedia.org/wiki/File:Santa_Fe_downtown.jpg) | Daniel Schwen | CC BY-SA 4.0 | Resized to 480, 960 and 1600px wide; converted to WebP |

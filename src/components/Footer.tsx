@@ -12,9 +12,11 @@ export default function Footer() {
             <li><Link to="/plans">Plans</Link></li>
             <li><Link to="/cities">Cities</Link></li>
             <li><Link to="/boxes">Sample boxes</Link></li>
+            <li><Link to="/experience">Try the Unboxing</Link></li>
             <li><Link to="/partners">Partners</Link></li>
             <li><Link to="/about">About</Link></li>
             <li><Link to="/subscribe">Subscribe</Link></li>
+            <li><Link to="/credits">Credits</Link></li>
           </ul>
         </nav>
       </div>
