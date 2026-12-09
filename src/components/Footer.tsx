@@ -1,7 +1,6 @@
-import { Link } from 'react-router-dom';
-import './Footer.css';
-export default function Footer() {
-    return (<footer className="footer">
+import{Link}from'react-router-dom';
+import'./Footer.css';
+export default function Footer(){return<footer className="footer">
       <div className="footer__row">
         <p className="footer__line">Marlowby: Explore Your City, One Box at a Time</p>
         <nav aria-label="Footer">
@@ -18,7 +17,6 @@ export default function Footer() {
           </ul>
         </nav>
       </div>
-      <p className="footer__mark" aria-hidden="true">Marlowby</p>
+      <p className="footer__mark"aria-hidden="true">Marlowby</p>
       <p className="small-label footer__fine">© {new Date().getFullYear()} Marlowby</p>
-    </footer>);
-}
+    </footer>;}
