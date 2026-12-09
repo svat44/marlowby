@@ -1,0 +1,8 @@
+.credits__list { padding: 0; list-style: none; display: grid; grid-template-columns: 1fr 1fr; gap: 2rem 3rem; }
+.credits__list li { min-width: 0; }
+.credits__list h3 { font-size: var(--step-1); margin-bottom: .75rem; }
+.credits p { max-width: 65ch; color: var(--cream-muted); }
+.credits__references { display: grid; gap: 1rem; padding-left: 1.25rem; }
+.credits a:not(.btn) { text-decoration-thickness: 1px; }
+.credits a:not(.btn):hover { color: var(--coral); }
+@media (max-width: 700px) { .credits__list { grid-template-columns: 1fr; } }

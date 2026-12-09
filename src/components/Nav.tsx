@@ -2,71 +2,30 @@ import { useEffect, useRef, useState } from 'react'
 import { Link, NavLink, useLocation } from 'react-router-dom'
 import './Nav.css'
 
-const LINKS = [
-  { to: '/how-it-works', label: 'How it works' },
-  { to: '/plans', label: 'Plans' },
-  { to: '/cities', label: 'Cities' },
-  { to: '/partners', label: 'Partners' },
-  { to: '/about', label: 'About' },
-]
-
 export default function Nav() {
-  const [solid, setSolid] = useState(false)
-  const [open, setOpen] = useState(false)
-  const menuButton = useRef<HTMLButtonElement>(null)
   const { pathname } = useLocation()
-
+  const [open, setOpen] = useState(false)
+  const trigger = useRef<HTMLButtonElement>(null)
+  const paper = pathname === '/' || pathname === '/cities'
   useEffect(() => {
-    const onScroll = () => setSolid(window.scrollY > window.innerHeight * 0.85)
-    onScroll()
-    window.addEventListener('scroll', onScroll, { passive: true })
-    return () => window.removeEventListener('scroll', onScroll)
-  }, [pathname])
-
-  // the phone menu closes on every page change
+    document.documentElement.style.colorScheme = paper ? 'light' : 'dark'
+    document.querySelector('meta[name="theme-color"]')?.setAttribute('content', paper ? '#f7eee1' : '#12100e')
+  }, [paper])
   useEffect(() => setOpen(false), [pathname])
-
-  // Escape closes the menu and hands focus back to its button
   useEffect(() => {
     if (!open) return
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key !== 'Escape') return
-      setOpen(false)
-      menuButton.current?.focus()
-    }
-    window.addEventListener('keydown', onKey)
-    return () => window.removeEventListener('keydown', onKey)
+    const close = (event: KeyboardEvent) => { if (event.key === 'Escape') { setOpen(false); trigger.current?.focus() } }
+    window.addEventListener('keydown', close)
+    return () => window.removeEventListener('keydown', close)
   }, [open])
-
-  const home = pathname === '/'
-
-  return (
-    <header className={`nav${solid || !home || open ? ' nav--solid' : ''}${open ? ' nav--open' : ''}`}>
-      <Link to="/" className="nav__mark" aria-label="Marlowby home">
-        Marlowby
-      </Link>
-      <nav aria-label="Primary" id="nav-menu" className="nav__menu">
-        <ul className="nav__links">
-          {LINKS.map((l) => (
-            <li key={l.to}>
-              <NavLink to={l.to}>{l.label}</NavLink>
-            </li>
-          ))}
-        </ul>
-      </nav>
-      <button
-        ref={menuButton}
-        type="button"
-        className="nav__toggle"
-        aria-expanded={open}
-        aria-controls="nav-menu"
-        onClick={() => setOpen((o) => !o)}
-      >
-        {open ? 'Close' : 'Menu'}
-      </button>
-      <Link to="/subscribe" className="btn btn--primary nav__cta">
-        Subscribe
-      </Link>
-    </header>
-  )
+  return <header className={`editorial-nav ${paper ? 'editorial-nav--paper' : 'editorial-nav--dark'} ${open ? 'is-open' : ''}`}>
+    <Link to="/" className="editorial-nav__brand" aria-label="Marlowby home" translate="no">marlowby</Link>
+    <nav className="editorial-nav__links" aria-label="Primary" id="editorial-menu">
+      {pathname === '/' ? <a href="#inside-the-box" onClick={() => setOpen(false)}>The experience</a> : <NavLink to="/experience">The experience</NavLink>}
+      <NavLink to="/cities">Cities</NavLink>
+      <NavLink to="/plans" className="editorial-nav__plans">Plans</NavLink>
+    </nav>
+    <button className="editorial-nav__menu" type="button" ref={trigger} aria-expanded={open} aria-controls="editorial-menu" onClick={() => setOpen(!open)}>{open ? 'Close' : 'Menu'}</button>
+    <Link to="/subscribe" className="editorial-nav__start" aria-label="Start exploring"><span className="editorial-nav__start-label">Start exploring</span><span aria-hidden="true">↗</span></Link>
+  </header>
 }

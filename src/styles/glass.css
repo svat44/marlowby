@@ -1,0 +1,68 @@
+/* Apple HIG-inspired web materials; the cinematic content stays unfiltered. */
+:root {
+  --glass-light: rgb(247 238 225 / .82);
+  --glass-dark: rgb(18 16 14 / .86);
+  --glass-highlight: rgb(255 255 255 / .55);
+  --glass-shadow: 0 8px 32px rgb(18 16 14 / .12), inset 0 1px 0 var(--glass-highlight);
+  --glass-blur: blur(24px) saturate(1.25);
+  --surface-light: rgb(17 17 14 / .055);
+  --surface-dark: rgb(247 238 225 / .075);
+  --control-radius: 999px;
+}
+.editorial-nav {
+  top:10px; left:3vw; right:3vw; height:62px; padding:6px 10px 6px 24px;
+  gap:20px; border-radius:var(--control-radius); box-shadow:var(--glass-shadow);
+  -webkit-backdrop-filter:var(--glass-blur); backdrop-filter:var(--glass-blur);
+  background:var(--glass-light);
+}
+.editorial-nav--dark { background:var(--glass-dark); }
+.editorial-nav::after, .editorial-nav__links a::after { display:none; }
+.editorial-nav__brand { font-size:clamp(28px,2.6vw,40px); }
+.editorial-nav__links { gap:6px; font-size:14px; }
+.editorial-nav__links a { padding:0 20px; border-radius:var(--control-radius); transition:background-color .2s; }
+.editorial-nav__links a:hover, .editorial-nav__links a[aria-current=page] { background:var(--surface-light); }
+.editorial-nav--dark .editorial-nav__links a:hover, .editorial-nav--dark .editorial-nav__links a[aria-current=page] { background:var(--surface-dark); }
+.editorial-nav__start { border-radius:var(--control-radius); font-size:14px; min-height:46px; }
+.editorial-nav a:focus-visible, .editorial-nav button:focus-visible { outline:2px solid currentColor; outline-offset:3px; }
+.destination-picker > div { border:0; border-radius:var(--control-radius); padding:3px 14px 3px 18px; gap:16px; background:var(--glass-light); box-shadow:var(--glass-shadow); -webkit-backdrop-filter:var(--glass-blur); backdrop-filter:var(--glass-blur); }
+.destination-picker select { font-size:24px; min-width:130px; }
+.destination-picker button { border-radius:var(--control-radius); padding:0 10px; }
+.destination-picker button:hover { background:var(--surface-light); }
+.editorial-button, .voyage__bottom a { border-radius:var(--control-radius); }
+.experience-editorial__bottom { border:0; padding:10px 18px; border-radius:28px; background:var(--glass-dark); }
+.experience-editorial__tabs { gap:8px; }
+.experience-editorial__tabs button { border:0; padding:10px 14px; border-radius:var(--control-radius); }
+.experience-editorial__tabs button[aria-selected=true] { background:var(--surface-dark); }
+.city-discoveries, .experience-editorial__finale { border:0; }
+.city-discoveries details { border:0; margin-bottom:10px; padding:0 20px; border-radius:24px; background:var(--surface-dark); }
+.city-carousel__controls { border:0; }
+.city-carousel__arrows button { border:0; border-radius:var(--control-radius); background:var(--surface-light); }
+.city-carousel__destinations button { border:0; border-radius:var(--control-radius); padding-inline:16px; }
+.city-carousel__destinations button[aria-pressed=true] { background:var(--surface-light); }
+.city-editorial__inside li { border:0; border-radius:24px; padding-inline:20px; margin-bottom:10px; background:var(--surface-light); }
+.editorial-index i { display:none; }
+@media(max-width:760px) {
+  .editorial-nav { top:8px; left:12px; right:12px; height:54px; padding:4px 6px 4px 14px; gap:8px; }
+  .editorial-nav__brand { font-size:28px; }
+  .editorial-nav__start { font-size:11px; min-height:44px; padding-inline:12px; }
+  .editorial-nav__menu { padding:0 10px; border-radius:var(--control-radius); background:var(--surface-light); }
+  .editorial-nav--dark .editorial-nav__menu { background:var(--surface-dark); }
+  .editorial-nav__links { top:64px; left:0; right:0; padding:10px; border:0; border-radius:24px; background:var(--editorial-paper); box-shadow:var(--glass-shadow); }
+  .editorial-nav--dark .editorial-nav__links { background:var(--editorial-night); }
+  .editorial-nav.is-open .editorial-nav__links { align-items:stretch; gap:4px; }
+  .editorial-nav__links a { padding-inline:18px; }
+  .experience-editorial__bottom { padding:8px 12px; border-radius:24px; }
+  .experience-editorial__tabs { flex-basis:100%; flex-wrap:wrap; }
+  .experience-editorial__tabs button { flex:1 1 40%; padding:10px; min-height:44px; }
+  .destination-picker > div { gap:8px; padding-inline:12px; }
+  .destination-picker select { min-width:0; max-width:155px; font-size:22px; }
+}
+@media(max-width:360px) { .editorial-nav { left:8px; right:8px; gap:4px; padding-left:12px; } .editorial-nav__brand { font-size:25px; } .editorial-nav__menu { padding-inline:8px; } }
+@supports not (backdrop-filter:blur(1px)) { .editorial-nav, .destination-picker > div { background:var(--editorial-paper); } .editorial-nav--dark { background:var(--editorial-night); } }
+@media(prefers-reduced-transparency:reduce), (prefers-contrast:more) {
+  .editorial-nav, .destination-picker > div { -webkit-backdrop-filter:none; backdrop-filter:none; background:var(--editorial-paper); box-shadow:none; }
+  .editorial-nav--dark, .experience-editorial__bottom { background:var(--editorial-night); }
+  .editorial-nav { outline:1px solid currentColor; }
+  .experience-editorial__tabs button[aria-selected=true] { outline:2px solid currentColor; }
+}
+@media(prefers-reduced-motion:reduce) { .editorial-nav__links a { transition:none; } }

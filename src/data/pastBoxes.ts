@@ -59,7 +59,7 @@ export const PAST_BOXES: PastBox[] = [
     coords: '41.8781° N · 87.6298° W',
     accent: '#c94f37',
     items: ['Caramel and cheddar popcorn, shaken together in the bag', 'Italian beef seasoning for a slow Sunday roast', 'A screen print of the L tracks', 'A river walk map that tells you which bridges lift'],
-    photo: { file: 'chicago', alt: 'A red steel bridge over the Chicago River, with downtown towers behind it', author: 'Daniel Schwen', license: { name: 'CC BY-SA 4.0', url: 'https://creativecommons.org/licenses/by-sa/4.0/' }, source: 'https://commons.wikimedia.org/wiki/File:Chicago_River_bridges.jpg' },
+    photo: { file: 'chicago', alt: 'Chicago River at dusk, with illuminated glass towers and golden reflections on the water', author: 'Matthew T Rader', license: { name: 'CC BY-SA 4.0', url: 'https://creativecommons.org/licenses/by-sa/4.0/' }, source: 'https://commons.wikimedia.org/wiki/File:Chicago_at_Dusk.jpg' },
   },
   {
     no: 'No. 004',

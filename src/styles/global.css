@@ -8,7 +8,11 @@ html {
   color-scheme: dark;
   scrollbar-color: var(--kraft-side) var(--ground);
   -webkit-text-size-adjust: 100%;
+  scroll-padding-top: 6rem;
 }
+
+button, a { touch-action: manipulation; -webkit-tap-highlight-color: var(--state-press); }
+h1, h2, h3, [id] { scroll-margin-top: 6rem; }
 
 /* Lamp light: a faint warm pool that follows a fine pointer across the ink sections.
    PointerFx sets .has-lamp and the position; cream sheets and bands cover it, so it only shows on ink. */

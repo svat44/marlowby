@@ -72,9 +72,9 @@ export default function PastBoxes() {
           Get next month’s city <ArrowRight />
         </Link>
         {/* a full load so the browser jumps to the section, as the nav links do */}
-        <a href="/#how" className="btn btn--ghost">
+        <Link to="/how-it-works" className="btn btn--ghost">
           How it works
-        </a>
+        </Link>
       </div>
     </section>
   )
