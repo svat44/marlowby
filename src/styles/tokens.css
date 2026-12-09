@@ -1,5 +1,5 @@
 :root {
-  /* Current user-approved mockups take precedence over the earlier team theme. */
+ 
   --editorial-paper: #f7eee1;
   --editorial-ink: #11110e;
   --editorial-night: #12100e;
@@ -10,30 +10,30 @@
   --editorial-sans: 'Manrope', sans-serif;
   /* Palette: warm ink, cream, kraft and coral (team decision 2026-12-03; the teal is retired).
      Ratios are WCAG contrast, computed from these hex values. */
-  --ground: #17130f; /* warm ink: the page ground. Cream on it 15.4:1 */
-  --ground-deep: #0f0c09; /* pinned nav, footage veil. Cream on it 16.2:1 */
-  --ground-raised: #231d17; /* raised panels on ink. Cream on it 13.9:1 */
-  --ink: #1b1612; /* text on cream, kraft and coral. On cream 14.9:1, on coral 5.5:1, on kraft 5.8:1 */
-  --ink-muted: #5a4f45; /* secondary text on cream, 6.6:1 */
-  --cream: #f3e9d7;
-  --cream-muted: #d8ccb7; /* secondary text on ink, 11.7:1 */
-  --paper: #fbf6ec; /* form fields and sheets on cream */
-  --coral: #e8664e; /* actions and the city mark. On ink 5.7:1; on cream 2.7:1 (never text there) */
+  --ground: var(--editorial-night);
+  --ground-deep: var(--editorial-night);
+  --ground-raised: #231d17;
+  --ink: var(--editorial-ink);
+  --ink-muted: #5a4f45;
+  --cream: var(--editorial-paper);
+  --cream-muted: #d8ccb7;
+  --paper: var(--editorial-paper);
+  --coral: var(--editorial-red);
   --coral-hover: #f07a63;
-  --coral-ink: #b8432e; /* coral for text and outlines on cream, 4.5:1 */
-  --kraft: #b98a55; /* hand-over bands. On ink 6.0:1 */
+  --coral-ink: #b8432e;
+  --kraft: #b98a55;
   --kraft-side: #9c7040;
   --kraft-dark: #7d5730;
-  --gold: #e9c484; /* lamp light labels on ink, 11.2:1 */
+  --gold: #e9c484;
   --gold-bright: #ffd89a;
-  --night: #05080a; /* letterbox bars and the footage ground */
+  --night: #05080a;
 
-  /* Channels for translucent tints: use as rgb(var(--cream-rgb) / 0.16) */
-  --cream-rgb: 243 233 215;
-  --ink-rgb: 27 22 18;
+ 
+  --cream-rgb: 247 238 225;
+  --ink-rgb: 17 17 14;
   --scrim-rgb: 15 12 9;
   --kraft-rgb: 185 138 85;
-  --lamp: rgb(var(--kraft-rgb) / 0.08); /* the pointer's warm pool on ink sections; text contrast stays above 11:1 */
+  --lamp: rgb(var(--kraft-rgb) / 0.08);
 
   --rule-on-dark: rgb(var(--cream-rgb) / 0.16);
   --rule-on-light: rgb(var(--ink-rgb) / 0.18);
@@ -41,14 +41,14 @@
   --outline-ink: rgb(var(--ink-rgb) / 0.35);
   --state-hover-on-light: rgb(var(--ink-rgb) / 0.06);
 
-  /* Each city gets its own accent. New York uses coral. */
+ 
   --city-accent: var(--coral);
 
-  --font-display: 'Charger Pro Extended', 'Arial Black', system-ui, sans-serif;
-  --font-body: 'Trueno', system-ui, sans-serif;
-  --display-word-space: 0.24em; /* Charger's own space is only 0.11em */
-  --font-serif: 'Literata Variable', 'Literata', Georgia, serif;
-  --font-mono: 'DM Mono', ui-monospace, monospace; /* not for the interface: kept only for text drawn in the 3D scenes, if any */
+  --font-display: var(--editorial-serif);
+  --font-body: var(--editorial-sans);
+  --display-word-space: 0;
+  --font-serif: var(--editorial-serif);
+  --font-mono: 'DM Mono', ui-monospace, monospace;
 
   --step--1: clamp(0.83rem, 0.8rem + 0.15vw, 0.92rem);
   --step-0: clamp(1rem, 0.96rem + 0.2vw, 1.13rem);
@@ -63,18 +63,19 @@
 
   --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
 
-  /* Shape and finish: flat, Material-style */
+ 
   --radius: 4px;
   --radius-lg: 6px;
-  /* Headings: the team display face at its lightest weight, in sentence case (not the 900 uppercase of the first draft) */
+ 
   --font-heading: var(--font-display);
-  --heading-weight: 700;
+  --heading-weight: 600;
   --step-display: clamp(2.3rem, 1.5rem + 3.2vw, 4.25rem);
   --elev-1: 0 1px 2px rgb(0 0 0 / 0.3), 0 1px 3px 1px rgb(0 0 0 / 0.15);
   --elev-2: 0 1px 3px rgb(0 0 0 / 0.3), 0 4px 8px 3px rgb(0 0 0 / 0.15);
-  --surface-float: #0f0c09; /* = --ground-deep */
+  --surface-float: #0f0c09;
   --outline: rgb(var(--cream-rgb) / 0.32);
   --state-hover: rgb(var(--cream-rgb) / 0.08);
   --state-press: rgb(var(--cream-rgb) / 0.14);
   --ease-standard: cubic-bezier(0.2, 0, 0, 1);
 }
+

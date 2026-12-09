@@ -14,15 +14,7 @@ html {
 button, a { touch-action: manipulation; -webkit-tap-highlight-color: var(--state-press); }
 h1, h2, h3, [id] { scroll-margin-top: 6rem; }
 
-/* Lamp light: a faint warm pool that follows a fine pointer across the ink sections.
-   PointerFx sets .has-lamp and the position; cream sheets and bands cover it, so it only shows on ink. */
-html.has-lamp body,
-html.has-lamp .page,
-html.has-lamp .past,
-html.has-lamp .footer {
-  background-image: radial-gradient(circle 30rem at var(--lamp-x, -100vw) var(--lamp-y, -100vh), var(--lamp), transparent 70%);
-  background-attachment: fixed;
-}
+/* Keep shared page surfaces flat and consistent. */
 
 body {
   margin: 0;
@@ -176,3 +168,4 @@ main:focus {
   font-size: var(--step--1);
   letter-spacing: 0.01em;
 }
+

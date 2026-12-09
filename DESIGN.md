@@ -1,0 +1,14 @@
+# Marlowby design system
+
+Use the existing red carton, city-specific goods and city photography to explain a monthly subscription. Preserve the scroll opening and interactive unboxing: these demonstrate the product, rather than decorate it.
+
+- Typography: Bodoni Moda for editorial headings; Manrope for body text and controls. Use the shared variables in src/styles/tokens.css. Avoid additional type families.
+- Color: paper #f7eee1, ink #11110e, night #12100e, red-orange #e73e18 and cobalt #193de4. Keep text contrast readable on colored controls.
+- Materials: frosted navigation is intentional. Content and product controls use solid surfaces. Do not spread glass to cards and every section.
+- Shape: rounded floating navigation; 8px action buttons; 12px grouped content. Circular product hotspots identify physical objects. Do not turn all content into pills.
+- Type scale: controls and metadata should generally be at least 13px; main body copy 16px or larger. Decorative text printed on artwork is separate from interface text.
+- Motion: retain scroll storytelling, carousel movement and lid/product transitions. Keep CTAs stationary and provide reduced-motion alternatives.
+- Copy: name the city, contents and action. Explain that city selection previews sample boxes; the subscription visits a different city each month. Avoid invented endorsements and vague promises.
+- Layout: supporting pages share typography and carton art, but keep layouts appropriate to their purpose: comparison tables for plans, steps for how it works, forms for signup, expandable lists for contents.
+
+Reference: https://impeccable.style/slop/ . Its flags require design judgment; the approved palette, serif type and large opening headline are intentional brand choices.

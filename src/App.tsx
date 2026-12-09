@@ -1,42 +1,37 @@
-import { Route, Routes } from 'react-router-dom'
-import { MotionConfig } from 'motion/react'
-import Nav from './components/Nav'
-import Footer from './components/Footer'
-import PointerFx from './components/page/PointerFx'
-import Home from './routes/Home'
-import Upcoming from './routes/Upcoming'
-import PastBoxes from './routes/PastBoxes'
-import HowItWorks from './routes/HowItWorks'
-import Plans from './routes/Plans'
-import Cities from './routes/Cities'
-import Partners from './routes/Partners'
-import About from './routes/About'
-import SignUp from './routes/SignUp'
-import Experience from './routes/Experience'
-import Credits from './routes/Credits'
-
+import { Route, Routes } from 'react-router-dom';
+import { MotionConfig } from 'motion/react';
+import Nav from './components/Nav';
+import Footer from './components/Footer';
+import Home from './routes/Home';
+import Upcoming from './routes/Upcoming';
+import PastBoxes from './routes/PastBoxes';
+import HowItWorks from './routes/HowItWorks';
+import Plans from './routes/Plans';
+import Cities from './routes/Cities';
+import Partners from './routes/Partners';
+import About from './routes/About';
+import SignUp from './routes/SignUp';
+import Experience from './routes/Experience';
+import Credits from './routes/Credits';
 export default function App() {
-  return (
-    <MotionConfig reducedMotion="user">
-      <PointerFx />
+    return (<MotionConfig reducedMotion="user">
       <a className="skip-link" href="#main">Skip to content</a>
       <Nav />
       <main id="main" tabIndex={-1}>
         <Routes>
-          <Route path="/" element={<Home />} />
-          <Route path="/experience" element={<Experience />} />
-          <Route path="/credits" element={<Credits />} />
-          <Route path="/boxes" element={<PastBoxes />} />
-          <Route path="/how-it-works" element={<HowItWorks />} />
-          <Route path="/plans" element={<Plans />} />
-          <Route path="/cities" element={<Cities />} />
-          <Route path="/partners" element={<Partners />} />
-          <Route path="/about" element={<About />} />
-          <Route path="/subscribe" element={<SignUp />} />
-          <Route path="*" element={<Upcoming title="Page not found" notFound />} />
+          <Route path="/" element={<Home />}/>
+          <Route path="/experience" element={<Experience />}/>
+          <Route path="/credits" element={<Credits />}/>
+          <Route path="/boxes" element={<PastBoxes />}/>
+          <Route path="/how-it-works" element={<HowItWorks />}/>
+          <Route path="/plans" element={<Plans />}/>
+          <Route path="/cities" element={<Cities />}/>
+          <Route path="/partners" element={<Partners />}/>
+          <Route path="/about" element={<About />}/>
+          <Route path="/subscribe" element={<SignUp />}/>
+          <Route path="*" element={<Upcoming title="Page not found" notFound/>}/>
         </Routes>
       </main>
       <Footer />
-    </MotionConfig>
-  )
+    </MotionConfig>);
 }

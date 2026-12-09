@@ -465,3 +465,12 @@
     transition: none;
   }
 }
+
+/* Use the homepage carton on supporting pages as well. */
+.box-render--carton { aspect-ratio:4 / 3; isolation:isolate; }
+.box-render--carton > svg { position:absolute; width:100%; height:auto; left:0; bottom:0; }
+.box-render__lid { transition:translate .6s var(--ease-out), rotate .6s var(--ease-out); }
+.box-render--open .box-render__lid { translate:0 -38%; rotate:-9deg; }
+@media(prefers-reduced-motion:reduce) {
+  .box-render--carton, .box-render__lid { transition:none; }
+}

@@ -1,99 +1,89 @@
-import { useEffect, useRef, useState } from 'react'
-import { motion } from 'motion/react'
-import { Link } from 'react-router-dom'
-import { PageHeader } from '../components/page/PageHeader'
-import { usePageTitle } from '../components/page/usePageTitle'
-import { BoxRender } from '../components/page/BoxRender'
-import { EASE_OUT } from '../components/page/motion'
-import { PackingList } from '../components/page/PackingList'
-import { ArrowRight } from '../components/Icons'
-import './HowItWorks.css'
-
-/** What the box on the left is doing during the step: shut, open, or sliding off to be shipped. */
-type Step = { title: string; body: string; tag?: string; box: { open?: boolean; slide?: number } }
-
-/** Each step also says what the box is doing, so the box on the left acts the story out. */
+import { useEffect, useRef, useState } from 'react';
+import { motion } from 'motion/react';
+import { Link } from 'react-router-dom';
+import { PageHeader } from '../components/page/PageHeader';
+import { usePageTitle } from '../components/page/usePageTitle';
+import { BoxRender } from '../components/page/BoxRender';
+import { EASE_OUT } from '../components/page/motion';
+import { PackingList } from '../components/page/PackingList';
+import { ArrowRight } from '../components/Icons';
+import './HowItWorks.css';
+type Step = {
+    title: string;
+    body: string;
+    tag?: string;
+    box: {
+        open?: boolean;
+        slide?: number;
+    };
+};
 const STEPS: Step[] = [
-  {
-    title: 'Pick a plan',
-    body: 'Pick a smaller box or a bigger one. Any plan can be sent as a gift.',
-    box: {},
-  },
-  {
-    title: 'We choose the city',
-    body: 'Every month is a different U.S. city. You find out which one when your box ships.',
-    box: {},
-  },
-  {
-    title: 'Local makers fill it',
-    body: 'The box is filled by that city’s own small businesses: food, drinks, art and goods made there.',
-    box: { open: true },
-  },
-  {
-    title: 'It ships to you',
-    body: 'Your box leaves at the start of the month and ships free anywhere in the U.S.',
-    tag: 'Sample shipping details',
-    box: { slide: 0.12 },
-  },
-  {
-    title: 'Open the city',
-    body: 'Read who made what, then cook the recipe on the back of the guide card.',
-    box: { open: true },
-  },
-]
-
+    {
+        title: 'Pick a plan',
+        body: 'Pick a smaller box or a bigger one. Any plan can be sent as a gift.',
+        box: {},
+    },
+    {
+        title: 'We choose the city',
+        body: 'Every month is a different U.S. city. You find out which one when your box ships.',
+        box: {},
+    },
+    {
+        title: 'Local makers fill it',
+        body: 'The box is filled by that city’s own small businesses: food, drinks, art and goods made there.',
+        box: { open: true },
+    },
+    {
+        title: 'It ships to you',
+        body: 'Your box leaves at the start of the month and ships free anywhere in the U.S.',
+        tag: 'Sample shipping details',
+        box: { slide: 0.12 },
+    },
+    {
+        title: 'Open the city',
+        body: 'Read who made what, then cook the recipe on the back of the guide card.',
+        box: { open: true },
+    },
+];
 const INSIDE = [
-  { title: 'Things made there', body: 'Mostly food and drink, plus one thing to keep.' },
-  { title: 'A card for each maker', body: 'Who they are and why they work in that city.' },
-  { title: 'A city guide card', body: 'Where to eat and walk if you ever go.' },
-  { title: 'Something to do at home', body: 'Usually a recipe that uses what’s in the box.' },
-]
-
+    { title: 'Things made there', body: 'Mostly food and drink, plus one thing to keep.' },
+    { title: 'A card for each maker', body: 'Who they are and why they work in that city.' },
+    { title: 'A city guide card', body: 'Where to eat and walk if you ever go.' },
+    { title: 'Something to do at home', body: 'Usually a recipe that uses what’s in the box.' },
+];
 const FAQ = [
-  { q: 'Can I skip a month?', a: 'Skipping and pausing are planned. Details will be posted with final plans.' },
-  { q: 'Can I send it as a gift?', a: 'Yes. Every plan can be a gift. Add the recipient when you sign up.' },
-  { q: 'Where do you ship?', a: 'Anywhere in the U.S., for now.' },
-  { q: 'Which city is next?', a: 'Each month’s city is revealed when the box ships.' },
-]
-
-/** Which step sits in the middle of the screen. */
+    { q: 'Can I skip a month?', a: 'Skipping and pausing are planned. Details will be posted with final plans.' },
+    { q: 'Can I send it as a gift?', a: 'Yes. Every plan can be a gift. Add the recipient when you sign up.' },
+    { q: 'Where do you ship?', a: 'Anywhere in the U.S., for now.' },
+    { q: 'Which city is next?', a: 'Each month’s city is revealed when the box ships.' },
+];
 function useActiveStep(count: number) {
-  const refs = useRef<(HTMLLIElement | null)[]>([])
-  const [active, setActive] = useState(0)
-  useEffect(() => {
-    const io = new IntersectionObserver(
-      (entries) => {
-        for (const e of entries) if (e.isIntersecting) setActive(Number((e.target as HTMLElement).dataset.step))
-      },
-      { rootMargin: '-45% 0px -45% 0px' },
-    )
-    refs.current.slice(0, count).forEach((el) => el && io.observe(el))
-    return () => io.disconnect()
-  }, [count])
-  return { refs, active }
+    const refs = useRef<(HTMLLIElement | null)[]>([]);
+    const [active, setActive] = useState(0);
+    useEffect(() => {
+        const io = new IntersectionObserver((entries) => {
+            for (const e of entries)
+                if (e.isIntersecting)
+                    setActive(Number((e.target as HTMLElement).dataset.step));
+        }, { rootMargin: '-45% 0px -45% 0px' });
+        refs.current.slice(0, count).forEach((el) => el && io.observe(el));
+        return () => io.disconnect();
+    }, [count]);
+    return { refs, active };
 }
-
 export default function HowItWorks() {
-  usePageTitle('How it works')
-  const { refs, active } = useActiveStep(STEPS.length)
-  const go = (i: number) => refs.current[i]?.scrollIntoView({ behavior: 'smooth', block: 'center' })
-
-  return (
-    <div className="page how">
-      <PageHeader
-        title="A new city at your door, every month"
-        lede="Five steps from a city’s small businesses to your kitchen table."
-        actions={
-          <>
+    usePageTitle('How it works');
+    const { refs, active } = useActiveStep(STEPS.length);
+    const go = (i: number) => refs.current[i]?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    return (<div className="page how">
+      <PageHeader title="A new city at your door, every month" lede="Five steps from a city’s small businesses to your kitchen table." actions={<>
             <Link to="/plans" className="btn btn--primary">
               See plans <ArrowRight />
             </Link>
             <Link to="/subscribe" className="btn btn--ghost">
               Start my box
             </Link>
-          </>
-        }
-      />
+          </>}/>
 
       <section className="how__story page__section" aria-labelledby="how-story">
         <h2 className="sr-only" id="how-story">
@@ -101,43 +91,29 @@ export default function HowItWorks() {
         </h2>
 
         <div className="how__stage">
-          <BoxRender size="clamp(220px, 30vw, 440px)" {...STEPS[active].box} />
+          <BoxRender size="clamp(220px, 30vw, 440px)" {...STEPS[active].box}/>
           <nav className="how__ticks" aria-label="Steps">
-            {STEPS.map((s, i) => (
-              <button key={s.title} type="button" aria-current={active === i ? 'step' : undefined} onClick={() => go(i)}>
+            {STEPS.map((s, i) => (<button key={s.title} type="button" aria-current={active === i ? 'step' : undefined} onClick={() => go(i)}>
                 <span className="sr-only">
                   Step {i + 1}: {s.title}
                 </span>
-                <i aria-hidden="true" />
-              </button>
-            ))}
+                <i aria-hidden="true"/>
+              </button>))}
           </nav>
         </div>
 
         <ol className="how__steps">
-          {STEPS.map((step, i) => (
-            <li
-              key={step.title}
-              ref={(el) => {
-                refs.current[i] = el
-              }}
-              data-step={i}
-              className={`how__step${active === i ? ' is-on' : ''}`}
-            >
+          {STEPS.map((step, i) => (<li key={step.title} ref={(el) => {
+                refs.current[i] = el;
+            }} data-step={i} className={`how__step${active === i ? ' is-on' : ''}`}>
               <span className="how__num" aria-hidden="true">
                 {String(i + 1).padStart(2, '0')}
               </span>
               <h3 className="how__title">{step.title}</h3>
-              <motion.i
-                className="how__rule"
-                aria-hidden="true"
-                animate={{ scaleX: active === i ? 1 : 0 }}
-                transition={{ duration: 0.6, ease: EASE_OUT }}
-              />
+              <motion.i className="how__rule" aria-hidden="true" animate={{ scaleX: active === i ? 1 : 0 }} transition={{ duration: 0.6, ease: EASE_OUT }}/>
               <p className="how__body">{step.body}</p>
               {step.tag && <p className="how__tag">{step.tag}</p>}
-            </li>
-          ))}
+            </li>))}
         </ol>
       </section>
 
@@ -145,14 +121,9 @@ export default function HowItWorks() {
         <h2 className="page__h2" id="how-inside">
           What’s inside every box
         </h2>
-        <PackingList
-          className="how__inside-list"
-          items={INSIDE.map((thing) => (
-            <>
+        <PackingList className="how__inside-list" items={INSIDE.map((thing) => (<>
               <strong>{thing.title}.</strong> {thing.body}
-            </>
-          ))}
-        />
+            </>))}/>
       </section>
 
       <section className="page__section how__faq" aria-labelledby="how-questions">
@@ -160,12 +131,10 @@ export default function HowItWorks() {
           Questions
         </h2>
         <div>
-          {FAQ.map((item) => (
-            <details key={item.q}>
+          {FAQ.map((item) => (<details key={item.q}>
               <summary>{item.q}</summary>
               <p>{item.a}</p>
-            </details>
-          ))}
+            </details>))}
         </div>
       </section>
 
@@ -180,6 +149,5 @@ export default function HowItWorks() {
           </Link>
         </div>
       </div>
-    </div>
-  )
+    </div>);
 }

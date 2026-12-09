@@ -1,13 +1,12 @@
-import { Link } from 'react-router-dom'
-import { PageHeader } from '../components/page/PageHeader'
-import { usePageTitle } from '../components/page/usePageTitle'
-import { PAST_BOXES } from '../data/pastBoxes'
-import './Credits.css'
-
+import { Link } from 'react-router-dom';
+import { PageHeader } from '../components/page/PageHeader';
+import { usePageTitle } from '../components/page/usePageTitle';
+import { PAST_BOXES } from '../data/pastBoxes';
+import './Credits.css';
 export default function Credits() {
-  usePageTitle('Credits')
-  return <div className="page credits">
-    <PageHeader title="Made With Care. Credited With Thanks." lede="The sources behind the sample city photography, box, illustrations, and interactive design." />
+    usePageTitle('Credits');
+    return <div className="page credits">
+    <PageHeader title="Made With Care. Credited With Thanks." lede="The sources behind the sample city photography, box, illustrations, and interactive design."/>
     <section className="page__section" aria-labelledby="photo-credits"><h2 className="page__h2" id="photo-credits">City Photography</h2><ul className="credits__list">
       {PAST_BOXES.map(box => <li key={box.city}><h3>{box.city}</h3><p><a href={box.photo.source}>{box.photo.alt}</a> by {box.photo.author}, via Wikimedia Commons. <a href={box.photo.license.url}>{box.photo.license.name}</a>. Resized and converted to WebP; adapted copies retain the original license.</p></li>)}
     </ul></section>
@@ -18,7 +17,7 @@ export default function Credits() {
     </ul></section>
     <section className="page__section" aria-labelledby="design-credits"><h2 className="page__h2" id="design-credits">Design & Motion References</h2><p>Built in React with <a href="https://animejs.com/">Anime.js</a> scroll timelines and Motion transitions. Codex assisted with implementation and verification.</p><ul className="credits__references">
       <li><a href="https://github.com/VoltAgent/awesome-design-md">VoltAgent’s awesome-design-md</a> — Clay design reference, MIT licensed.</li>
-      <li><a href="https://reactbits.dev/animations/magnet">React Bits Magnet</a> by David Haz — magnetic buttons. MIT + Commons Clause; license retained in the project.</li>
+      <li><a href="https://reactbits.dev/animations/magnet">React Bits Magnet</a> by David Haz — previously explored for magnetic buttons; that effect is no longer active. MIT + Commons Clause; license retained in the project.</li>
       <li><a href="https://ui.watermelon.sh/">Watermelon UI Carousel Slider</a> — MIT source adapted into the city gallery with directional transitions, drag rotation, and accessible controls.</li>
       <li><a href="https://en.manayerbamate.com/">MANA Yerba Maté</a> — oversized typography and product staging inspiration.</li>
       <li><a href="https://messenger.abeto.co/">Messenger by Abeto</a> — immersive visual storytelling inspiration.</li>
@@ -27,5 +26,5 @@ export default function Credits() {
       <li><a href="https://echarts.apache.org/">Apache ECharts</a> — reviewed for future data views; not bundled into these pages.</li>
     </ul></section>
     <div className="cta-band"><p className="cta-band__title">Keep Exploring.</p><div className="cta-band__actions"><Link className="btn btn--primary" to="/cities">Explore the Cities</Link><Link className="btn btn--ink" to="/plans">See the Plans</Link></div></div>
-  </div>
+  </div>;
 }
