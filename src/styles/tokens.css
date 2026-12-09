@@ -64,8 +64,8 @@
   --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
 
   /* Shape and finish: flat, Material-style */
-  --radius: 4px;
-  --radius-lg: 6px;
+  --radius: 0;
+  --radius-lg: 0;
   /* Headings: the team display face at its lightest weight, in sentence case (not the 900 uppercase of the first draft) */
   --font-heading: var(--font-display);
   --heading-weight: 700;

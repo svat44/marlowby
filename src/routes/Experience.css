@@ -13,7 +13,7 @@
 .experience-editorial__details [role=tabpanel] { min-height:290px; }
 .experience-editorial__bottom { position:absolute; bottom:20px; left:3vw; right:3vw; display:flex; align-items:center; justify-content:space-between; gap:30px; z-index:10; border-top:1px solid #f7eee144; padding-top:18px; }
 .experience-editorial__toggle { background:none; color:inherit; border:0; font:500 12px var(--editorial-sans); display:flex; align-items:center; gap:15px; cursor:pointer; min-height:50px; }
-.experience-editorial__toggle > span { display:grid; place-items:center; width:50px; height:50px; border:1px solid #f7eee177; border-radius:50%; font-size:28px; transition:transform .3s; }
+.experience-editorial__toggle > span { display:grid; place-items:center; width:50px; height:50px; border:1px solid #f7eee177; font-size:28px; transition:transform .3s; }
 .experience-editorial__toggle:hover > span { transform:rotate(90deg); border-color:var(--editorial-red); }
 .experience-editorial__tabs { display:flex; gap:2vw; }
 .experience-editorial__tabs button { display:flex; align-items:center; gap:16px; color:#b8afa1; background:none; border:0; border-bottom:2px solid transparent; min-height:50px; font:500 14px var(--editorial-sans); cursor:pointer; }
