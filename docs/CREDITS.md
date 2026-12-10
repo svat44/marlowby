@@ -15,7 +15,7 @@ Removed from `public/media/` because no page uses them: `nyc-play*.mp4`, `intro-
 - Design reference: [VoltAgent awesome-design-md](https://github.com/VoltAgent/awesome-design-md), Clay reference, MIT license. A copy and license are in `docs/design-references/`.
 - [React Bits Magnet](https://github.com/DavidHDev/react-bits/blob/c58b18c20c0ef0e22a22b01fec3ae2ff59f5d5e3/src/ts-default/Animations/Magnet/Magnet.tsx), David Haz: actual source used for magnetic CTA buttons. License: MIT + Commons Clause, preserved in `docs/licenses/ReactBits-LICENSE.md`.
 - [Watermelon Carousel Slider](https://github.com/WatermelonCorp/watermelon-platform/blob/db38cb4f26e41202c5785cc06961ea1e0ab5892c/src/data/contents/animated-components/carousel-slider/original.tsx): MIT source adapted into the city carousel. Drag rotation, threshold handling and spring motion informed the adaptation. A continuous repeated track now replaces independent enter/exit slides. License retained in `docs/licenses/Watermelon-LICENSE.txt`.
-- Type: Bodoni Moda (SIL OFL, `docs/licenses/Bodoni-Moda-OFL.txt`) and Manrope (SIL OFL, `public/fonts/Manrope-OFL.txt`).
+- Type: Bodoni Moda (SIL OFL, `docs/licenses/Bodoni-Moda-OFL.txt`), Fraunces (SIL OFL, `docs/licenses/Fraunces-OFL.txt`) and Manrope (SIL OFL, `public/fonts/Manrope-OFL.txt`).
 - Visual/motion references: [MANA](https://en.manayerbamate.com/), [Messenger / Abeto](https://messenger.abeto.co/), [Corn Revolution / Resn](https://cornrevolution.resn.global/). No site artwork or proprietary source copied.
 - [Kokonut UI](https://kokonutui.com/) was reviewed as an interaction reference. [Apache ECharts](https://echarts.apache.org/) was reviewed for future data views; neither has a copied/bundled component here.
 
@@ -110,5 +110,4 @@ rather than a hand-traced outline. The page credits it under the map.
 ## Fonts
 
 - Bodoni Moda (Variable, via Fontsource) and Manrope: SIL Open Font License 1.1. Manrope's license is `public/fonts/Manrope-OFL.txt`.
-- Charger Pro Extended by Jasper @ Cannot Into Space Fonts: SIL OFL 1.1, license in `src/assets/fonts/charger-pro-OFL.txt`.
-- Trueno by Julieta Ulanovsky: SIL OFL 1.1, license in `src/assets/fonts/trueno-OFL.txt`.
+- Fraunces (Variable, via Fontsource) by Undercase Type: SIL Open Font License 1.1, license in `docs/licenses/Fraunces-OFL.txt`.

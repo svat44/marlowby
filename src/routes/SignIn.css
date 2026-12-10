@@ -33,7 +33,7 @@
   position: relative;
   z-index: 1;
   margin: 0;
-  font: italic 500 clamp(2.4rem, 4.6vw, 4.8rem) / 1.02 var(--editorial-serif);
+  font: italic 500 clamp(2.4rem, 4.6vw, 4.8rem) / 1.02 var(--editorial-italic);
   letter-spacing: -0.02em;
 }
 
@@ -74,7 +74,7 @@
   left: clamp(1.5rem, 4vw, 4rem);
   z-index: 1;
   margin: 0;
-  font-size: 0.78rem;
+  font-size: 0.8125rem;
   font-weight: 800;
   letter-spacing: 0.12em;
   text-transform: uppercase;
@@ -138,7 +138,7 @@
 
 .auth__eyebrow {
   margin: 0 0 0.7rem;
-  font-size: 0.78rem;
+  font-size: 0.8125rem;
   font-weight: 800;
   letter-spacing: 0.14em;
   text-transform: uppercase;
@@ -148,7 +148,7 @@
 .auth__title {
   margin: 0;
   font: 800 clamp(2.4rem, 4vw, 4rem) / 0.9 var(--editorial-sans);
-  letter-spacing: -0.05em;
+  letter-spacing: -0.04em;
   text-transform: uppercase;
   overflow-wrap: anywhere;
 }
@@ -159,7 +159,7 @@
 
 .auth__lede {
   margin: 1.1rem 0 clamp(1.5rem, 2.4vw, 2.2rem);
-  font: italic 500 clamp(1.1rem, 1.5vw, 1.4rem) / 1.3 var(--editorial-serif);
+  font: italic 500 clamp(1.1rem, 1.5vw, 1.4rem) / 1.3 var(--editorial-italic);
   color: var(--ink-muted);
 }
 
@@ -410,7 +410,7 @@
   margin: 0 0 clamp(1.6rem, 3vw, 2.6rem);
   color: var(--editorial-ink);
   font: 700 2rem / 1 var(--editorial-serif);
-  letter-spacing: -0.075em;
+  letter-spacing: -0.04em;
   text-decoration: none;
 }
 
@@ -435,7 +435,7 @@
   gap: 1rem;
   margin: 1.4rem 0;
   color: var(--ink-muted);
-  font-size: 0.8rem;
+  font-size: 0.8125rem;
   font-weight: 800;
   letter-spacing: 0.14em;
   text-transform: uppercase;

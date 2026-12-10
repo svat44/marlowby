@@ -1,7 +1,6 @@
 import{StrictMode}from'react';
 import{createRoot}from'react-dom/client';
 import{BrowserRouter}from'react-router-dom';
-import'./styles/fonts.css';
 import'@fontsource-variable/bodoni-moda/opsz.css';
 import'@fontsource-variable/fraunces/opsz.css';
 import'@fontsource-variable/fraunces/opsz-italic.css';

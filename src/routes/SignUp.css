@@ -46,7 +46,7 @@
 .checkout__title {
   margin: 0;
   font: 800 clamp(2.1rem, 4.2vw, 4.2rem) / 0.92 var(--editorial-sans);
-  letter-spacing: -0.05em;
+  letter-spacing: -0.04em;
   text-transform: uppercase;
   overflow-wrap: anywhere;
 }
@@ -57,12 +57,12 @@
 
 .checkout__lede {
   margin: 1.2rem 0 0;
-  font: italic 500 clamp(1.15rem, 1.7vw, 1.7rem) / 1.25 var(--editorial-serif);
+  font: italic 500 clamp(1.15rem, 1.7vw, 1.7rem) / 1.25 var(--editorial-italic);
 }
 
 .checkout__band {
   margin: clamp(40px, 5vw, 80px) 0 clamp(24px, 3vw, 48px);
-  padding: 1.1rem 1.5rem;
+  padding: 1.1rem max(1.5rem, calc(100% - 54ch)) 1.1rem 1.5rem;
   background: var(--editorial-ink);
   color: var(--editorial-paper);
   font-size: 0.95rem;
@@ -224,7 +224,7 @@
 .co-chip {
   padding: 0.3rem 0.6rem;
   background: rgb(var(--ink-rgb) / 0.1);
-  font-size: 0.75rem;
+  font-size: 0.8125rem;
   font-weight: 800;
   letter-spacing: 0.1em;
   text-transform: uppercase;
@@ -424,3 +424,5 @@
     transition: none;
   }
 }
+
+.checkout input[type='checkbox'] { width: 24px; height: 24px; flex: none; }

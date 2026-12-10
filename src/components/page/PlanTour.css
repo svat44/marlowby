@@ -89,13 +89,13 @@
 }
 
 .addon b {
-  font: 800 0.72rem / 1.1 var(--editorial-sans);
+  font: 800 0.8125rem / 1.1 var(--editorial-sans);
   letter-spacing: 0.12em;
   text-transform: uppercase;
 }
 
 .addon span {
-  font: italic 500 1rem / 1.15 var(--editorial-serif);
+  font: italic 500 1rem / 1.15 var(--editorial-italic);
 }
 
 .addon--culture {

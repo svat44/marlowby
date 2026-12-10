@@ -7,23 +7,21 @@
 .chapters__veil {
   position: absolute; inset: 0; z-index: -1; pointer-events: none;
   background:
-    radial-gradient(55% 60% at 42% 55%, rgb(231 62 24 / .16), transparent 70%),
     linear-gradient(180deg, #12100e 0%, #12100e88 30%, #12100ecc 75%, #12100e 100%);
 }
 
 /* ---- title: big intro, then docks top-left */
 .chapters__title { position: absolute; left: 50%; top: 50%; width: min(900px, 90vw); translate: -50% -50%; text-align: center; z-index: 9; transform-origin: 50% 50%; pointer-events: none; }
-.chapters__title .experience-title { margin: 22px 0 0; font: 500 clamp(60px, 8vw, 140px)/.95 var(--editorial-italic); letter-spacing: -.065em; }
+.chapters__title .experience-title { margin: 22px 0 0; font: 500 clamp(60px, 8vw, 140px)/.95 var(--editorial-italic); letter-spacing: -0.04em; }
 .chapters__title .experience-title em { position: relative; }
 .chapters__title .experience-title em::after { content: ''; position: absolute; height: 14px; left: -4%; right: -8%; bottom: -7%; border-top: 3px solid var(--editorial-red); border-radius: 50%; transform: rotate(-5deg); }
 .chapters__lead { margin: 28px auto 0; max-width: 46ch; font: 400 16px/1.6 var(--editorial-sans); color: #d5cbbd; }
 
 /* ---- one chapter per product */
 .chapter { position: absolute; inset: 0; pointer-events: none; }
-.chapter.is-active { pointer-events: auto; }
 .chapter__word {
-  position: absolute; top: 50%; left: 0; translate: 0 -50%; white-space: nowrap; z-index: 0;
-  font: 900 clamp(120px, 22vw, 380px)/1 var(--editorial-italic); letter-spacing: -.05em; text-transform: uppercase;
+  position: absolute; top: 50%; left: 0; translate: 0 -50%; white-space: nowrap; z-index: 0; pointer-events: none;
+  font: 900 clamp(120px, 22vw, 380px)/1 var(--editorial-italic); letter-spacing: -0.04em; text-transform: uppercase;
   color: transparent; -webkit-text-stroke: 2px var(--editorial-paper, #f7eee1);
 }
 .chapter__product {
@@ -36,16 +34,16 @@
 .chapter__tag {
   position: absolute; z-index: 3; white-space: nowrap; padding: 8px 14px; border-radius: 999px;
   font: 600 13px/1 var(--editorial-sans); letter-spacing: .02em;
-  background: rgb(18 16 14 / .7); border: 1px solid rgb(247 238 225 / .3); backdrop-filter: blur(8px);
+  background: #12100e; border: 1px solid rgb(247 238 225 / .3);
 }
 .chapter__tag--0 { left: 66%; top: -6%; }
-.chapter__tag--1 { left: 56%; top: 99%; background: var(--editorial-red, #e73e18); border-color: transparent; }
+.chapter__tag--1 { left: 56%; top: 99%; background: var(--editorial-red-deep); border-color: transparent; }
 
 .chapter__copy { position: absolute; right: 5vw; top: 50%; translate: 0 -46%; width: min(30vw, 440px); z-index: 4; }
 .chapter__day { display: flex; align-items: baseline; gap: 10px; margin: 0 0 6px; }
-.chapter__day span { font: 600 13px var(--editorial-sans); letter-spacing: .2em; text-transform: uppercase; color: var(--editorial-red, #e73e18); }
-.chapter__day b { font: 900 clamp(70px, 7vw, 120px)/.9 var(--editorial-italic); letter-spacing: -.05em; font-variant-numeric: tabular-nums; }
-.chapter__copy h3 { margin: 0 0 18px; font: 500 clamp(38px, 3.8vw, 64px)/1.02 var(--editorial-italic); letter-spacing: -.055em; }
+.chapter__day span { font: 600 13px var(--editorial-sans); letter-spacing: 0.12em; text-transform: uppercase; color: var(--editorial-red, #e73e18); }
+.chapter__day b { font: 900 clamp(70px, 7vw, 120px)/.9 var(--editorial-italic); letter-spacing: -0.04em; font-variant-numeric: tabular-nums; }
+.chapter__copy h3 { margin: 0 0 18px; font: 500 clamp(38px, 3.8vw, 64px)/1.02 var(--editorial-italic); letter-spacing: -0.04em; }
 .chapter__lede { margin: 0; max-width: 32ch; font: 400 17px/1.55 var(--editorial-sans); color: #d5cbbd; }
 
 /* ---- the week: vertical day picker */

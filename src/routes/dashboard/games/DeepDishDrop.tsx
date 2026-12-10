@@ -148,7 +148,7 @@ export default function DeepDishDrop({ onFinish, onExit }: GameProps) {
     ctx.restore()
 
     // popups
-    ctx.font = 'bold 22px Trueno, system-ui'
+    ctx.font = 'bold 22px Manrope, system-ui'
     for (const p of g.pops) {
       ctx.globalAlpha = Math.max(0, p.life)
       ctx.fillStyle = p.color
