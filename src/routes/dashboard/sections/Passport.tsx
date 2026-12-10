@@ -41,7 +41,7 @@ export default function Passport({ name }: { name: string }) {
   }, [])
   return (
     <div className="dsec">
-      <SectionHead eyebrow="City passport" title={`${stats.cities} of ${CITIES.length} cities stamped`} text="Every box you receive earns an ink stamp. Dotted pages are cities still waiting to be discovered." />
+      <SectionHead title={`${stats.cities} of ${CITIES.length} cities stamped`} text="Every box you receive earns an ink stamp. Dotted pages are cities still waiting to be discovered." />
       <ul className="pstats" aria-label="Passport stats">
         <li><strong>{stats.cities}</strong><span>Cities stamped</span></li>
         <li><strong>{stats.states}</strong><span>States</span></li>
@@ -55,7 +55,6 @@ export default function Passport({ name }: { name: string }) {
       <div className="pbook">
         <div className="pbook__page pbook__page--cover">
           <p className="pbook__crest" aria-hidden="true">M</p>
-          <p className="dcard__eyebrow">Marlowby</p>
           <h3>Explorer’s Passport</h3>
           <dl>
             <div><dt>Holder</dt><dd>{name}</dd></div>

@@ -108,11 +108,11 @@ export function WatermelonCarousel({ cities, index, onSelect }: { cities: PastBo
       </motion.div>
     </div>
     <div className="city-carousel__controls">
-      <p><span className="city-carousel__count">0{index + 1} / 0{count}</span><span>Drag to change your scenery</span></p>
+      <p><span>Drag to change your scenery</span></p>
       <div className="city-carousel__arrows"><button type="button" aria-label="Previous city" onClick={() => go(index - 1)}>←</button><button type="button" aria-label="Next city" onClick={() => go(index + 1)}>→</button></div>
     </div>
     <div className="city-carousel__destinations" aria-label="Choose a city">
-      {cities.map((city, i) => <button type="button" key={city.city} aria-pressed={i === index} onClick={() => go(i)}><span>0{i + 1}</span>{city.city}</button>)}
+      {cities.map((city, i) => <button type="button" key={city.city} aria-pressed={i === index} onClick={() => go(i)}>{city.city}</button>)}
     </div>
     <p className="visually-hidden" role="status">{cities[index].city}, city {index + 1} of {count}.</p>
   </section>

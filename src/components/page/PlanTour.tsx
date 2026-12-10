@@ -55,15 +55,12 @@ const ADDON_TEXT: Record<Addon, [string, string]> = {
 }
 
 /** The plan card: name, price, what it packs, and the way to checkout. Shared by the scroll tour and the stacked fallback. */
-export function TierCard({ plan, step, total }: { plan: Plan; step: number; total: number }) {
+export function TierCard({ plan }: { plan: Plan }) {
   const best = Boolean(plan.bestValue)
   const tour = TOUR[plan.id]
   return (
     <article className={`tier__card${best ? ' tier__card--best' : ''}`}>
-      <p className="tier__step">
-        Plan {step} of {total}
-        {best && <span className="tier__flag">Best value</span>}
-      </p>
+      {best && <p className="tier__flag">Best value</p>}
       <h2 id={`tier-title-${plan.id}`}>{plan.name}</h2>
       <p className="tier__price">
         <span className="tier__amount">${plan.price}</span> <span>a month</span>
@@ -207,14 +204,14 @@ function TourBox({ plans, s, active }: { plans: Plan[]; s: MotionValue<number>; 
 }
 
 /** The card slides up from the bottom of the frame, rests, then lifts away as the next one rises. */
-function TourPanel({ plan, i, total, s, active }: { plan: Plan; i: number; total: number; s: MotionValue<number>; active: boolean }) {
+function TourPanel({ plan, i, s, active }: { plan: Plan; i: number; s: MotionValue<number>; active: boolean }) {
   const y = useTransform(s, [i - 1, i - 0.1, i + 0.4, i + 0.85], ['85vh', '0vh', '0vh', '-18vh'], EASE)
   const opacity = useTransform(s, [i - 1, i - 0.45, i - 0.1, i + 0.35, i + 0.8], [0, 0, 1, 1, 0], EASE)
   // a card that isn't the one on screen can't be tabbed to or read out
   const hidden = { inert: active ? undefined : '', 'aria-hidden': active ? undefined : true } as Record<string, unknown>
   return (
     <motion.div className="tour__panel" style={{ y, opacity }} {...hidden}>
-      <TierCard plan={plan} step={i + 1} total={total} />
+      <TierCard plan={plan} />
     </motion.div>
   )
 }
@@ -248,7 +245,7 @@ export function PlanTour({ plans, behavior, onCompare }: { plans: Plan[]; behavi
         </div>
         <div className="tour__panels">
           {plans.map((plan, i) => (
-            <TourPanel key={plan.id} plan={plan} i={i} total={plans.length} s={s} active={active === i} />
+            <TourPanel key={plan.id} plan={plan} i={i} s={s} active={active === i} />
           ))}
         </div>
 
@@ -265,7 +262,7 @@ export function PlanTour({ plans, behavior, onCompare }: { plans: Plan[]; behavi
           <div className="tour__dots" role="group" aria-label="Jump to a plan">
             {plans.map((plan, i) => (
               <button key={plan.id} type="button" aria-current={active === i ? 'step' : undefined} onClick={() => jump(i)}>
-                <span aria-hidden="true">0{i + 1}</span> {plan.name}
+                {plan.name}
               </button>
             ))}
           </div>

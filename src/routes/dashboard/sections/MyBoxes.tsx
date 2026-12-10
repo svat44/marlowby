@@ -41,7 +41,7 @@ function BoxModal({ c, onClose }: { c: CityInfo; onClose: () => void }) {
   }
   return (
     <Modal onClose={onClose} title={`${c.city} box`} wide className="bmodal" >
-      <p className="dcard__eyebrow">Received {c.received} · {c.state}</p>
+      <p className="dcard__meta">Received {c.received} · {c.state}</p>
       <p className="bmodal__lede">{c.line}</p>
       {products ? (
         <ul className="bmodal__items">
@@ -69,7 +69,7 @@ export default function MyBoxes() {
   const [open, setOpen] = useState<CityInfo | null>(null)
   return (
     <div className="dsec">
-      <SectionHead eyebrow="12 mystery cities" title={`${RECEIVED.length} of ${CITIES.length} boxes unlocked`} text="Each month a random city is picked for your box, so you never know which one is next. Open a card to see what was inside." />
+      <SectionHead title={`${RECEIVED.length} of ${CITIES.length} boxes unlocked`} text="Each month a random city is picked for your box, so you never know which one is next. Open a card to see what was inside." />
       <ul className="bgrid">
         {CITIES.map((c) => <CityCard key={c.id} c={c} onOpen={() => setOpen(c)} />)}
       </ul>

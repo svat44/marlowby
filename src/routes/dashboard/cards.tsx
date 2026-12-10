@@ -22,7 +22,6 @@ export function MysteryHeroCard({ onSeeBoxes }: { onSeeBoxes: () => void }) {
         <div className="dash-hero__crate"><span>?</span></div>
       </div>
       <div className="dash-hero__body">
-        <p className="dcard__eyebrow">Your monthly mystery box</p>
         <h2 id="hero-title" className="dash-hero__city">Mystery box arrives in {t.d} {t.d === 1 ? 'day' : 'days'}</h2>
         <p className="dash-hero__line">Which city? Nobody knows, not even us until the dice are rolled. {left} cities are still waiting for you.</p>
 
@@ -56,8 +55,7 @@ export function XpCard() {
       <div className="dash-xp__main">
         <div className="dash-xp__row">
           <div>
-            <p className="dcard__eyebrow">Explorer level</p>
-            <h2 className="dcard__title" id="xp-title">{levelTitle(level)}</h2>
+            <h2 className="dcard__title" id="xp-title">{levelTitle(level)}<span className="visually-hidden">, level {level}</span></h2>
           </div>
           <p className="dash-xp__count"><IconBolt className="dicon" /><strong>{into}</strong> / {next} XP</p>
         </div>
@@ -74,7 +72,6 @@ export function StreakCard() {
   const last = STREAK.recent.length - 1
   return (
     <section className="dcard dash-streak" aria-labelledby="streak-title">
-      <p className="dcard__eyebrow">Explore streak</p>
       <div className="dash-streak__hero">
         <div className="dash-streak__glow" aria-hidden="true"><IconFlame className="dash-streak__flame" /></div>
         <p className="dash-streak__num" id="streak-title"><strong>{STREAK.weeks}</strong><span>week streak</span></p>
@@ -98,8 +95,8 @@ export function GoalCard() {
   const pct = (done / GOAL.total) * 100
   return (
     <section className="dcard dash-goal" aria-labelledby="goal-title">
-      <p className="dcard__eyebrow">Monthly find goal</p>
-      <p className="dash-goal__num" id="goal-title"><strong>{done}</strong><span>/ {GOAL.total}</span></p>
+      <h2 className="dcard__title" id="goal-title">Monthly find goal</h2>
+      <p className="dash-goal__num"><strong>{done}</strong><span>/ {GOAL.total}</span></p>
       <p className="dcard__text">items explored from your {LATEST.city} box and guide</p>
       <div className="dprogress" role="progressbar" aria-label="Monthly find goal" aria-valuemin={0} aria-valuemax={GOAL.total} aria-valuenow={done} aria-valuetext={`${done} of ${GOAL.total} items explored`}>
         <span style={{ transform: `scaleX(${pct / 100})` }} />
@@ -126,7 +123,6 @@ export function MonthCard() {
     <section className="dcard dash-month" aria-labelledby="month-title">
       <div className="dash-month__head">
         <div>
-          <p className="dcard__eyebrow">This month</p>
           <h2 className="dcard__title" id="month-title">{new Intl.DateTimeFormat('en-US', { month: 'long', year: 'numeric' }).format(day)}</h2>
         </div>
         <div className="dash-month__arrows">
@@ -166,10 +162,10 @@ export function TriviaCard() {
   return (
     <section className="dcard dash-trivia" aria-labelledby="trivia-title">
       <div className="dash-trivia__head">
-        <p className="dcard__eyebrow">Daily city question</p>
+        <h2 className="dcard__title" id="trivia-title">Daily city question</h2>
         <span className={`dtag${answered ? ' dtag--done' : ''}`}>{answered ? 'Answered' : 'Not answered'}</span>
       </div>
-      <h2 className="dash-trivia__q" id="trivia-title">{q.question}</h2>
+      <p className="dash-trivia__q">{q.question}</p>
       <ul className="dash-trivia__options">
         {q.options.map((o, n) => {
           const state = revealed ? (n === q.answer ? ' is-right' : n === pick ? ' is-wrong' : '') : n === pick ? ' is-picked' : ''
@@ -198,8 +194,7 @@ export function PassportCard({ onOpen }: { onOpen: () => void }) {
     <section className="dcard dash-passport" aria-labelledby="passport-title">
       <div className="dash-passport__head">
         <div>
-          <p className="dcard__eyebrow">City passport</p>
-          <h2 className="dcard__title" id="passport-title">{stamped} of {CITIES.length} stamps</h2>
+          <h2 className="dcard__title" id="passport-title">{stamped} of {CITIES.length} passport stamps</h2>
         </div>
       </div>
       <ul className="dash-passport__stamps">

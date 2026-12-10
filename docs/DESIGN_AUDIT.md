@@ -1,5 +1,20 @@
 # Impeccable audit — December 10, 2026
 
+## Follow-up: official scanner
+
+`npx impeccable detect src/` reports 0 anti-patterns. `npx impeccable detect` against the running site passes on Plans, Sample boxes, How it works, Partners, About, Credits, Subscribe, Sign in, Dashboard and the 404 page.
+
+Fixed in this pass:
+- Removed kicker labels above headings (Cities, Experience, dashboard cards and section heads). Where a label was the card's only name (Monthly find goal, Daily city question), it is now the heading.
+- Removed zero-padded numbered labels: the home hero chapter counter, the city carousel counter and city buttons, the Cities and Experience product lists and tabs, the unboxing scene badges and How it works step numbers. The week section shows "Day 7", not "07".
+- Rewrote two-part slogans as single sentences: "Small finds from afar.", "Which city will you open first?", "Choose your box and we'll pick the city.", "A new city each month, sent to your door.", "Credits and sources".
+- The curved red underline is drawn with an SVG mask instead of a border on a rounded box; the week section's product names are h2 under an h1 on the Experience page; dimmed How it works steps keep 4.5:1 contrast; the cardboard behind the plan labels is a surface, not a rounded card; list items wrap without single-word last lines.
+
+Still reported on Home, Experience and Cities:
+- italic-serif-display: the large Fraunces italic accents, chosen as the italic face for the site. Kept pending a decision.
+- buried-raster (Home): the box objects and city photo start at opacity 0 and fade to full opacity while scrolling; checked in the browser.
+- low-contrast advisory (Home): the week section's intro line, caught mid-fade while scrolling; at rest it is above 11:1.
+
 Checked the whole site (public pages, sign-in, checkout, dashboard and its six sections, all three games) against the 68-rule Impeccable slop catalog (impeccable.style/slop) and its audit areas: accessibility, performance, theming, responsive behavior and implementation integrity. The `npx impeccable detect` scanner could not be run in this session, so the same rules were applied with scripted source scans and in-browser checks at 1280×800 and 390×844, signed in and signed out.
 
 ## Fixed

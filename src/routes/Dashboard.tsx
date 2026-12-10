@@ -131,8 +131,8 @@ function Shell({ user, reduce }: { user: ApiUser; reduce: boolean }) {
       <div className="app__main">
         <div className="app__inner">
           <header className="app__greeting">
-            <p className="app__date">{new Intl.DateTimeFormat('en-US', { weekday: 'long', month: 'long', day: 'numeric' }).format(now)}</p>
             <h1>{section === 'home' ? `${greeting(now)}, ${first}` : current.label}</h1>
+            <p className="app__date">{new Intl.DateTimeFormat('en-US', { weekday: 'long', month: 'long', day: 'numeric' }).format(now)}</p>
             {section === 'home' && <p className="app__lede">A mystery box is on its way, and there is plenty to find first.</p>}
           </header>
 

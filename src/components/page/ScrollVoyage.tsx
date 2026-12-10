@@ -12,7 +12,7 @@ export function ScrollVoyage({city=cityFromSlug('chicago'),items=productsForCity
       <div className="voyage__night"aria-hidden="true"/>
       <h1 className="voyage__headline"><span className="voyage__word voyage__word--one">OPEN A</span><span className="voyage__word voyage__word--two">NEW WORLD.</span></h1>
       <div className="voyage__intro-note"><p>A monthly box of local goods and stories from a different city.</p>{choosing_city&&!reduce_motion&&controls}</div>
-      <div className="voyage__middle"aria-hidden="true"><span>SMALL FINDS.</span><em>Big stories.</em></div>
+      <div className="voyage__middle"aria-hidden="true"><span>SMALL FINDS</span><em>from afar.</em></div>
       <div className="voyage__objects"aria-hidden="true">
         <CartonPart className="voyage__base"part="base"/>
         <CartonPart className="voyage__lid"part="lid"/>
@@ -28,7 +28,7 @@ export function ScrollVoyage({city=cityFromSlug('chicago'),items=productsForCity
         {(story_chapter===2||reduce_motion)&&<p className="voyage__photo-credit">Photo: <a href={city.photo.source}>{city.photo.author}</a> · <a href={city.photo.license.url}>{city.photo.license.name}</a> · Resized</p>}
       </div>
       <div className={`voyage__bottom ${story_chapter===0&&!reduce_motion?'voyage__bottom--ink':''}`}>
-        <span className="voyage__chapter">0{reduce_motion?3:story_chapter+1} / 03 <span>{reduce_motion||story_chapter===2?'Find your city':story_chapter===1?'Meet the little discoveries':'Unpack your curiosity'}</span></span>
+        <span className="voyage__chapter"><span>{reduce_motion||story_chapter===2?'Find your city':story_chapter===1?'Meet the little discoveries':'Unpack your curiosity'}</span></span>
         {story_chapter===2||reduce_motion?<a href="#inside-the-box">Meet your next obsession ↗</a>:null}
       </div>
       <motion.div className="voyage__progress"style={{scaleX:reduce_motion?1:scrollYProgress}}aria-hidden="true"/>

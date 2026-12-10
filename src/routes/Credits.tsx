@@ -4,7 +4,7 @@ import{usePageTitle}from'../components/page/usePageTitle';
 import{PAST_BOXES}from'../data/pastBoxes';
 import'./Credits.css';
 export default function Credits(){usePageTitle('Credits');return<div className="page credits">
-    <PageHeader title="Made With Care. Credited With Thanks."lede="The sources behind the sample city photography, box, illustrations, and interactive design."/>
+    <PageHeader title="Credits and sources"lede="The sources behind the sample city photography, box, illustrations, and interactive design."/>
     <section className="page__section"aria-labelledby="photo-credits"><h2 className="page__h2"id="photo-credits">City Photography</h2><ul className="credits__list">
       {PAST_BOXES.map(box=><li key={box.city}><h3>{box.city}</h3><p><a href={box.photo.source}>{box.photo.alt}</a> by {box.photo.author}, via Wikimedia Commons. <a href={box.photo.license.url}>{box.photo.license.name}</a>. Resized and converted to WebP; adapted copies retain the original license.</p></li>)}
     </ul></section>

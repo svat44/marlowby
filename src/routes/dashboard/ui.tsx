@@ -77,10 +77,9 @@ export function Toggle({ checked, onChange, label, hint }: { checked: boolean; o
   )
 }
 
-export function SectionHead({ eyebrow, title, text }: { eyebrow?: string; title: string; text?: string }) {
+export function SectionHead({ title, text }: { title: string; text?: string }) {
   return (
     <div className="dsec-head">
-      {eyebrow && <p className="dcard__eyebrow">{eyebrow}</p>}
       <h2 className="dcard__title">{title}</h2>
       {text && <p className="dcard__text">{text}</p>}
     </div>

@@ -37,8 +37,8 @@ function Player({ game, onClose }: { game: GameMeta; onClose: () => void }) {
     <Modal onClose={onClose} title={game.title} dark hideTitle className="gmodal">
       {result ? (
         <div className="gresult" style={{ ['--game' as string]: game.accent }}>
-          <p className="dcard__eyebrow">{game.title}</p>
           <h3>Nice run!</h3>
+          <p className="dcard__meta">{game.title}</p>
           <p className="gresult__score"><strong>{result.score}</strong><span>score</span></p>
           <p className="gresult__xp"><IconBolt className="dicon" /> +{result.xp} XP</p>
           <div className="gresult__actions">
@@ -62,7 +62,7 @@ export default function Challenges() {
   const [missions, setMissions] = useState(MISSIONS)
   return (
     <div className="dsec">
-      <SectionHead eyebrow="Play to earn XP" title="City challenges" text="Quick games built around the cities in your boxes. Finish one to earn XP and level up." />
+      <SectionHead title="City challenges" text="Quick games built around the cities in your boxes. Finish one to earn XP and level up." />
       {GAMES.length === 0 ? (
         <div className="dcard gempty"><span aria-hidden="true">🎮</span><h3>Games loading soon</h3><p className="dcard__text">New city challenges are on their way. Check back shortly.</p></div>
       ) : (

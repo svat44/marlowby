@@ -11,11 +11,8 @@ function Art({box,open}:{box:PastBox;open:boolean;}){if(box.art)return<img class
 function Card({box,i}:{box:PastBox;i:number;}){const[open,setOpen]=useState(false);return<motion.article className="past__card"style={{'--city-accent':box.accent}as MotionStyle}onHoverStart={()=>setOpen(true)}onHoverEnd={()=>setOpen(false)}aria-labelledby={`past-${i}`}>
       <RouteLeg className="past__leg"city={box.city}/>
       <div className="past__text">
-        <p className="past__month small-label">
-          <span>{box.no}</span> {box.month}
-        </p>
-        <p className="past__coords small-label">{box.coords}</p>
         <h2 id={`past-${i}`}className="past__city">{box.city}</h2>
+        <p className="past__month small-label">{box.month} box · {box.coords}</p>
         <PackingList className="past__items"items={box.items}/>
       </div>
       

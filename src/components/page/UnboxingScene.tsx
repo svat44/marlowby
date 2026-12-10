@@ -19,7 +19,6 @@ export function UnboxingScene({open,selected,onSelect,contentsId,onToggle,items=
       {items.map((item,index)=><div className={`unboxing-scene__item unboxing-scene__item--${index}`}key={item.id}>
         {onSelect?<button type="button"className="unboxing-scene__object"aria-label={`Explore ${item.label.toLowerCase()}`}aria-pressed={selected===item.id}tabIndex={open?0:-1}disabled={!open}onClick={()=>onSelect(item.id)}>
           <img src={item.image}width="627"height="627"alt=""draggable={false}/>
-          <span className="unboxing-scene__number">0{index+1}</span>
         </button>:<img src={item.image}width="627"height="627"alt={item.label}draggable={false}/>}
       </div>)}
     </div>

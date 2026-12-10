@@ -81,7 +81,7 @@ export function ProductChapters({ city, items, Heading }: { city: PastBox; items
         </motion.header>
 
         {items.map((it, i) => (
-          <Chapter key={it.id} it={it} i={i} n={items.length} p={p} start={INTRO + i * slot} slot={slot} active={active === i} city={city.city} />
+          <Chapter key={it.id} it={it} i={i} n={items.length} p={p} start={INTRO + i * slot} slot={slot} active={active === i} city={city.city} Title={Heading === 'h1' ? 'h2' : 'h3'} />
         ))}
 
         <motion.nav className="chapters__week" style={{ opacity: chromeOpacity }} aria-label="Jump to a day">
@@ -105,7 +105,7 @@ export function ProductChapters({ city, items, Heading }: { city: PastBox; items
   )
 }
 
-function Chapter({ it, i, n, p, start, slot, active, city }: { it: CityProduct; i: number; n: number; p: MotionValue<number>; start: number; slot: number; active: boolean; city: string }) {
+function Chapter({ it, i, n, p, start, slot, active, city, Title }: { it: CityProduct; i: number; n: number; p: MotionValue<number>; start: number; slot: number; active: boolean; city: string; Title: 'h2' | 'h3' }) {
   const last = i === n - 1
   const s = start, e = last ? 3 : start + slot
   const inEnd = s + slot * 0.28, outStart = last ? 2 : s + slot * 0.78
@@ -150,8 +150,8 @@ function Chapter({ it, i, n, p, start, slot, active, city }: { it: CityProduct; 
       </motion.figure>
 
       <motion.article className="chapter__copy" style={{ opacity: copyOpacity, y: copyY }}>
-        <p className="chapter__day"><span>Day</span><b>{String(day).padStart(2, '0')}</b></p>
-        <h3><em>{it.name}.</em></h3>
+        <p className="chapter__day"><span>Day</span><b>{day}</b></p>
+        <Title className="chapter__name"><em>{it.name}.</em></Title>
         <p className="chapter__lede">{lead}</p>
       </motion.article>
     </div>

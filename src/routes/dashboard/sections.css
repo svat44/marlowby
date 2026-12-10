@@ -20,7 +20,7 @@
   box-shadow: 0 24px 48px -24px rgb(201 52 18 / 0.7);
 }
 .dash-hero:hover { box-shadow: 0 30px 56px -22px rgb(201 52 18 / 0.75); }
-.dash-hero .dcard__eyebrow { color: rgb(255 247 236 / 0.85); }
+
 .dash-hero :focus-visible { outline-color: #fff; }
 .dash-hero__art { position: relative; display: grid; place-items: center; align-self: stretch; padding: var(--s5); }
 .dash-hero__crate {
@@ -222,7 +222,7 @@
 .xgrid { display: grid; grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr); gap: var(--s5); align-items: start; }
 .xmap { padding: var(--s4); background: linear-gradient(160deg, #fffcf7, #f4e9d6); }
 .xinfo__emoji { font-size: 3rem; line-height: 1; }
-.xinfo .dcard__eyebrow { display: flex; align-items: center; gap: var(--s1); }
+.xinfo .dcard__meta { display: flex; align-items: center; gap: var(--s1); }
 .xinfo .dicon { width: 1rem; height: 1rem; }
 .xinfo__items { display: grid; gap: var(--s2); padding-left: 1.1rem; list-style: disc; font-size: 0.92rem; }
 

@@ -42,9 +42,6 @@ export default function HowItWorks(){usePageTitle('How it works');const{refs,act
 
         <ol className="how__steps">
           {STEPS.map((step,i)=><li key={step.title}ref={el=>{refs.current[i]=el;}}data-step={i}className={`how__step${active===i?' is-on':''}`}>
-              <span className="how__num"aria-hidden="true">
-                {String(i+1).padStart(2,'0')}
-              </span>
               <h3 className="how__title">{step.title}</h3>
               <motion.i className="how__rule"aria-hidden="true"animate={{scaleX:active===i?1:0}}transition={{duration:0.6,ease:EASE_OUT}}/>
               <p className="how__body">{step.body}</p>

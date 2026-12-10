@@ -130,7 +130,7 @@
 .app__inner { max-width: 82rem; margin: 0 auto; padding: var(--s6) clamp(1rem, 3vw, 3rem) var(--s7); }
 
 .app__greeting { display: grid; gap: var(--s2); margin-bottom: var(--s6); }
-.app__date { font: 700 0.8125rem/1 var(--font-body); letter-spacing: 0.14em; text-transform: uppercase; color: var(--d-red); }
+.app__date { font: 600 0.9375rem/1.3 var(--font-body); color: var(--d-muted); }
 .app__greeting h1 { font: 800 clamp(1.9rem, 1.2rem + 2.6vw, 3.4rem)/1.02 var(--font-display); letter-spacing: -0.01em; text-wrap: balance; }
 .app__lede { font: italic 500 clamp(1.05rem, 1rem + 0.4vw, 1.35rem)/1.35 var(--editorial-italic); color: var(--d-muted); }
 
@@ -166,7 +166,7 @@
 }
 .dcard:hover { transform: translateY(-3px); border-color: var(--d-line-strong); box-shadow: var(--sh-2); }
 
-.dcard__eyebrow { font: 700 0.8125rem/1.2 var(--font-body); letter-spacing: 0.14em; text-transform: uppercase; color: var(--d-muted); }
+.dcard__meta { font: 600 0.875rem/1.4 var(--font-body); color: var(--d-muted); }
 .dcard__title { font: 800 1.35rem/1.15 var(--font-display); letter-spacing: -0.01em; }
 .dcard__text { max-width: 52ch; font-size: 0.95rem; color: var(--d-muted); }
 
@@ -218,7 +218,7 @@
 /* ---------- This month ---------- */
 
 .dash-month__head { display: flex; align-items: flex-start; justify-content: space-between; gap: var(--s3); }
-.dash-month__head .dcard__eyebrow { margin-bottom: var(--s2); }
+
 .dash-month__arrows { display: flex; gap: var(--s2); }
 .dash-month__days { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: var(--s1); }
 .dash-month__day { border-radius: var(--r-sm); display: grid; justify-items: center; gap: 0.2rem; width: 100%; min-height: 56px; padding: var(--s2) 0; border: 1px solid transparent; background: transparent; color: var(--d-ink); cursor: pointer; position: relative; transition: background-color 0.18s, color 0.18s; }
@@ -253,7 +253,7 @@
 /* ---------- Passport ---------- */
 
 .dash-passport__head { display: flex; align-items: flex-start; justify-content: space-between; gap: var(--s3); }
-.dash-passport__head .dcard__eyebrow { margin-bottom: var(--s2); }
+
 .dash-passport__level { border-radius: 999px; display: inline-flex; align-items: center; gap: var(--s1); padding: 0.35rem 0.65rem; background: var(--d-ink); color: var(--d-paper); font: 700 0.8125rem/1 var(--font-body); white-space: nowrap; }
 .dash-passport__level .dicon { width: 1rem; height: 1rem; }
 .dash-passport__stamps { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--s3); }

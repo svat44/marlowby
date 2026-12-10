@@ -16,7 +16,7 @@ export default function Rewards() {
   const got = BADGES.filter((b) => b.lvl <= level).length
   return (
     <div className="dsec">
-      <SectionHead eyebrow="Unlock by leveling up" title={`${got} of ${BADGES.length} badges unlocked`} text={`You are Level ${level} with ${xp} XP. Earn XP from challenges to unlock the next badge.`} />
+      <SectionHead title={`${got} of ${BADGES.length} badges unlocked`} text={`You are Level ${level} with ${xp} XP. Earn XP from challenges to unlock the next badge.`} />
       <ul className="rgrid">
         {BADGES.map((b) => {
           const on = b.lvl <= level
