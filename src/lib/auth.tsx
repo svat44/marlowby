@@ -12,15 +12,30 @@ type AuthValue = {
   /** false when the server could not be reached, so the visitor is still signed in */
   signOut: () => Promise<boolean>
   setUser: (user: ApiUser | null) => void
+  /** Demo sign-in: no server, no password check. Remembers a local explorer in localStorage. */
+  demoSignIn: (email?: string) => ApiUser
+}
+
+const DEMO_KEY = 'marlowby:demo-user'
+
+function readDemoUser(): ApiUser | null {
+  try {
+    const raw = window.localStorage.getItem(DEMO_KEY)
+    return raw ? (JSON.parse(raw) as ApiUser) : null
+  } catch {
+    return null
+  }
 }
 
 const AuthContext = createContext<AuthValue | null>(null)
 
 export function AuthProvider({ children }: { children: ReactNode }) {
-  const [status, setStatus] = useState<Status>('loading')
-  const [user, setUser] = useState<ApiUser | null>(null)
+  const stored = useMemo(readDemoUser, [])
+  const [status, setStatus] = useState<Status>(stored ? 'ready' : 'loading')
+  const [user, setUser] = useState<ApiUser | null>(stored)
 
   useEffect(() => {
+    if (stored) return // a local demo explorer is signed in: no server needed
     let live = true
     api
       .me()
@@ -33,7 +48,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     return () => {
       live = false
     }
-  }, [])
+  }, [stored])
 
   useEffect(() => {
     const expired = () => setUser(null)
@@ -53,7 +68,28 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     return user
   }, [])
 
+  const demoSignIn = useCallback((email?: string) => {
+    const demo: ApiUser = { id: 0, username: 'explorer', email: email?.trim() || 'explorer@marlowby.demo', fullName: 'Explorer', status: 'active', planId: 'explorer' }
+    try {
+      window.localStorage.setItem(DEMO_KEY, JSON.stringify(demo))
+    } catch {
+      /* private mode: the session just lasts until reload */
+    }
+    setUser(demo)
+    setStatus('ready')
+    return demo
+  }, [])
+
   const signOut = useCallback(async () => {
+    if (readDemoUser()) {
+      try {
+        window.localStorage.removeItem(DEMO_KEY)
+      } catch {
+        /* ignore */
+      }
+      setUser(null)
+      return true
+    }
     try {
       await api.logout()
     } catch (e) {
@@ -64,7 +100,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     return true
   }, [])
 
-  const value = useMemo(() => ({ status, user, signIn, register, signOut, setUser }), [status, user, signIn, register, signOut])
+  const value = useMemo(() => ({ status, user, signIn, register, signOut, setUser, demoSignIn }), [status, user, signIn, register, signOut, demoSignIn])
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>
 }
 

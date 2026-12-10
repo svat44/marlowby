@@ -38,9 +38,9 @@ export default function Nav() {
       {pathname === '/' ? <a href="#inside-the-box">The experience</a> : <NavLink to="/experience">The experience</NavLink>}
       <NavLink to="/cities">Cities</NavLink>
       <NavLink to="/plans" className="editorial-nav__plans">Plans</NavLink>
-      {status === 'ready' && user && <button type="button" className="editorial-nav__out" onClick={() => void signOut().then((ok) => { if (ok) navigate('/', { replace: true }) })}>Sign out</button>}
-      {status === 'ready' && (user?.status === 'active' ? <NavLink to="/dashboard">My boxes</NavLink> : <NavLink to="/sign-in">{user ? 'Account' : 'Sign in'}</NavLink>)}
+      {status !== 'loading' && user && <button type="button" className="editorial-nav__out" onClick={() => void signOut().then((ok) => { if (ok) navigate('/', { replace: true }) })}>Sign out</button>}
+      {status !== 'loading' && (user?.status === 'active' ? <NavLink to="/dashboard">My boxes</NavLink> : <NavLink to="/sign-in">{user ? 'Account' : 'Sign in'}</NavLink>)}
     </nav>
-    <Link to="/subscribe" className="editorial-nav__start" aria-label="Start exploring"><span className="editorial-nav__start-label">Start exploring</span><span aria-hidden="true">↗</span></Link>
+    <Link to={user?.status === 'active' ? '/dashboard' : '/sign-in'} className="editorial-nav__start" aria-label="Start exploring"><span className="editorial-nav__start-label">Start exploring</span><span aria-hidden="true">↗</span></Link>
   </header>
 }

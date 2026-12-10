@@ -1,18 +1,10 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react'
 import { Link, Navigate, useNavigate, useSearchParams } from 'react-router-dom'
-import { AnimatePresence, motion, useAnimationControls, useReducedMotion } from 'motion/react'
 import { usePageTitle } from '../components/page/usePageTitle'
 import AuthBox from '../components/page/AuthBox'
-import { ApiError } from '../lib/api'
 import { useAuth } from '../lib/auth'
 import './SignIn.css'
 
-type Mode = 'signin' | 'create'
-type Errors = Record<string, string>
-
-const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
-const USERNAME_RE = /^[A-Za-z0-9_]{3,32}$/
-const EASE = [0.2, 0, 0, 1] as const
 // Auto-focus the first field only where there is a pointer and keyboard; on a phone it would throw the keyboard up on arrival.
 const canAutoFocus = typeof window !== 'undefined' && window.matchMedia('(hover: hover)').matches
 
@@ -21,160 +13,52 @@ function safeNext(value: string | null): string | null {
   return value && value.startsWith('/') && !value.startsWith('//') && !value.startsWith('/\\') ? value : null
 }
 
-type FieldProps = {
-  id: string
-  label: string
-  value: string
-  onChange: (v: string) => void
-  error?: string
-  hint?: string
-  type?: string
-  autoComplete?: string
-  autoFocus?: boolean
-  action?: { label: string; pressed: boolean; onClick: () => void }
-}
-
-function Field({ id, label, value, onChange, error, hint, type = 'text', autoComplete, autoFocus, action }: FieldProps) {
-  const describedBy = [error && `${id}-error`, hint && `${id}-hint`].filter(Boolean).join(' ') || undefined
-  return (
-    <div className="auth__field">
-      <label htmlFor={id}>{label}</label>
-      <div className="auth__control">
-        <input
-          id={id}
-          name={id}
-          type={type}
-          value={value}
-          autoComplete={autoComplete}
-          autoFocus={autoFocus}
-          autoCapitalize="none"
-          spellCheck={false}
-          aria-invalid={error ? true : undefined}
-          aria-describedby={describedBy}
-          onChange={(e) => onChange(e.target.value)}
-        />
-        {action && (
-          <button type="button" className="auth__reveal" aria-pressed={action.pressed} onClick={action.onClick}>
-            {action.label}
-          </button>
-        )}
-      </div>
-      {hint && !error && <p id={`${id}-hint`} className="auth__hint">{hint}</p>}
-      {error && <p id={`${id}-error`} className="auth__error"><span aria-hidden="true">!</span> {error}</p>}
-    </div>
-  )
-}
-
-const item = { hidden: { opacity: 0, y: 16 }, show: { opacity: 1, y: 0, transition: { duration: 0.45, ease: EASE } } }
-const list = { hidden: {}, show: { transition: { staggerChildren: 0.06, delayChildren: 0.05 } } }
+const GoogleG = () => (
+  <svg className="auth__google-icon" viewBox="0 0 48 48" aria-hidden="true">
+    <path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z" />
+    <path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z" />
+    <path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z" />
+    <path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z" />
+  </svg>
+)
 
 export default function SignIn() {
-  const [params, setParams] = useSearchParams()
+  usePageTitle('Sign in')
+  const [params] = useSearchParams()
   const navigate = useNavigate()
-  const { status, user, signIn, register } = useAuth()
-  const reduce = useReducedMotion() ?? false
-  const shake = useAnimationControls()
-  const mode: Mode = params.get('mode') === 'create' ? 'create' : 'signin'
-  usePageTitle(mode === 'create' ? 'Create account' : 'Sign in')
+  const { user, demoSignIn } = useAuth()
   const next = safeNext(params.get('next'))
-  const heading = useRef<HTMLHeadingElement>(null)
-
-  const [identifier, setIdentifier] = useState('')
-  const [username, setUsername] = useState('')
+  const emailField = useRef<HTMLInputElement>(null)
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
-  const [remember, setRemember] = useState(false)
   const [show, setShow] = useState(false)
-  const [errors, setErrors] = useState<Errors>({})
-  const [formError, setFormError] = useState('')
   const [busy, setBusy] = useState(false)
 
-  // Switching modes clears the old messages and puts the screen reader at the new heading.
   useEffect(() => {
-    setErrors({})
-    setFormError('')
-    setShow(false)
-  }, [mode])
+    if (canAutoFocus) emailField.current?.focus()
+  }, [])
 
-  // The form isn't on screen until the server check finishes, so the first-field focus waits for it.
-  const arrived = useRef(false)
-  useEffect(() => {
-    if (status !== 'ready' || user || arrived.current) return
-    arrived.current = true
-    if (canAutoFocus) requestAnimationFrame(() => document.getElementById(mode === 'signin' ? 'auth-identifier' : 'auth-username')?.focus())
-  }, [status, user, mode])
-
-  // After a mode switch the old form unmounts and the new one mounts; once that has happened, focus the new heading.
-  const [refocus, setRefocus] = useState(0)
-  useEffect(() => {
-    if (refocus) requestAnimationFrame(() => heading.current?.focus())
-  }, [refocus])
-
-  function setMode(m: Mode) {
-    const p = new URLSearchParams(params)
-    if (m === 'create') p.set('mode', 'create')
-    else p.delete('mode')
-    setParams(p, { replace: true })
-  }
-
-  function fail(next: Errors, message = '') {
-    setErrors(next)
-    setFormError(message)
-    if (!reduce) shake.start({ x: [0, -8, 7, -5, 3, 0], transition: { duration: 0.4 } })
-    const first = Object.keys(next)[0]
-    if (first) requestAnimationFrame(() => document.getElementById(`auth-${first}`)?.focus())
-    else requestAnimationFrame(() => document.getElementById('auth-form-error')?.focus())
-  }
-
-  async function submit(e: FormEvent) {
-    e.preventDefault()
+  // Demo only: any submit, or the Google button, signs in a local explorer and opens the dashboard.
+  function enter(address?: string) {
     if (busy) return
-    const found: Errors = {}
-    if (mode === 'signin') {
-      if (!identifier.trim()) found.identifier = 'Enter your username or email.'
-      if (!password) found.password = 'Enter your password.'
-    } else {
-      if (!USERNAME_RE.test(username)) found.username = 'Use 3 to 32 letters, numbers or underscores.'
-      if (!EMAIL_RE.test(email.trim())) found.email = 'Enter an email like name@example.com.'
-      if (password.length < 8 || password.length > 128) found.password = 'Use 8 to 128 characters.'
-    }
-    if (Object.keys(found).length) return fail(found)
-
     setBusy(true)
-    setErrors({})
-    setFormError('')
-    try {
-      if (mode === 'signin') {
-        const u = await signIn(identifier.trim(), password, remember)
-        navigate(u.status === 'active' ? next ?? '/dashboard' : '/subscribe' + (next?.startsWith('/subscribe') ? next.slice('/subscribe'.length) : ''), { replace: true })
-      } else {
-        await register(username, email.trim(), password)
-        navigate(next?.startsWith('/subscribe') ? next : '/subscribe', { replace: true })
-      }
-    } catch (err) {
-      setBusy(false)
-      if (err instanceof ApiError && err.offline) return fail({}, 'The demo server stopped responding. Start it and try again.')
-      if (err instanceof ApiError && err.code === 'validation') {
-        const map: Errors = {}
-        for (const [k, v] of Object.entries(err.fields)) map[k] = v
-        return fail(map)
-      }
-      fail({}, err instanceof ApiError ? err.message : 'Something went wrong. Try again.')
-    }
+    demoSignIn(address)
+    navigate(next ?? '/dashboard', { replace: true })
   }
 
-
-  if (status === 'ready' && user) {
-    const to = user.status === 'active' ? next ?? '/dashboard' : next?.startsWith('/subscribe') ? next : '/subscribe'
-    return <Navigate to={to} replace />
+  function submit(e: FormEvent) {
+    e.preventDefault()
+    enter(email)
   }
+
+  if (user?.status === 'active' && !busy) return <Navigate to={next ?? '/dashboard'} replace />
 
   return (
     <div className="auth">
       <aside className="auth__stage" data-auth-stage>
-        <p className="auth__voice" key={mode}>
-          <span className="auth__voice-line"><span>{mode === 'signin' ? 'Welcome back' : 'Your first box'}</span></span>
-          <span className="auth__voice-line"><span>{mode === 'signin' ? 'to your city.' : 'starts here.'}</span></span>
+        <p className="auth__voice">
+          <span className="auth__voice-line"><span>Welcome back</span></span>
+          <span className="auth__voice-line"><span>to your city.</span></span>
         </p>
         <div className="auth__box">
           <AuthBox className="auth__canvas" />
@@ -183,89 +67,40 @@ export default function SignIn() {
       </aside>
 
       <section className="auth__panel" aria-labelledby="auth-title">
-        {status === 'loading' ? (
-          <p className="auth__status" role="status">Checking the demo server…</p>
-        ) : status === 'offline' ? (
-          <div className="auth__offline">
-            <p className="auth__eyebrow">Accounts are off</p>
-            <h1 id="auth-title" ref={heading} tabIndex={-1} className="auth__title">No server</h1>
-            <p className="auth__lede">
-              Accounts need the small demo server that runs alongside this site, and it isn’t running here. Everything else works: you can still tour the cities and plans and try the local checkout.
-            </p>
-            <Link to="/subscribe" className="auth__submit auth__submit--link">Try the checkout</Link>
-          </div>
-        ) : (
-          <div className="auth__wrap">
-            <div className="auth__switch" role="group" aria-label="Account">
-              <button type="button" aria-pressed={mode === 'signin'} onClick={() => setMode('signin')}>Sign in</button>
-              <button type="button" aria-pressed={mode === 'create'} onClick={() => setMode('create')}>Create account</button>
+        <div className="auth__wrap">
+          <h1 id="auth-title" className="auth__title">Sign in</h1>
+          <p className="auth__lede">Pick up where your last box left off.</p>
+
+          <form onSubmit={submit} noValidate className="auth__form">
+            <div className="auth__field">
+              <label htmlFor="auth-email">Email</label>
+              <div className="auth__control">
+                <input ref={emailField} id="auth-email" name="email" type="email" value={email} onChange={(e) => setEmail(e.target.value)} autoComplete="email" autoCapitalize="none" spellCheck={false} placeholder="you@example.com" />
+              </div>
+            </div>
+            <div className="auth__field">
+              <label htmlFor="auth-password">Password</label>
+              <div className="auth__control">
+                <input id="auth-password" name="password" type={show ? 'text' : 'password'} value={password} onChange={(e) => setPassword(e.target.value)} autoComplete="current-password" placeholder="Your password" />
+                <button type="button" className="auth__reveal" aria-pressed={show} onClick={() => setShow((s) => !s)}>{show ? 'Hide' : 'Show'}</button>
+              </div>
             </div>
 
-            <AnimatePresence mode="wait" initial onExitComplete={() => setRefocus((n) => n + 1)}>
-              <motion.div key={mode} variants={list} initial="hidden" animate="show" exit={{ opacity: 0, y: -10, transition: { duration: 0.18 } }}>
-                <motion.h1 variants={item} id="auth-title" ref={heading} tabIndex={-1} className="auth__title">
-                  {mode === 'signin' ? 'Sign in' : 'Create account'}
-                </motion.h1>
-                <motion.p variants={item} className="auth__lede">
-                  {mode === 'signin'
-                    ? 'Pick up where your last box left off.'
-                    : 'Make an account first, then try the demo checkout to open your dashboard.'}
-                </motion.p>
+            <button type="submit" className="auth__submit" disabled={busy} aria-busy={busy}>
+              <span>{busy ? 'Signing in…' : 'Sign in'}</span>
+            </button>
+          </form>
 
-                <motion.form variants={item} onSubmit={submit} noValidate aria-describedby={formError ? 'auth-form-error' : undefined}>
-                  <motion.div animate={shake}>
-                    {formError && (
-                      <p id="auth-form-error" className="auth__alert" role="alert" tabIndex={-1}>
-                        <span aria-hidden="true">!</span> {formError}
-                      </p>
-                    )}
+          <p className="auth__or" aria-hidden="true"><span>or</span></p>
 
-                    {mode === 'signin' ? (
-                      <Field id="auth-identifier" label="Username or email" value={identifier} onChange={setIdentifier} error={errors.identifier} autoComplete="username" />
-                    ) : (
-                      <>
-                        <Field id="auth-username" label="Username" value={username} onChange={setUsername} error={errors.username} hint="3 to 32 letters, numbers or underscores." autoComplete="username" />
-                        <Field id="auth-email" label="Email" type="email" value={email} onChange={setEmail} error={errors.email} autoComplete="email" />
-                      </>
-                    )}
+          <button type="button" className="auth__google" disabled={busy} onClick={() => enter()}>
+            <GoogleG />
+            <span>Continue with Google</span>
+          </button>
 
-                    <Field
-                      id="auth-password"
-                      label="Password"
-                      type={show ? 'text' : 'password'}
-                      value={password}
-                      onChange={setPassword}
-                      error={errors.password}
-                      hint={mode === 'create' ? '8 or more characters.' : undefined}
-                      autoComplete={mode === 'signin' ? 'current-password' : 'new-password'}
-                      action={{ label: show ? 'Hide' : 'Show', pressed: show, onClick: () => setShow((s) => !s) }}
-                    />
-
-                    {mode === 'signin' && (
-                      <label className="auth__check">
-                        <input type="checkbox" checked={remember} onChange={(e) => setRemember(e.target.checked)} />
-                        <span>Keep me signed in on this computer</span>
-                      </label>
-                    )}
-
-                    <button type="submit" className="auth__submit" disabled={busy} aria-busy={busy}>
-                      <span>{busy ? (mode === 'signin' ? 'Signing in…' : 'Creating…') : mode === 'signin' ? 'Open my boxes' : 'Make my account'}</span>
-                    </button>
-                  </motion.div>
-                </motion.form>
-
-                <p className="auth__alt">
-                  {mode === 'signin' ? (
-                    <>New here? <button type="button" className="auth__link" onClick={() => setMode('create')}>Create an account</button></>
-                  ) : (
-                    <>Already a member? <button type="button" className="auth__link" onClick={() => setMode('signin')}>Sign in</button></>
-                  )}
-                </p>
-                <p className="auth__demo">Sample demo. Nothing is charged, and your account stays on this computer.</p>
-              </motion.div>
-            </AnimatePresence>
-          </div>
-        )}
+          <p className="auth__alt">New here? <Link to="/plans" className="auth__link">See the plans</Link></p>
+          <p className="auth__demo">Sample demo. No real sign-in happens: any entry opens a local explorer account that stays on this computer.</p>
+        </div>
       </section>
     </div>
   )

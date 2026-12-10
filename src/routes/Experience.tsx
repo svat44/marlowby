@@ -3,6 +3,7 @@ import { motion, useReducedMotion } from 'motion/react'
 import { Link, useSearchParams } from 'react-router-dom'
 import { usePageTitle } from '../components/page/usePageTitle'
 import { UnboxingScene } from '../components/page/UnboxingScene'
+import { ProductChapters } from '../components/page/ProductChapters'
 import { cityImage, citySrcSet } from '../data/cityMedia'
 import Magnet from '../components/references/Magnet'
 import { cityFromSlug, productsForCity } from '../data/cityProducts'
@@ -29,6 +30,7 @@ export function ExperienceScene({ heading: Heading = 'h2' }: { heading?: 'h1' | 
   }, { preventScrollReset: true })
 
   return <div className="experience-editorial experience-editorial--continuous" id="inside-the-box">
+    {!reduce ? <ProductChapters city={city} items={items} Heading={Heading} /> :
     <section className="experience-editorial__hero" aria-labelledby="experience-title">
       <div className="experience-city-window" aria-hidden="true"><img src={cityImage(city.photo.file)} srcSet={citySrcSet(city.photo.file)} sizes="100vw" alt="" /></div>
       <header><p className="editorial-index">The unboxing / {city.city} edition</p><Heading className="experience-title" id="experience-title">Meet your next <br /><em>obsession.</em></Heading></header>
@@ -62,7 +64,7 @@ export function ExperienceScene({ heading: Heading = 'h2' }: { heading?: 'h1' | 
         <span className="experience-editorial__scroll">A little of {city.city}<br />Scroll to look inside.</span>
       </div>
       <p className="visually-hidden" role="status">{open ? `Box open. Selected: ${item.label}.` : 'Box closed. Lift the lid to explore.'}</p>
-    </section>
+    </section>}
 
     <section className="city-discoveries" aria-labelledby="city-story-title">
       <div><p className="editorial-index">A place behind every little thing</p><h2 id="city-story-title">A little of<br /><em>{city.city}.</em></h2><p>{city.line}</p><Link to={`/cities?city=${city.photo.file}`}>Explore the city collection ↗</Link></div>

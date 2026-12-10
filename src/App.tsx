@@ -23,12 +23,13 @@ import { AuthProvider } from './lib/auth'
 
 export default function App() {
   const { pathname } = useLocation()
+  const appShell = pathname === '/dashboard' // the app has its own sidebar, so no marketing nav or footer
   return (
     <MotionConfig reducedMotion="user">
       <AuthProvider>
       <PointerFx />
       <a className="skip-link" href="#main">Skip to content</a>
-      <Nav />
+      {!appShell && <Nav />}
       <main id="main" tabIndex={-1}>
         {/* CSS fade (.route in global.css), opacity only: a transform here would break the sticky and fixed layers inside the scroll stories */}
         <PageErrorBoundary>
@@ -53,7 +54,7 @@ export default function App() {
           </Suspense>
         </PageErrorBoundary>
       </main>
-      <Footer />
+      {!appShell && <Footer />}
       <RouteAnnouncer />
       </AuthProvider>
     </MotionConfig>
