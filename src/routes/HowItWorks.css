@@ -37,12 +37,12 @@
 .how__ticks i {
   width: 22px;
   height: 3px;
-  background: rgb(var(--cream-rgb) / 0.3);
+  background: rgb(var(--cream-rgb) / 0.5);
   transition: background-color 0.3s var(--ease-standard), width 0.4s var(--ease-out);
 }
 
 .how__ticks button:hover i {
-  background: rgb(var(--cream-rgb) / 0.6);
+  background: rgb(var(--cream-rgb) / 0.8);
 }
 
 .how__ticks button[aria-current] i {
@@ -63,7 +63,7 @@
   gap: 0.6rem;
   min-height: 52svh;
   padding-block: 2rem;
-  opacity: 0.32;
+  opacity: 0.85; /* steps not in focus are only slightly quieter, so they stay at about 5:1 */
   transition: opacity 0.45s var(--ease-standard);
 }
 

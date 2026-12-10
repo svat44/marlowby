@@ -1,44 +1,44 @@
 import { useEffect, useRef, useState } from 'react'
-import { motion } from 'motion/react'
+import { motion, useReducedMotion } from 'motion/react'
 import { Link } from 'react-router-dom'
 import { PageHeader } from '../components/page/PageHeader'
 import { usePageTitle } from '../components/page/usePageTitle'
-import { BoxRender } from '../components/page/BoxRender'
+import TurnStage from '../components/page/TurnStage'
 import { EASE_OUT } from '../components/page/motion'
 import { PackingList } from '../components/page/PackingList'
 import { ArrowRight } from '../components/Icons'
 import './HowItWorks.css'
 
-/** What the box on the left is doing during the step: shut, open, or sliding off to be shipped. */
-type Step = { title: string; body: string; tag?: string; box: { open?: boolean; slide?: number } }
+/** Which frame of the box's turn each step shows: the box rolls round a little further with every step. */
+type Step = { title: string; body: string; tag?: string; frame: number }
 
-/** Each step also says what the box is doing, so the box on the left acts the story out. */
+/** Each step turns the box on the left, so the box acts the story out. */
 const STEPS: Step[] = [
   {
     title: 'Pick a plan',
     body: 'Pick a smaller box or a bigger one. Any plan can be sent as a gift.',
-    box: {},
+    frame: 4,
   },
   {
     title: 'We choose the city',
     body: 'Every month is a different U.S. city. You find out which one when your box ships.',
-    box: {},
+    frame: 16,
   },
   {
     title: 'Local makers fill it',
     body: 'The box is filled by that city’s own small businesses: food, drinks, art and goods made there.',
-    box: { open: true },
+    frame: 28,
   },
   {
     title: 'It ships to you',
-    body: 'Your box leaves at the start of the month and ships free anywhere in the U.S.',
+    body: 'In the plan, your box leaves at the start of the month and ships free anywhere in the U.S.',
     tag: 'Sample shipping details',
-    box: { slide: 0.12 },
+    frame: 40,
   },
   {
     title: 'Open the city',
     body: 'Read who made what, then cook the recipe on the back of the guide card.',
-    box: { open: true },
+    frame: 52,
   },
 ]
 
@@ -76,10 +76,11 @@ function useActiveStep(count: number) {
 export default function HowItWorks() {
   usePageTitle('How it works')
   const { refs, active } = useActiveStep(STEPS.length)
-  const go = (i: number) => refs.current[i]?.scrollIntoView({ behavior: 'smooth', block: 'center' })
+  const reduce = useReducedMotion()
+  const go = (i: number) => refs.current[i]?.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'center' })
 
   return (
-    <div className="page how">
+    <div className="page page--paper how">
       <PageHeader
         title="A new city at your door, every month"
         lede="Five steps from a city’s small businesses to your kitchen table."
@@ -97,11 +98,11 @@ export default function HowItWorks() {
 
       <section className="how__story page__section" aria-labelledby="how-story">
         <h2 className="sr-only" id="how-story">
-          The journey of a box
+          How a box travels
         </h2>
 
         <div className="how__stage">
-          <BoxRender size="clamp(220px, 30vw, 440px)" {...STEPS[active].box} />
+          <TurnStage className="how__box" style={{ width: 'clamp(260px, 36vw, 520px)', height: 'auto' }} frame={STEPS[active].frame} label={`The red Marlowby box, turned a little further for step ${active + 1}: ${STEPS[active].title}`} />
           <nav className="how__ticks" aria-label="Steps">
             {STEPS.map((s, i) => (
               <button key={s.title} type="button" aria-current={active === i ? 'step' : undefined} onClick={() => go(i)}>

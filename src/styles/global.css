@@ -72,11 +72,17 @@ a {
 }
 
 :focus-visible {
-  outline: 2px solid var(--coral);
+  outline: 3px solid var(--editorial-blue);
   outline-offset: 3px;
 }
 
-main:focus {
+/* dark pages: blue on near-black is too faint, so the ring turns cream */
+html.is-dark :focus-visible {
+  outline-color: var(--editorial-paper);
+}
+
+main:focus,
+main:focus-visible {
   outline: none;
 }
 
@@ -175,4 +181,56 @@ main:focus {
   font-weight: 600;
   font-size: var(--step--1);
   letter-spacing: 0.01em;
+}
+
+/* Shown only if a page fails to render */
+.page-error {
+  min-height: 80svh;
+  display: grid;
+  align-content: center;
+  justify-items: start;
+  gap: 1.5rem;
+  padding: 8rem var(--gutter) var(--section);
+}
+
+.page-error h1 {
+  font: 600 var(--step-display)/1.05 var(--font-heading);
+}
+
+/* page change: a CSS fade, so it never waits on JavaScript. Opacity only, which keeps sticky and fixed layers intact. */
+.route {
+  animation: route-in 0.35s var(--ease-standard) both;
+}
+
+@keyframes route-in {
+  from { opacity: 0; }
+}
+
+/* pressed feedback on the main controls */
+.editorial-button:active,
+.auth__submit:active,
+.dash__btn:active,
+.dash__soft:active,
+.auth__switch button:active,
+.co-btn:active {
+  transform: translateY(1px);
+}
+
+/* safety net: anything not covered by a component's own reduced-motion rule */
+@media (prefers-reduced-motion: reduce) {
+  .route { animation: none; }
+  .editorial-button:active, .auth__submit:active, .dash__btn:active, .dash__soft:active, .auth__switch button:active, .co-btn:active { transform: none; }
+  *, *::before, *::after {
+    scroll-behavior: auto !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* holds the page's height while a route's code loads, so the footer doesn't jump up and back */
+.route-wait {
+  min-height: 100svh;
+}
+
+@media print {
+  .page__rules li { opacity: 1 !important; transform: none !important; }
 }

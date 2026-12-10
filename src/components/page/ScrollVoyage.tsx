@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type ReactNode } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react'
 import { motion, useReducedMotion, useScroll } from 'motion/react'
 import { createTimeline } from 'animejs'
 import { CartonPart } from './CartonPart'
@@ -59,12 +59,21 @@ export function ScrollVoyage({ city = cityFromSlug('chicago'), items = productsF
     return () => { unsubscribe(); timeline.revert() }
   }, [reduce, scrollYProgress])
 
-  return <section id="choose-destination" className={`voyage ${reduce ? 'voyage--still' : ''}`} ref={section} aria-label="The journey inside a Marlowby box">
-    {reduce && <div className="voyage__accessible-picker">{controls}</div>}
+  // Controls that scroll out of the story are hidden, not unmounted. A focused one hands focus to the
+  // section first, so a keyboard user keeps their place instead of landing back at the top of the page.
+  useLayoutEffect(() => {
+    if (document.activeElement?.closest('.voyage__away')) section.current?.focus({ preventScroll: true })
+  }, [choosing, chapter])
+
+  const arrived = chapter === 2 || reduce
+  const headline = <h1 className="voyage__headline"><span className="voyage__word voyage__word--one">OPEN A</span>{' '}<span className="voyage__word voyage__word--two">NEW WORLD.</span></h1>
+
+  return <section id="choose-destination" className={`voyage ${reduce ? 'voyage--still' : ''}`} ref={section} tabIndex={-1} aria-label="The journey inside a Marlowby box">
+    {reduce && <div className="voyage__still-intro">{headline}<p className="voyage__still-line">A whole city. Inside a box.</p>{controls}</div>}
     <div className="voyage__stage" ref={stage}>
       <div className="voyage__night" aria-hidden="true" />
-      <h1 className="voyage__headline"><span className="voyage__word voyage__word--one">OPEN A</span><span className="voyage__word voyage__word--two">NEW WORLD.</span></h1>
-      <div className="voyage__intro-note"><p>A whole city. Inside a box.</p>{choosing && !reduce && controls}</div>
+      {!reduce && headline}
+      {!reduce && <div className="voyage__intro-note"><p>A whole city. Inside a box.</p><div className={choosing ? undefined : 'voyage__away'}>{controls}</div></div>}
       <div className="voyage__middle" aria-hidden="true"><span>SMALL FINDS.</span><em>Big stories.</em></div>
       <div className="voyage__objects" aria-hidden="true">
         <CartonPart className="voyage__base" part="base" />
@@ -78,11 +87,11 @@ export function ScrollVoyage({ city = cityFromSlug('chicago'), items = productsF
         <img src={cityImage(city.photo.file)} srcSet={citySrcSet(city.photo.file)} sizes="100vw" width="3200" height="2133" alt={city.photo.alt} loading="lazy" />
         <div className="voyage__city-caption"><span>{city.coords}</span><span>Your next change of scenery.</span></div>
         <div className="voyage__city-title" aria-hidden="true">{city.city}.</div>
-        {(chapter === 2 || reduce) && <p className="voyage__photo-credit">Photo: <a href={city.photo.source}>{city.photo.author}</a> · <a href={city.photo.license.url}>{city.photo.license.name}</a> · Resized</p>}
+        <p className={`voyage__photo-credit ${arrived ? '' : 'voyage__away'}`}>Photo: <a href={city.photo.source}>{city.photo.author}</a> · <a href={city.photo.license.url}>{city.photo.license.name}</a> · Resized</p>
       </div>
       <div className={`voyage__bottom ${chapter === 0 && !reduce ? 'voyage__bottom--ink' : ''}`}>
-        <span className="voyage__chapter">0{reduce ? 3 : chapter + 1} / 03 <span>{reduce || chapter === 2 ? 'Find your city' : chapter === 1 ? 'Meet the little discoveries' : 'Unpack your curiosity'}</span></span>
-        {chapter === 2 || reduce ? <a href="#inside-the-box">Meet your next obsession ↗</a> : null}
+        <span className="voyage__chapter">0{reduce ? 3 : chapter + 1} / 03 <span>{reduce || chapter === 2 ? 'Find your city' : chapter === 1 ? 'Open the box' : 'Choose a destination'}</span></span>
+        <a className={arrived ? undefined : 'voyage__away'} href="#inside-the-box">Meet your next obsession ↗</a>
       </div>
       <motion.div className="voyage__progress" style={{ scaleX: reduce ? 1 : scrollYProgress }} aria-hidden="true" />
       <p className="visually-hidden">Marlowby brings sample local goods, stories and a city guide together in a box. Scroll to see them open into a view of {city.city}.</p>

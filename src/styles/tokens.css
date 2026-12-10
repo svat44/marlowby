@@ -4,6 +4,8 @@
   --editorial-ink: #11110e;
   --editorial-night: #12100e;
   --editorial-red: #e73e18;
+  --editorial-red-deep: #c93412; /* fills behind white text: 5.3:1. White on --editorial-red is only 4.1:1 */
+  --editorial-card: #fffcf7; /* a white column or form on the paper, tinted so it is not stark */
   --editorial-blue: #193de4;
   --editorial-rule: rgb(17 17 14 / .55);
   --editorial-serif: 'Bodoni Moda Variable', Georgia, serif;

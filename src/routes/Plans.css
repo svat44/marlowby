@@ -1,261 +1,701 @@
-/* Plans and pricing page. Flat: solid colors, no gradients, no blur, no hover lift. */
+/* Plans: one page over slow footage of American cities. The question first, then one open box per plan as you scroll,
+   or all three plans side by side. Cream paper, ink, one red; fills, never outlines. */
 
-/* the three plans are shipping labels, stuck a little crooked on a sheet of kraft: the box they go on */
-.plans__grid {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  align-items: start;
-  gap: clamp(1.25rem, 2.5vw, 2.25rem);
-  padding: clamp(1.5rem, 4vw, 3.5rem) clamp(1.25rem, 3vw, 3rem);
-  background-color: var(--kraft);
-  border-radius: var(--radius-lg);
-}
-
-.plans__label--taster {
-  rotate: -0.8deg;
-}
-
-.plans__label--explorer {
-  rotate: 0.5deg;
-  margin-top: clamp(0.5rem, 1.5vw, 1.25rem);
-}
-
-.plans__label--resident {
-  rotate: -0.3deg;
-}
-
-/* one shipping label */
-.label {
+.plans-ed {
   position: relative;
-  display: grid;
-  gap: 0.9rem;
-  padding: clamp(0.9rem, 1.6vw, 1.25rem);
-  background-color: var(--paper);
-  color: var(--ink);
-  box-shadow: inset 0 0 0 2px var(--ink), var(--elev-1);
-  border-radius: var(--radius);
+  isolation: isolate;
+  clip-path: inset(0); /* keeps the fixed footage inside this page, so it never shows through the footer */
+  background: var(--editorial-paper);
+  color: var(--editorial-ink);
+  font-family: var(--editorial-sans);
+  padding: 0 6vw clamp(96px, 11vw, 180px);
+  min-height: 80svh;
 }
 
-.label__top {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto auto;
-  align-items: center;
-  gap: 0.6rem;
-}
-
-.label__brand {
-  margin: 0;
-  align-self: start;
-  font-family: var(--font-display);
-  font-weight: 900;
-  font-size: var(--step-0);
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
-}
-
-/* the postage square holds the price */
-.label__postage {
-  margin: 0;
-  display: grid;
-  justify-items: center;
-  padding: 0.45rem 0.7rem;
-  border: 2px dashed var(--ink);
-}
-
-.label__amount {
-  font-family: var(--font-heading);
-  word-spacing: var(--display-word-space);
-  font-weight: var(--heading-weight);
-  font-size: var(--step-2);
-  line-height: 1;
-}
-
-.label__per {
-  font-size: var(--step--1);
-  font-weight: 600;
-}
-
-.label__address {
-  margin: 0;
-  display: grid;
-  gap: 0.3rem;
-  font-size: var(--step--1);
-}
-
-.label__address div {
-  display: grid;
-  grid-template-columns: 4.5rem minmax(0, 1fr);
-}
-
-.label__address dt {
-  font-weight: 600;
-  text-transform: uppercase;
-  letter-spacing: 0.06em;
-  color: var(--ink-muted);
-}
-
-.label__address dd {
-  margin: 0;
-}
-
-.label__name {
-  margin: 0.25rem 0 0;
-  font-family: var(--font-heading);
-  word-spacing: var(--display-word-space);
-  font-weight: var(--heading-weight);
-  font-size: var(--step-3);
-  line-height: 1;
-}
-
-.label__blurb {
-  margin: 0;
-}
-
-.label__list {
-  font-size: var(--step--1);
-}
-
-.label__why {
-  margin: 0;
-  padding-top: 0.6rem;
-  border-top: 1px solid var(--rule-on-light);
-  font-weight: 600;
-  color: var(--ink);
-}
-
-.label__demo {
-  margin: 0;
-  font-size: var(--step--1);
-  color: var(--ink-muted);
-}
-
-.label__foot {
-  display: grid;
-  gap: 0.9rem;
-  margin-top: 0.25rem;
-}
-
-.label__cta {
-  justify-self: start;
-  transition:
-    background-color 0.2s var(--ease-standard),
-    box-shadow 0.2s var(--ease-standard),
-    color 0.2s var(--ease-standard);
-}
-
-.label__choose {
-  background-color: rgb(var(--ink-rgb) / 0.08);
-  color: var(--ink);
-}
-
-.label__choose:hover {
-  background-color: rgb(var(--ink-rgb) / 0.14);
-}
-
-.label__cta:focus-visible {
-  outline: 2px solid var(--coral-ink);
+.plans-ed :focus-visible {
+  outline: 3px solid var(--editorial-blue);
   outline-offset: 3px;
 }
 
-/* the best value is stamped on, in ink, at an angle, beside the postage */
-.label__stamp {
-  margin: 0;
-  padding: 0.3rem 0.6rem;
-  border: 2px solid var(--ink);
-  border-radius: var(--radius);
-  font-weight: 600;
-  font-size: var(--step--1);
-  text-transform: uppercase;
-  letter-spacing: 0.06em;
-  rotate: -8deg;
+/* the footage runs behind the whole page; a cream wash keeps ink text readable on any frame */
+.plans-bg {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
 }
 
-@media (max-width: 960px) {
-  .plans__grid {
-    grid-template-columns: minmax(0, 1fr);
-    max-width: 30rem;
-  }
-
-  .plans__label--explorer {
-    margin-top: 0;
-  }
-}
-
-/* Comparison table */
-
-.plans__scroll {
-  overflow-x: auto;
-  -webkit-overflow-scrolling: touch;
-  border-radius: var(--radius);
-}
-
-.plans__scroll:focus-visible {
-  outline: 2px solid var(--cream);
-  outline-offset: 3px;
-}
-
-.plans__table {
+.plans-bg video,
+.plans-bg img {
   width: 100%;
-  min-width: 36rem;
-  border-collapse: collapse;
-  color: var(--cream);
-  font-family: var(--font-body);
+  height: 100%;
+  object-fit: cover;
 }
 
-.plans__table th,
-.plans__table td {
-  padding: 0.9rem 1rem;
-  text-align: left;
-  vertical-align: top;
-  border-bottom: 1px solid rgb(var(--cream-rgb) / 0.16);
+.plans-bg::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: rgb(247 238 225 / 0.62);
 }
 
-.plans__table thead th {
-  font-weight: 600;
-  font-size: var(--step--1);
-  letter-spacing: 0.02em;
+/* The opening screen */
+
+.plans-splash {
+  position: relative;
+  min-height: 100svh;
+  display: flex;
+  flex-direction: column;
+  padding: max(132px, 20svh) 0 max(5svh, 32px);
 }
 
-.plans__table tbody th[scope='row'] {
-  font-weight: 400;
+.plans-splash__eyebrow {
+  align-self: flex-start;
+  margin: 0 0 clamp(14px, 2vw, 28px);
+  padding: 0.7em 1em;
+  background: rgb(247 238 225 / 0.86);
+  font: 800 0.78rem / 1 var(--editorial-sans);
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
 }
 
-.plans__table td {
-  font-size: var(--step--1);
-}
-
-.plans__flag {
-  color: var(--cream-muted);
-  font-weight: 400;
-}
-
-
-.plans__gift-line {
+.plans-splash__title {
   margin: 0;
-  flex: 1 1 18rem;
-  color: var(--ink-muted);
+  font: 800 clamp(2.3rem, 9.4vw, 9.4rem) / 0.96 var(--editorial-sans);
+  letter-spacing: -0.055em;
+  text-transform: uppercase;
 }
 
-/* Gifting */
+.plans-splash__line {
+  display: block;
+  overflow: hidden;
+  padding: 0.04em 0.1em 0.06em 0;
+}
 
-.plans__gift {
+.plans-splash__line > span {
+  display: block;
+}
+
+.plans-splash__note {
+  align-self: flex-start;
+  margin: clamp(18px, 2.4vw, 32px) 0 0;
+  padding: 0.55em 0.9em;
+  background: rgb(247 238 225 / 0.86);
+  font-size: 0.85rem;
+}
+
+/* the two ways on: scroll down for the boxes, or compare all three plans */
+.plans-splash__actions {
+  margin-top: auto;
+  padding-top: clamp(40px, 6vw, 80px);
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: 1rem 2rem;
-  padding: clamp(1.25rem, 2.5vw, 2rem);
-  border-radius: var(--radius-lg);
-  box-shadow: var(--elev-1);
+  gap: 1.2rem 2rem;
 }
 
-.plans__gift p {
+.plans-splash__scroll,
+.plans-splash__go,
+.tier__next,
+.plans-ed__back {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.9rem;
+  min-height: 3.4rem;
+  padding: 0 1.4rem;
+  border: 0;
+  font: 800 0.95rem / 1 var(--editorial-sans);
+  letter-spacing: -0.01em;
+  cursor: pointer;
+}
+
+.plans-splash__scroll,
+.tier__next,
+.plans-ed__back {
+  background: rgb(247 238 225 / 0.9);
+  color: var(--editorial-ink);
+}
+
+.plans-splash__go {
+  background: var(--editorial-ink);
+  color: var(--editorial-paper);
+}
+
+.plans-splash__scroll svg,
+.plans-splash__go svg {
+  width: 1.2rem;
+  height: 1.2rem;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: square;
+}
+
+.plans-splash__scroll:hover,
+.tier__next:hover,
+.plans-ed__back:hover {
+  background: var(--editorial-card);
+}
+
+.plans-splash__go:hover {
+  background: var(--editorial-red-deep);
+  color: #fff;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .plans-bg {
+    animation: splash-in 2.4s ease both;
+  }
+
+  .plans-splash__eyebrow {
+    animation: splash-note 1.4s ease 0.4s both;
+  }
+
+  .plans-splash__line > span {
+    animation: splash-line 2.4s cubic-bezier(0.25, 0.6, 0.3, 1) both;
+    animation-delay: calc(0.9s + var(--i) * 0.66s);
+  }
+
+  .plans-splash__note,
+  .plans-splash__actions {
+    animation: splash-note 1.6s ease 3.2s both;
+  }
+
+  .plans-splash__scroll svg {
+    animation: nudge 2.4s ease-in-out 4.4s infinite;
+  }
+}
+
+@keyframes splash-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes splash-line {
+  from {
+    transform: translateX(-9%);
+    opacity: 0;
+  }
+  to {
+    transform: none;
+    opacity: 1;
+  }
+}
+
+@keyframes splash-note {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes nudge {
+  0%,
+  70%,
+  100% {
+    transform: none;
+  }
+  85% {
+    transform: translateY(4px);
+  }
+}
+
+/* One plan, one box */
+
+.tier {
+  position: relative;
+  min-height: 100svh;
+  display: grid;
+  grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+  align-items: center;
+  gap: clamp(24px, 4vw, 80px);
+  padding: 100px 0 104px;
+}
+
+.tier__art {
+  position: relative;
+}
+
+.tier__scene {
+  position: relative;
+  height: clamp(320px, 36vw, 540px);
+}
+
+.tier__caption {
+  margin: 1rem 0 0;
+  padding: 0.55em 0.9em;
+  display: inline-block;
+  background: rgb(247 238 225 / 0.86);
+  font: 600 0.85rem / 1.3 var(--editorial-sans);
+}
+
+.tier__caption span {
+  font-weight: 800;
+  margin-right: 0.3em;
+}
+
+/* no panel behind the plan: it sits straight on the footage (the wash behind keeps the ink readable). Solid cards belong to the compare view. */
+.tier__card {
+  --ink-muted: #3b3830;
+  padding: clamp(8px, 1vw, 16px) 0;
+  max-width: 34rem;
+}
+
+.tier__step {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  margin: 0 0 1rem;
+  font: 800 0.75rem / 1 var(--editorial-sans);
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+}
+
+.tier__flag {
+  padding: 0.5em 0.8em;
+  background: var(--editorial-red);
+  color: var(--editorial-ink);
+}
+
+.tier__card h2 {
   margin: 0;
-  max-width: 48ch;
+  font: 500 clamp(2.2rem, 3.2vw, 3.2rem) / 1 var(--editorial-serif);
+}
+
+.tier__price {
+  margin: 0.9rem 0 0;
+  display: flex;
+  align-items: baseline;
+  gap: 0.5rem;
+  font-size: 0.9rem;
+  color: var(--ink-muted);
+}
+
+.tier__amount {
+  font: 700 clamp(2.7rem, 3.7vw, 3.7rem) / 1 var(--editorial-sans);
+  letter-spacing: -0.04em;
+  color: var(--editorial-ink);
+}
+
+.tier__blurb {
+  margin: 1rem 0 0;
+  max-width: 30ch;
+  font-size: 0.95rem;
+  line-height: 1.45;
+}
+
+.tier__count {
+  margin: clamp(16px, 1.6vw, 24px) 0 0.9rem;
+  padding-top: 1rem;
+  border-top: 1px solid rgb(17 17 14 / 0.1);
+  font: 700 0.8rem / 1.2 var(--editorial-sans);
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+.tier__count span {
+  display: block;
+  margin-bottom: 0.35rem;
+  font: 800 clamp(2.2rem, 3.4vw, 3.4rem) / 0.95 var(--editorial-sans);
+  letter-spacing: -0.06em;
+  text-transform: none;
+  color: var(--editorial-ink);
+}
+
+.tier__list {
+  font: 600 0.95rem / 1.4 var(--editorial-sans);
+  gap: 0.55rem;
+}
+
+.tier__choose {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: clamp(20px, 2vw, 28px);
+  padding: 1rem 1.3rem;
+  background: var(--editorial-ink);
+  color: var(--editorial-paper);
+  font: 800 0.95rem / 1.2 var(--editorial-sans);
+  text-decoration: none;
+  transition: background-color 0.3s ease;
+}
+
+.tier__choose:hover {
+  background: #2c2b26;
+}
+
+.tier__card--best .tier__choose {
+  background: var(--editorial-red-deep);
+  color: #fff;
+}
+
+.tier__card--best .tier__choose:hover {
+  background: #ad2b0d;
+}
+
+.tier__why {
+  margin: 0.9rem 0 0;
+  font-size: 0.85rem;
+  line-height: 1.4;
+  color: var(--ink-muted);
+}
+
+.tier__next {
+  position: absolute;
+  left: 0;
+  bottom: clamp(24px, 4vh, 48px);
+}
+
+/* Compare view: the three columns, whose rows line up */
+
+.plans-ed__compare {
+  padding: 132px 0 0;
+  min-height: 100svh;
+}
+
+.plans-ed__compare-head {
+  margin-bottom: clamp(28px, 3.4vw, 56px);
+}
+
+.plans-ed__compare-head h2 {
+  display: inline-block;
+  margin: 0;
+  padding: 0.12em 0.3em 0.12em 0;
+  background: rgb(247 238 225 / 0.86);
+  font: 800 clamp(2.1rem, 3.8vw, 3.9rem) / 0.96 var(--editorial-sans);
+  letter-spacing: -0.05em;
+  text-transform: uppercase;
+}
+
+.plans-ed__compare-head p {
+  margin: 1rem 0 1.4rem;
+  font: italic 500 clamp(1.15rem, 1.7vw, 1.7rem) / 1.25 var(--editorial-serif);
+}
+
+.plans-ed__compare-head h2:focus {
+  outline: none;
+}
+
+/* The three columns. On wide screens the rows are shared (subgrid), so "Maker stories" sits on one line across all three. */
+
+.plans-ed__grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: clamp(16px, 2.4vw, 40px);
+}
+
+.plan {
+  display: flex;
+  flex-direction: column;
+  background: var(--editorial-card);
+}
+
+.plan__head {
+  padding: clamp(28px, 3vw, 44px) clamp(28px, 3vw, 44px) clamp(24px, 2.6vw, 36px);
+}
+
+.plan--best .plan__head {
+  background: var(--editorial-red);
+}
+
+.plan__title {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.plan__title h2 {
+  margin: 0;
+  font: 500 2.1rem / 1 var(--editorial-serif);
+}
+
+.plan__flag {
+  margin: 0;
+  font: 800 0.75rem / 1 var(--editorial-sans);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.plan__price {
+  margin: 1rem 0 0;
+  display: flex;
+  align-items: baseline;
+  gap: 0.5rem;
+}
+
+.plan__amount {
+  font: 700 clamp(2.7rem, 3.7vw, 3.7rem) / 1 var(--editorial-sans);
+  letter-spacing: -0.04em;
+}
+
+.plan__per {
+  font-size: 0.9rem;
+}
+
+.plan__blurb {
+  margin: 1.1rem 0 0;
+  max-width: 28ch;
+  font-size: 0.95rem;
+  line-height: 1.4;
+}
+
+.plan:not(.plan--best) .plan__per {
+  color: var(--ink-muted);
+}
+
+.plan__rows {
+  margin: 0;
+  padding: 0 clamp(28px, 3vw, 44px);
+  order: 3;
+}
+
+.plan__row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 1rem;
+  min-height: 3rem;
+  border-top: 1px solid rgb(17 17 14 / 0.1);
+  font-size: 0.9rem;
+}
+
+.plan__row dt {
+  color: var(--ink-muted);
+}
+
+.plan__row dd {
+  margin: 0;
+  font-weight: 700;
+  text-align: right;
+}
+
+.plan__row--no dd {
+  font-weight: 400;
+  color: var(--ink-muted);
+}
+
+.plan__foot {
+  order: 2;
+  padding: 4px clamp(28px, 3vw, 44px) clamp(32px, 3.4vw, 52px);
+}
+
+.plan__choose {
+  display: block;
+  padding: 0.95rem 1rem;
+  background: var(--editorial-ink);
+  color: var(--editorial-paper);
+  font: 700 0.95rem / 1.2 var(--editorial-sans);
+  text-align: center;
+  text-decoration: none;
+  transition: background-color 0.2s;
+}
+
+.plan__choose:hover {
+  background: #2c2b26;
+}
+
+.plan--best .plan__choose {
+  background: var(--editorial-red-deep);
+  color: #fff;
+}
+
+.plan--best .plan__choose:hover {
+  background: #ad2b0d;
+}
+
+.plan__why {
+  margin: 0.8rem 0 0;
+  font-size: 0.85rem;
+  line-height: 1.4;
+  color: var(--ink-muted);
+}
+
+@media (min-width: 900px) {
+  .plans-ed__grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-template-rows: auto repeat(7, auto) auto;
+  }
+
+  .plan {
+    display: grid;
+    grid-row: span 9;
+    grid-template-rows: subgrid;
+    row-gap: 0;
+  }
+
+  .plan__head {
+    grid-row: 1;
+  }
+
+  .plan__rows {
+    grid-row: 2 / span 7;
+    display: grid;
+    grid-template-rows: subgrid;
+  }
+
+  .plan__foot {
+    grid-row: 9;
+    order: 0;
+    padding-top: clamp(28px, 3vw, 44px);
+  }
+}
+
+/* Gift line */
+
+.plans-ed__gift {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.9rem 2rem;
+  margin-top: clamp(40px, 4.5vw, 72px);
+  font-size: 0.95rem;
+}
+
+.plans-ed__gift p {
+  margin: 0;
+  max-width: 62ch;
+}
+
+.plans-ed__gift p span {
+  display: block;
+  margin-top: 0.2rem;
+  font-size: 0.85rem;
+  color: var(--ink-muted);
+}
+
+.plans-ed__gift-link {
+  padding: 0.8rem 1.2rem;
+  background: rgb(17 17 14 / 0.08);
+  font-weight: 700;
+  text-decoration: none;
+  transition: background-color 0.2s;
+}
+
+.plans-ed__gift-link:hover {
+  background: rgb(17 17 14 / 0.15);
+}
+
+/* What the team hasn't settled yet */
+
+.plans-ed__open {
+  margin-top: clamp(120px, 13vw, 220px);
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1.8rem;
+}
+
+.plans-ed__open h2 {
+  margin: 0;
+  font: 500 clamp(2rem, 3.4vw, 3.2rem) / 1 var(--editorial-serif);
+}
+
+.plans-ed__open-note {
+  margin: -0.6rem 0 0;
+  color: var(--ink-muted);
+}
+
+.plans-ed__open ul {
+  margin: 0.6rem 0 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr));
+  gap: 2.4rem 3rem;
+}
+
+.plans-ed__open li {
+  padding-top: 0.8rem;
+  border-top: 2px solid var(--editorial-ink);
+}
+
+.plans-ed__open h3 {
+  margin: 0 0 0.4rem;
+  font: 700 1rem / 1.3 var(--editorial-sans);
+}
+
+.plans-ed__open li p {
+  margin: 0;
+  font-size: 0.95rem;
+  line-height: 1.45;
+  color: var(--ink-muted);
+}
+
+.plans-ed__more {
+  margin: 0.6rem 0 0;
+}
+
+.plans-ed__more a {
+  font-weight: 700;
+}
+
+/* below the tour these sit on the footage, so each gets a solid cream panel */
+.plans-ed__gift,
+.plans-ed__open {
+  padding: clamp(24px, 3vw, 48px);
+  background: rgb(247 238 225 / 0.94);
+}
+
+.plans-ed__open {
+  margin-top: clamp(24px, 3vw, 48px);
+}
+
+@media (max-width: 899px) {
+  .plans-splash {
+    padding-top: max(112px, 17svh);
+  }
+
+  .plans-splash__title {
+    font-size: 12.4vw;
+  }
+
+  .plans-splash__actions > * {
+    flex: 1 1 100%;
+    justify-content: space-between;
+  }
+
+  .tier {
+    grid-template-columns: minmax(0, 1fr);
+    min-height: 0;
+    padding: 96px 0 64px;
+  }
+
+  .tier__scene {
+    height: clamp(280px, 78vw, 420px);
+  }
+
+  .tier__next {
+    position: static;
+    justify-self: stretch;
+    justify-content: space-between;
+  }
+
+  .plans-ed__compare {
+    padding-top: 96px;
+    min-height: 0;
+  }
+
+  .plan__head,
+  .plan__foot,
+  .plan__rows {
+    padding-inline: 24px;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .label__cta {
+  .plan__choose,
+  .plans-ed__gift-link {
     transition: none;
   }
 }

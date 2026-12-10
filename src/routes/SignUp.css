@@ -1,54 +1,121 @@
-/* Sign up page. Flat: solid colors, no gradients, no blur, no hover lift. */
+/* Demo checkout: the editorial system. Cream paper, a white form and summary, one ink band, one red button. */
 
-.signup__layout {
+.checkout {
+  background: var(--editorial-paper);
+  color: var(--editorial-ink);
+  font-family: var(--editorial-sans);
+  padding: clamp(120px, 11vw, 180px) 6vw clamp(96px, 11vw, 180px);
+  min-height: 80svh;
+}
+
+.checkout :focus-visible {
+  outline: 3px solid var(--editorial-blue);
+  outline-offset: 3px;
+}
+
+/* Steps */
+
+.co-steps {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 2rem;
+  margin: 0 0 clamp(2rem, 3vw, 3.5rem);
+  padding: 0;
+  list-style: none;
+  font-size: 0.85rem;
+  color: var(--ink-muted);
+}
+
+.co-steps__item {
+  padding-bottom: 0.25rem;
+  border-bottom: 2px solid transparent;
+}
+
+.co-steps__item a {
+  color: inherit;
+}
+
+.co-steps__item[aria-current='step'] {
+  border-bottom-color: var(--editorial-ink);
+  color: var(--editorial-ink);
+  font-weight: 800;
+}
+
+/* Head and demo band */
+
+.checkout__title {
+  margin: 0;
+  font: 800 clamp(2.1rem, 4.2vw, 4.2rem) / 0.92 var(--editorial-sans);
+  letter-spacing: -0.05em;
+  text-transform: uppercase;
+  overflow-wrap: anywhere;
+}
+
+.checkout__title:focus {
+  outline: none;
+}
+
+.checkout__lede {
+  margin: 1.2rem 0 0;
+  font: italic 500 clamp(1.15rem, 1.7vw, 1.7rem) / 1.25 var(--editorial-serif);
+}
+
+.checkout__band {
+  margin: clamp(40px, 5vw, 80px) 0 clamp(24px, 3vw, 48px);
+  padding: 1.1rem 1.5rem;
+  background: var(--editorial-ink);
+  color: var(--editorial-paper);
+  font-size: 0.95rem;
+  font-weight: 600;
+}
+
+/* Two columns */
+
+.checkout__layout {
   display: grid;
-  grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
-  gap: clamp(1.5rem, 4vw, 3rem);
+  grid-template-columns: minmax(0, 1fr);
+  gap: clamp(20px, 3vw, 56px);
   align-items: start;
 }
 
-.signup__main {
+@media (min-width: 900px) {
+  .checkout__layout {
+    grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+  }
+
+  .co-summary {
+    position: sticky;
+    top: 96px;
+  }
+}
+
+.checkout__main {
   min-width: 0;
 }
 
-.signup__summary {
-  display: grid;
-  gap: 0.75rem;
+.co-panel {
+  background: var(--editorial-card);
+  padding: clamp(1.5rem, 3.6vw, 3.25rem);
+  color-scheme: light; /* a light card on a page that may be dark: keeps empty checkboxes and selects looking empty */
 }
-
-@media (min-width: 861px) {
-  .signup__summary {
-    position: sticky;
-    top: 6rem;
-  }
-}
-
-@media (max-width: 860px) {
-  .signup__layout {
-    grid-template-columns: minmax(0, 1fr);
-  }
-}
-
-/* Form */
 
 .signup__form {
   display: grid;
-  gap: 1.25rem;
+  gap: 1.6rem;
 }
 
-.signup__fieldset {
-  border: 0;
+.co-panel__title {
   margin: 0;
-  padding: 0;
-  min-width: 0;
-  display: grid;
-  gap: 0.5rem;
+  font: 500 clamp(1.6rem, 2.2vw, 2.1rem) / 1.05 var(--editorial-serif);
 }
 
-.signup__fieldset legend {
-  padding: 0;
-  margin-bottom: 0.4rem;
+.signup__required {
+  margin: -0.5rem 0 0;
+  font-size: 0.85rem;
+  color: var(--ink-muted);
 }
+
+/* Fields. Edges stay on form fields so they can be found (about 55% ink). */
 
 .signup__field {
   display: grid;
@@ -57,35 +124,24 @@
 }
 
 .signup__label {
-  font-family: var(--font-body);
-  font-weight: 600;
-  color: var(--ink);
+  font-size: 0.85rem;
+  font-weight: 700;
 }
 
 .signup__input {
   box-sizing: border-box;
   width: 100%;
-  min-height: 44px;
+  min-height: 46px;
   padding: 0.6rem 0.8rem;
-  font-family: var(--font-body);
-  font-size: var(--step-0);
-  color: var(--ink);
-  background-color: var(--paper);
-  border: 1px solid rgb(var(--ink-rgb) / 0.35);
-  border-radius: var(--radius);
-  transition:
-    background-color 0.2s var(--ease-standard),
-    box-shadow 0.2s var(--ease-standard),
-    color 0.2s var(--ease-standard);
+  font: 500 1rem var(--editorial-sans);
+  color: var(--editorial-ink);
+  background-color: #eadfcf;
+  border: 0;
+  border-radius: 0;
 }
 
 .signup__input[aria-invalid='true'] {
-  box-shadow: inset 0 0 0 2px var(--coral-ink);
-}
-
-.signup__input:focus {
-  outline: 2px solid var(--ink);
-  outline-offset: 1px;
+  background-color: #ffe1da;
 }
 
 .signup__select {
@@ -100,19 +156,17 @@
 
 .signup__error {
   margin: 0;
-  color: var(--coral-ink);
-  font-family: var(--font-body);
-  font-size: var(--step--1);
-  font-weight: 600;
+  color: var(--editorial-red-deep);
+  font-size: 0.85rem;
+  font-weight: 700;
 }
 
 .signup__counter {
   margin: 0;
   justify-self: end;
-  font-family: var(--font-body);
+  font-size: 0.85rem;
   font-weight: 600;
-  font-size: var(--step--1);
-  color: var(--ink);
+  color: var(--ink-muted);
 }
 
 .signup__pair {
@@ -121,102 +175,9 @@
   gap: 1rem;
 }
 
-@media (max-width: 560px) {
-  .signup__pair {
-    grid-template-columns: minmax(0, 1fr);
-  }
-}
-
 .signup__gift {
   display: grid;
-  gap: 1.25rem;
-}
-
-/* Plan rows */
-
-.signup__plans {
-  display: grid;
-  gap: 0.5rem;
-}
-
-.signup__plan {
-  position: relative;
-  display: flex;
-  align-items: center;
-  gap: 0.75rem;
-  width: 100%;
-  min-height: 44px;
-  box-sizing: border-box;
-  padding: 0.6rem 0.9rem;
-  color: var(--ink);
-  background-color: var(--paper);
-  border-radius: var(--radius);
-  box-shadow: inset 0 0 0 1px rgb(var(--ink-rgb) / 0.35);
-  cursor: pointer;
-  transition:
-    background-color 0.2s var(--ease-standard),
-    box-shadow 0.2s var(--ease-standard),
-    color 0.2s var(--ease-standard);
-}
-
-.signup__plan--selected {
-  box-shadow: inset 0 0 0 2px var(--ink);
-}
-
-.signup__plan:focus-within {
-  outline: 2px solid var(--ink);
-  outline-offset: 1px;
-}
-
-/* The native radio is kept for keyboard and screen reader use; the row is the visible control. */
-.signup__plan-input {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  margin: 0;
-  opacity: 0;
-  pointer-events: none;
-}
-
-.signup__plan-dot {
-  flex: none;
-  width: 1.1rem;
-  height: 1.1rem;
-  border-radius: 50%;
-  box-shadow: inset 0 0 0 2px var(--ink);
-  transition: background-color 0.2s var(--ease-standard);
-}
-
-.signup__plan--selected .signup__plan-dot {
-  box-shadow: inset 0 0 0 2px var(--ink), inset 0 0 0 5px var(--paper);
-  background-color: var(--ink);
-}
-
-.signup__plan-name {
-  display: inline-flex;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 0.5rem;
-  font-family: var(--font-body);
-  font-weight: 600;
-}
-
-.signup__plan-price {
-  margin-left: auto;
-  font-family: var(--font-body);
-  white-space: nowrap;
-}
-
-.signup__tag {
-  display: inline-block;
-  padding: 0.15rem 0.45rem;
-  font-family: var(--font-body);
-  font-size: var(--step--1);
-  font-weight: 600;
-  letter-spacing: 0.01em;
-  color: var(--cream);
-  background-color: var(--ink);
-  border-radius: var(--radius);
+  gap: 1.6rem;
 }
 
 /* Checkboxes */
@@ -226,23 +187,16 @@
   align-items: center;
   gap: 0.75rem;
   min-height: 44px;
-  color: var(--ink);
-  font-family: var(--font-body);
   cursor: pointer;
 }
 
 .signup__check input {
   flex: none;
-  width: 1.25rem;
-  height: 1.25rem;
+  width: 1.3rem;
+  height: 1.3rem;
   margin: 0;
-  accent-color: var(--ink);
+  accent-color: var(--editorial-ink);
   cursor: pointer;
-}
-
-.signup__check input:focus-visible {
-  outline: 2px solid var(--ink);
-  outline-offset: 2px;
 }
 
 .signup__terms {
@@ -250,21 +204,95 @@
   gap: 0.4rem;
 }
 
+/* The demo card: tinted and locked, so it reads as a sample and nobody types a real number into it */
+
+.co-pay {
+  display: grid;
+  gap: 1.3rem;
+  padding-top: 2.2rem;
+  border-top: 1px solid rgb(var(--ink-rgb) / 0.14);
+}
+
+.co-pay__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem 1rem;
+}
+
+.co-chip {
+  padding: 0.3rem 0.6rem;
+  background: rgb(var(--ink-rgb) / 0.1);
+  font-size: 0.75rem;
+  font-weight: 800;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.co-pay .signup__required {
+  margin-top: -0.4rem;
+}
+
+.signup__input--locked,
+.signup__input--locked:disabled {
+  background-color: rgb(var(--ink-rgb) / 0.08);
+  border-color: transparent;
+  color: var(--editorial-ink);
+  -webkit-text-fill-color: var(--editorial-ink);
+  opacity: 1;
+  cursor: not-allowed;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.04em;
+}
+
+/* Buttons */
+
+.co-btn {
+  display: inline-block;
+  padding: 0.95rem 1.6rem;
+  border: 0;
+  background: var(--editorial-red-deep);
+  color: #fff;
+  font: 700 1rem / 1.2 var(--editorial-sans);
+  text-align: center;
+  text-decoration: none;
+  cursor: pointer;
+  transition: background-color 0.2s;
+}
+
+.co-btn:hover {
+  background: #ad2b0d;
+}
+
+.co-btn--full {
+  width: 100%;
+}
+
+.signup__text-btn {
+  min-height: 44px;
+  padding: 0.7em 0.6em;
+  border: 0;
+  background: none;
+  color: var(--editorial-ink);
+  font: 700 1rem var(--editorial-sans);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+
 /* Error summary */
 
 .signup__alert {
   padding: 0.9rem 1rem;
-  color: var(--ink);
-  background-color: var(--paper);
-  border-radius: var(--radius-lg);
-  box-shadow: inset 0 0 0 2px var(--coral-ink);
+  background: var(--editorial-paper);
+  background-color: #ffe1da;
 }
 
 .signup__alert-title {
   margin: 0 0 0.25rem;
-  font-family: var(--font-body);
-  font-weight: 600;
-  color: var(--coral-ink);
+  font-weight: 800;
+  color: var(--editorial-red-deep);
 }
 
 .signup__alert-list {
@@ -276,173 +304,123 @@
   display: inline-flex;
   align-items: center;
   min-height: 44px;
-  color: var(--coral-ink);
-  font-weight: 600;
+  color: var(--editorial-red-deep);
+  font-weight: 700;
   text-decoration: underline;
   text-underline-offset: 3px;
 }
 
-.signup__alert-list a:focus {
-  outline: 2px solid var(--ink);
-  outline-offset: 1px;
+/* Finish screen */
+
+.co-done {
+  display: grid;
+  gap: 1rem;
+  font-size: 1.05rem;
 }
 
-/* Confirmation */
+.co-done p {
+  margin: 0;
+  max-width: 52ch;
+  overflow-wrap: anywhere;
+}
 
-.signup__done {
+
+.co-done__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 1.2rem;
+  margin-top: 0.4rem;
+}
+
+/* Order summary */
+
+.co-summary {
   display: grid;
+  gap: 1.3rem;
+}
+
+.co-summary__top {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
   gap: 1rem;
 }
 
-.signup__done-title {
+.co-summary__plan {
   margin: 0;
-  font-family: var(--font-heading); word-spacing: var(--display-word-space);
-  font-weight: var(--heading-weight);
-  font-size: var(--step-2);
-  line-height: 1.1;
-  letter-spacing: -0.015em;
+  font: 500 2.1rem / 1 var(--editorial-serif);
 }
 
-.signup__done-title:focus {
-  outline: 2px solid var(--ink);
-  outline-offset: 4px;
-}
-
-.signup .signup__outline,
-.signup .signup__outline:hover,
-.signup .signup__outline:active {
-  color: var(--ink);
-  background-color: rgb(var(--ink-rgb) / 0.08);
-  box-shadow: none;
-}
-
-.signup .signup__outline:hover {
-  background-color: rgb(var(--ink-rgb) / 0.14);
-}
-
-.signup__text-btn {
-  min-height: 44px;
-  padding: 0.7em 0.6em;
-  border: 0;
-  background: none;
-  color: var(--ink);
-  font: inherit;
-  font-weight: 600;
-  text-decoration: underline;
+.co-summary__change {
+  display: inline-flex;
+  align-items: center;
+  min-height: 24px;
+  font-size: 0.9rem;
+  font-weight: 700;
   text-underline-offset: 3px;
-  cursor: pointer;
 }
 
-.signup__text-btn:focus-visible {
-  outline: 2px solid var(--ink);
-  outline-offset: 1px;
-}
-
-/* Order summary (card--dark) */
-
-.signup__summary-title {
+.co-summary__price {
   margin: 0;
-  font-family: var(--font-body);
-  font-weight: 600;
-  font-size: var(--step-0);
-  color: var(--cream-muted);
+  color: var(--ink-muted);
 }
 
-.signup__summary-plan {
+.co-summary__price span {
+  color: var(--editorial-ink);
+  font: 700 2.3rem / 1 var(--editorial-sans);
+  letter-spacing: -0.04em;
+}
+
+.co-summary__list {
   margin: 0;
-  font-family: var(--font-heading); word-spacing: var(--display-word-space);
-  font-weight: var(--heading-weight);
-  font-size: var(--step-2);
-  line-height: 1.1;
+  padding: 0;
+  list-style: none;
 }
 
-.signup__summary-price {
+.co-summary__list li {
+  padding: 0.6rem 0;
+  border-top: 1px solid rgb(var(--ink-rgb) / 0.13);
+  font-size: 0.92rem;
+  line-height: 1.4;
+}
+
+.co-summary__gift {
   margin: 0;
-  font-family: var(--font-body);
-  font-weight: 600;
-  font-size: var(--step-1);
+  padding-top: 0.6rem;
+  border-top: 1px solid rgb(var(--ink-rgb) / 0.13);
+  font-size: 0.92rem;
+  overflow-wrap: anywhere;
 }
 
-.signup__summary-price span {
-  font-weight: 400;
-  color: var(--cream-muted);
-}
-
-.signup__facts {
+.co-summary__charge {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 1rem;
   margin: 0;
-  display: grid;
-  gap: 0.75rem;
+  padding-top: 0.8rem;
+  border-top: 2px solid var(--editorial-ink);
 }
 
-.signup__facts div {
-  display: grid;
-  gap: 0.15rem;
+.co-summary__charge strong {
+  font-size: 1.15rem;
 }
 
-.signup__facts dt {
-  font-family: var(--font-body);
-  font-weight: 600;
-  font-size: var(--step--1);
-  letter-spacing: 0.01em;
-  color: var(--cream-muted);
-}
-
-.signup__facts dd {
+.co-summary__note {
   margin: 0;
+  font-size: 0.82rem;
+  color: var(--ink-muted);
+}
+
+@media (max-width: 560px) {
+  .signup__pair {
+    grid-template-columns: minmax(0, 1fr);
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .signup__input,
-  .signup__plan,
-  .signup__plan-dot,
-  .signup__check,
-  .signup__text-btn {
+  .co-btn {
     transition: none;
   }
-}
-
-/* the summary's box: its label is the shipping label, filled in live */
-.signup__box {
-  display: grid;
-  justify-items: center;
-  gap: 0.25rem;
-  margin: -0.5rem 0 1rem;
-  padding-bottom: 1rem;
-  border-bottom: 1px solid rgb(var(--cream-rgb) / 0.16);
-}
-
-.signup__box-note {
-  margin: 0;
-  font-weight: 600;
-  font-size: var(--step--1);
-  color: var(--cream-muted);
-}
-
-@media (max-width: 860px) {
-  .signup__box {
-    display: none;
-  }
-}
-
-/* the shipping label beside the box, on kraft like a real one */
-.signup__ship {
-  display: grid;
-  gap: 0.1rem;
-  width: min(100%, 16rem);
-  margin-top: 0.25rem;
-  padding: 0.6rem 0.8rem;
-  background: var(--kraft);
-  color: var(--ink);
-  border-radius: var(--radius);
-  font-size: var(--step--1);
-  line-height: 1.35;
-  text-align: left;
-  overflow-wrap: anywhere;
-}
-.signup__ship span:first-child {
-  font-weight: 600;
-}
-.signup__ship strong {
-  font-family: var(--font-heading);
-  font-weight: var(--heading-weight);
 }

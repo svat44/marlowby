@@ -1,7 +1,7 @@
 import { Link } from 'react-router-dom'
 import { PageHeader } from '../components/page/PageHeader'
 import { usePageTitle } from '../components/page/usePageTitle'
-import { BoxRender } from '../components/page/BoxRender'
+import TurnStage from '../components/page/TurnStage'
 import { RuleList } from '../components/page/motion'
 import { ArrowRight } from '../components/Icons'
 import './About.css'
@@ -9,7 +9,7 @@ import './About.css'
 const VALUES = [
   {
     title: 'Small businesses first',
-    body: 'Everything in a box comes from an independent business in that month’s city. No chains, and no warehouse filler to make the box look full.',
+    body: 'The plan: everything in a box comes from an independent business in that month’s city. No chains, and no warehouse filler to make the box look full.',
   },
   {
     title: 'Honest about what’s real',
@@ -18,21 +18,21 @@ const VALUES = [
 ]
 
 const COMMITMENTS = [
-  'We buy from each partner at fair wholesale prices.',
-  'We tell each maker’s story in the box, so you know who you’re supporting.',
-  'We feature a different city every month, so the support moves around the country.',
-  'If a maker runs short, we tell you and swap in another maker from the same city. We don’t pad the box.',
+  'We would buy from each partner at fair wholesale prices.',
+  'We would tell each maker’s story in the box, so you know who you’re supporting.',
+  'We would feature a different city every month, so the support moves around the country.',
+  'If a maker ran short, we would tell you and swap in another maker from the same city. We wouldn’t pad the box.',
 ]
 
 export default function About() {
   usePageTitle('About and mission')
 
   return (
-    <div className="page about">
+    <div className="page page--paper about">
       <PageHeader
         title="A city is more than its landmarks"
-        lede="The best part of a city is usually a small shop you’d only find by walking past it. Marlowby packs a few of those shops into a box for people who can’t visit, and the shops get paid for it."
-        art={<BoxRender size="clamp(240px, 30vw, 440px)" open />}
+        lede="The best part of a city is usually a small shop you’d only find by walking past it. Marlowby packs a few of those shops into a box for people who can’t visit, and, once Marlowby launches, the shops would get paid for it."
+        art={<TurnStage still frame={28} style={{ width: 'clamp(260px, 32vw, 460px)', height: 'auto' }} label="The red Marlowby box, open" />}
       />
 
       <section className="page__section" aria-labelledby="about-care">
@@ -73,7 +73,7 @@ export default function About() {
             See plans <ArrowRight />
           </Link>
           <Link to="/partners" className="btn btn--ink">
-            Meet the makers
+            See example makers
           </Link>
         </div>
       </div>

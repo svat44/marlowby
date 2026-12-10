@@ -23,6 +23,9 @@
 .editorial-nav--dark .editorial-nav__links a:hover, .editorial-nav--dark .editorial-nav__links a[aria-current=page] { background:var(--surface-dark); }
 .editorial-nav__start { font-size:14px; min-height:46px; }
 .editorial-nav a:focus-visible, .editorial-nav button:focus-visible { outline:2px solid currentColor; outline-offset:3px; }
+/* The start button is inverted against the bar, so its own text colour would vanish into the bar. */
+.editorial-nav--paper .editorial-nav__start:focus-visible { outline-color:var(--editorial-ink); }
+.editorial-nav--dark .editorial-nav__start:focus-visible { outline-color:var(--editorial-paper); }
 .destination-picker > div { border:0; padding:3px 14px 3px 18px; gap:16px; background:var(--glass-light); box-shadow:var(--glass-shadow); -webkit-backdrop-filter:var(--glass-blur); backdrop-filter:var(--glass-blur); }
 .destination-picker select { font-size:24px; min-width:130px; }
 .destination-picker button { padding:0 10px; }

@@ -8,7 +8,7 @@ import Magnet from '../components/references/Magnet'
 import { cityFromSlug, productsForCity } from '../data/cityProducts'
 import './Experience.css'
 
-export function ExperienceScene() {
+export function ExperienceScene({ heading: Heading = 'h2' }: { heading?: 'h1' | 'h2' }) {
   const [params, setParams] = useSearchParams()
   const city = cityFromSlug(params.get('city'))
   const items = productsForCity(city.photo.file)
@@ -31,10 +31,10 @@ export function ExperienceScene() {
   return <div className="experience-editorial experience-editorial--continuous" id="inside-the-box">
     <section className="experience-editorial__hero" aria-labelledby="experience-title">
       <div className="experience-city-window" aria-hidden="true"><img src={cityImage(city.photo.file)} srcSet={citySrcSet(city.photo.file)} sizes="100vw" alt="" /></div>
-      <header><p className="editorial-index">The unboxing / {city.city} edition</p><h2 className="experience-title" id="experience-title">Meet your next<br /><em>obsession.</em></h2></header>
+      <header><p className="editorial-index">The unboxing / {city.city} edition</p><Heading className="experience-title" id="experience-title">Meet your next <br /><em>obsession.</em></Heading></header>
       <div className="experience-editorial__art"><UnboxingScene open={open} items={items} city={city.city} selected={item.id} onSelect={select} contentsId="experience-products" /></div>
       <div className="experience-editorial__details">
-        <p className="editorial-index">0{index + 1} / A little discovery</p>
+        <p className="editorial-index">0{index + 1} / Inside the box</p>
         <div role="tabpanel" id="product-detail" aria-labelledby={`tab-${item.id}`} tabIndex={0}>
           <motion.div key={item.id} initial={{ opacity: reduce ? 1 : 0, y: reduce ? 0 : 60, rotate: reduce ? 0 : 3 }} animate={{ opacity: 1, y: 0, rotate: 0 }} transition={{ duration: reduce ? 0 : .7, ease: [.22, 1, .36, 1] }}>
             <h2><em>{item.name}.</em></h2>
@@ -44,7 +44,7 @@ export function ExperienceScene() {
         <Magnet maxOffset={9} tilt={3} disabled={!!reduce}><Link className="editorial-button editorial-button--paper" to="/plans">Find your first box ↗</Link></Magnet>
       </div>
       <div className="experience-editorial__bottom">
-        <button type="button" className="experience-editorial__toggle" aria-expanded={open} aria-controls="experience-products" onClick={toggle}>{open ? 'Close the lid' : 'Unpack your curiosity'}<span aria-hidden="true">{open ? '↙' : '↗'}</span></button>
+        <button type="button" className="experience-editorial__toggle" aria-expanded={open} aria-controls="experience-products" onClick={toggle}>{open ? 'Close the lid' : 'Open the lid'}<span aria-hidden="true">{open ? '↙' : '↗'}</span></button>
         <div className="experience-editorial__tabs" role="tablist" aria-label="Explore the sample products" ref={tabs}>
           {items.map((product, i) => <button key={product.id} type="button" role="tab" id={`tab-${product.id}`} aria-controls="product-detail" aria-selected={index === i} tabIndex={index === i ? 0 : -1}
             onClick={() => select(product.id)} onKeyDown={event => {
@@ -59,7 +59,7 @@ export function ExperienceScene() {
               tabs.current?.querySelectorAll<HTMLButtonElement>('[role="tab"]')[next]?.focus()
             }}><span>0{i + 1}</span>{product.label}</button>)}
         </div>
-        <span className="experience-editorial__scroll">A little of {city.city}<br />Yours to discover.</span>
+        <span className="experience-editorial__scroll">A little of {city.city}<br />Scroll to look inside.</span>
       </div>
       <p className="visually-hidden" role="status">{open ? `Box open. Selected: ${item.label}.` : 'Box closed. Lift the lid to explore.'}</p>
     </section>
@@ -74,5 +74,5 @@ export function ExperienceScene() {
 
 export default function Experience() {
   usePageTitle("Meet your next obsession.")
-  return <div className="experience-direct"><ExperienceScene /></div>
+  return <div className="experience-direct"><ExperienceScene heading="h1" /></div>
 }

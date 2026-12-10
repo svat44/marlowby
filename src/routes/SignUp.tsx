@@ -1,9 +1,9 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react'
-import { PageHeader } from '../components/page/PageHeader'
-import { BoxRender } from '../components/page/BoxRender'
 import { usePageTitle } from '../components/page/usePageTitle'
+import { api, ApiError } from '../lib/api'
+import { useAuth } from '../lib/auth'
 import { PLANS, PLANS_NOTE, type Plan } from '../data/plans'
 import './SignUp.css'
 
@@ -135,6 +135,9 @@ function TextField({
         className="signup__input"
         type={type}
         value={value}
+        required
+        maxLength={type === 'email' ? 254 : 80}
+        dir={type === 'email' ? undefined : 'auto'}
         autoComplete={autoComplete}
         inputMode={inputMode}
         aria-invalid={error ? true : undefined}
@@ -147,51 +150,59 @@ function TextField({
   )
 }
 
-function Confirmation({
-  firstName,
-  plan,
-  gift,
-  recipient,
-  onReset,
-}: {
-  firstName: string
-  plan: Plan
-  gift: boolean
-  recipient: string
-  onReset: () => void
-}) {
-  const headingRef = useRef<HTMLHeadingElement>(null)
-
-  useEffect(() => {
-    headingRef.current?.focus()
-  }, [])
-
+/** 1 Plan, 2 Checkout, 3 Done. The current step is bold and underlined, not labelled "(current)". */
+function Steps({ step }: { step: 2 | 3 }) {
   return (
-    <div className="card signup__done" role="status">
-      <h2 ref={headingRef} tabIndex={-1} className="signup__done-title">
-        That’s the end of the demo, {firstName}.
-      </h2>
+    <ol className="co-steps" aria-label="Steps">
+      <li className="co-steps__item">
+        <span aria-hidden="true">1</span> <Link to="/plans">Plan</Link>
+      </li>
+      <li className="co-steps__item" aria-current={step === 2 ? 'step' : undefined}>
+        <span aria-hidden="true">2</span> Checkout
+      </li>
+      <li className="co-steps__item" aria-current={step === 3 ? 'step' : undefined}>
+        <span aria-hidden="true">3</span> Done
+      </li>
+    </ol>
+  )
+}
+
+function Confirmation({ plan, gift, recipient, live, onReset }: { plan: Plan; gift: boolean; recipient: string; live: boolean; onReset: () => void }) {
+  return (
+    <div className="co-panel co-done" role="status">
       <p>
-        In the real sign-up, this is where your {plan.name} plan{gift ? `, as a gift for ${recipient.trim()},` : ''} would be confirmed.
+        {live ? <>Your {plan.name} plan</> : <>In the real sign-up, this is where your {plan.name} plan</>}
+        {gift && <>, as a gift for <bdi>{recipient.trim()}</bdi>,</>} {live ? 'is set up on your account. It’s a sample plan, so nothing ships.' : 'would be confirmed.'}
       </p>
-      <p className="page__note">Nothing was saved or sent, and no payment was taken.</p>
-      <div className="page__actions">
-        <Link to="/" className="btn btn--ghost signup__outline">
-          Back to the homepage
+      <div className="co-done__actions">
+        {live && (
+          <Link to="/dashboard" className="co-btn">
+            Open my dashboard
+          </Link>
+        )}
+        <Link to="/plans" className={live ? 'signup__text-btn' : 'co-btn'}>
+          Back to plans
         </Link>
-        <button type="button" className="signup__text-btn" onClick={onReset}>
-          Start over
-        </button>
+        {!live && (
+          <button type="button" className="signup__text-btn" onClick={onReset}>
+            Start over
+          </button>
+        )}
       </div>
     </div>
   )
 }
 
 export default function SignUp() {
-  usePageTitle('Sign up')
+  usePageTitle('Try the checkout')
   const [searchParams] = useSearchParams()
   const planParam = searchParams.get('plan')
   const giftParam = searchParams.get('gift')
+  const { status, user, setUser } = useAuth()
+  // With the demo server running, checkout belongs to an account; without it the page keeps its local-only demo.
+  const live = status === 'ready'
+  const [serverError, setServerError] = useState('')
+  const [submitting, setSubmitting] = useState(false)
   const reduceMotion = useReducedMotion() ?? false
   const offset = reduceMotion ? 0 : 12
 
@@ -201,6 +212,13 @@ export default function SignUp() {
   const [attempted, setAttempted] = useState(false)
   const [done, setDone] = useState(false)
   const refs = useRef<Partial<Record<FieldKey, HTMLElement | null>>>({})
+  const titleRef = useRef<HTMLHeadingElement>(null)
+
+  // A signed-in visitor's name and email are already known, so the checkout starts with them filled in.
+  useEffect(() => {
+    if (!user) return
+    setValues((v) => ({ ...v, name: v.name || user.fullName || '', email: v.email || user.email }))
+  }, [user])
 
   // Follow the query string when it changes while the page is open.
   useEffect(() => {
@@ -211,7 +229,13 @@ export default function SignUp() {
     setValues((v) => ({ ...v, gift: giftParam === '1' }))
   }, [giftParam])
 
+  // The finish screen replaces the form, so focus moves to its heading.
+  useEffect(() => {
+    if (done) titleRef.current?.focus()
+  }, [done])
+
   const plan = getPlan(planId)
+  const gate = live && !done && (!user || user.status === 'active')
   const errors = validate(values)
   const errorKeys = FIELD_ORDER.filter((k) => errors[k])
   const summaryKeys = attempted ? errorKeys : []
@@ -235,7 +259,32 @@ export default function SignUp() {
       focusField(first)
       return
     }
+    if (live && user) {
+      void finishOnServer()
+      return
+    }
     setDone(true)
+  }
+
+  async function finishOnServer() {
+    setSubmitting(true)
+    setServerError('')
+    try {
+      const res = await api.checkout({
+        plan: planId,
+        fullName: values.name.trim(),
+        state: values.state,
+        card: { number: '4242 4242 4242 4242', expiry: '12/34', cvc: '123' },
+        gift: values.gift ? { recipient: values.recipient, message: values.giftMessage } : {},
+      })
+      setUser(res.user)
+      setDone(true)
+    } catch (err) {
+      if (err instanceof ApiError && err.code === 'validation') setServerError(Object.values(err.fields).join(' '))
+      else setServerError(err instanceof ApiError ? err.message : 'Something went wrong. Try again.')
+    } finally {
+      setSubmitting(false)
+    }
   }
 
   function startOver() {
@@ -246,22 +295,58 @@ export default function SignUp() {
     setDone(false)
   }
 
-  const firstName = values.name.trim().split(/\s+/)[0] ?? ''
-  const to = (values.gift ? values.recipient : values.name).trim()
-  const place = STATES.find(([code]) => code === values.state)?.[1] ?? ''
-
   return (
-    <section className="page signup">
-      <PageHeader
-        title="Try the sign-up"
-        lede="This is a demo of how joining will work: pick a plan and fill in a few details. Marlowby hasn’t launched yet."
-        note="Demo only. Nothing you type is saved or sent, no payment is taken, and we don’t ask for a street address."
-      />
+    <div className="checkout">
+      <header className="checkout__head">
+        <Steps step={done ? 3 : 2} />
+        <h1 ref={titleRef} tabIndex={-1} className="checkout__title">
+          {done ? 'That’s the end of the demo.' : 'Try the checkout.'}
+        </h1>
+        <p className="checkout__lede">
+          {done
+            ? live
+              ? 'Your plan is saved to your account. No payment was taken and no card was stored.'
+              : 'Nothing was saved or sent, and no payment was taken.'
+            : 'A preview of how joining will work.'}
+        </p>
+      </header>
 
-      <div className="signup__layout page__section">
-        <div className="signup__main">
+      <p className="checkout__band">
+        {live
+          ? 'Demo only. No payment is taken and no card is stored. Your account is saved on the demo server on this computer, so don’t reuse a real password.'
+          : 'Demo only. No payment is taken and nothing you type is saved or sent. Don’t enter a real card.'}
+      </p>
+
+      <div className="checkout__layout">
+        <div className="checkout__main">
           <AnimatePresence mode="wait" initial={false}>
-            {done ? (
+            {gate ? (
+              <motion.div
+                key="gate"
+                className="co-panel co-done"
+                initial={{ opacity: 0, y: offset }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: -offset }}
+                transition={{ duration: 0.3, ease: [0.2, 0, 0, 1] }}
+              >
+                {user ? (
+                  <>
+                    <h2 className="co-panel__title">You already have a plan</h2>
+                    <p>This account is active. Your dashboard is where your cities and challenges live.</p>
+                    <div className="co-done__actions"><Link to="/dashboard" className="co-btn">Open my dashboard</Link></div>
+                  </>
+                ) : (
+                  <>
+                    <h2 className="co-panel__title">Make an account first</h2>
+                    <p>Checkout saves your plan to an account, so you can come back to it. It takes a minute and there’s no payment.</p>
+                    <div className="co-done__actions">
+                      <Link to={`/sign-in?mode=create&next=${encodeURIComponent(`/subscribe?plan=${planId}${values.gift ? '&gift=1' : ''}`)}`} className="co-btn">Create an account</Link>
+                      <Link to={`/sign-in?next=${encodeURIComponent(`/subscribe?plan=${planId}${values.gift ? '&gift=1' : ''}`)}`} className="signup__text-btn">I already have one</Link>
+                    </div>
+                  </>
+                )}
+              </motion.div>
+            ) : done ? (
               <motion.div
                 key="done"
                 initial={{ opacity: 0, y: offset }}
@@ -269,21 +354,15 @@ export default function SignUp() {
                 exit={{ opacity: 0, y: -offset }}
                 transition={{ duration: 0.3, ease: [0.2, 0, 0, 1] }}
               >
-                <Confirmation
-                  firstName={firstName}
-                  plan={plan}
-                  gift={values.gift}
-                  recipient={values.recipient}
-                  onReset={startOver}
-                />
+                <Confirmation plan={plan} gift={values.gift} recipient={values.recipient} live={live} onReset={startOver} />
               </motion.div>
             ) : (
               <motion.form
                 key="form"
-                className="card signup__form"
+                className="co-panel signup__form"
                 noValidate
                 onSubmit={handleSubmit}
-                aria-label="Subscription details"
+                aria-label="Checkout details"
                 initial={{ opacity: 0, y: offset }}
                 animate={{ opacity: 1, y: 0 }}
                 exit={{ opacity: 0, y: -offset }}
@@ -294,8 +373,8 @@ export default function SignUp() {
                     <p className="signup__alert-title">
                       <span aria-hidden="true">!</span>{' '}
                       {summaryKeys.length === 1
-                        ? 'Fix 1 problem to start your box:'
-                        : `Fix ${summaryKeys.length} problems to start your box:`}
+                        ? 'Fix 1 problem to finish the demo:'
+                        : `Fix ${summaryKeys.length} problems to finish the demo:`}
                     </p>
                     <ul className="signup__alert-list">
                       {summaryKeys.map((k) => (
@@ -315,35 +394,8 @@ export default function SignUp() {
                   </div>
                 )}
 
-                <fieldset className="signup__fieldset">
-                  <legend className="signup__label">Plan</legend>
-                  <div className="signup__plans">
-                    {PLANS.map((p) => {
-                      const selected = p.id === planId
-                      return (
-                        <label
-                          key={p.id}
-                          className={`signup__plan${selected ? ' signup__plan--selected' : ''}`}
-                        >
-                          <input
-                            className="signup__plan-input"
-                            type="radio"
-                            name="plan"
-                            value={p.id}
-                            checked={selected}
-                            onChange={() => setPlanId(p.id)}
-                          />
-                          <span className="signup__plan-dot" aria-hidden="true" />
-                          <span className="signup__plan-name">
-                            {p.name}
-                            {p.bestValue && <span className="signup__tag">Best value</span>}
-                          </span>
-                          <span className="signup__plan-price">${p.price} / month</span>
-                        </label>
-                      )
-                    })}
-                  </div>
-                </fieldset>
+                <h2 className="co-panel__title">Your details</h2>
+                <p className="signup__required">Everything is required except the gift option and gift message.</p>
 
                 <TextField
                   id={FIELD_IDS.name}
@@ -372,41 +424,36 @@ export default function SignUp() {
                   autoComplete="email"
                 />
 
-                <div className="signup__pair">
-                  <div className="signup__field">
-                    <label className="signup__label" htmlFor={FIELD_IDS.state}>
-                      State
-                    </label>
-                    <select
-                      id={FIELD_IDS.state}
-                      ref={(el) => {
-                        refs.current.state = el
-                      }}
-                      className="signup__input signup__select"
-                      value={values.state}
-                      autoComplete="address-level1"
-                      aria-invalid={errorFor('state') ? true : undefined}
-                      aria-describedby={errorFor('state') ? `${FIELD_IDS.state}-error` : undefined}
-                      onChange={(e) => setField('state', e.target.value)}
-                      onBlur={() => markTouched('state')}
-                    >
-                      <option value="">Choose a state</option>
-                      {STATES.map(([code, name]) => (
-                        <option key={code} value={code}>
-                          {name}
-                        </option>
-                      ))}
-                    </select>
-                    <ErrorText id={`${FIELD_IDS.state}-error`} message={errorFor('state')} />
-                  </div>
+                <div className="signup__field">
+                  <label className="signup__label" htmlFor={FIELD_IDS.state}>
+                    State
+                  </label>
+                  <select
+                    id={FIELD_IDS.state}
+                    ref={(el) => {
+                      refs.current.state = el
+                    }}
+                    className="signup__input signup__select"
+                    required
+                    value={values.state}
+                    autoComplete="address-level1"
+                    aria-invalid={errorFor('state') ? true : undefined}
+                    aria-describedby={errorFor('state') ? `${FIELD_IDS.state}-error` : undefined}
+                    onChange={(e) => setField('state', e.target.value)}
+                    onBlur={() => markTouched('state')}
+                  >
+                    <option value="">Select a U.S. state</option>
+                    {STATES.map(([code, name]) => (
+                      <option key={code} value={code}>
+                        {name}
+                      </option>
+                    ))}
+                  </select>
+                  <ErrorText id={`${FIELD_IDS.state}-error`} message={errorFor('state')} />
                 </div>
 
                 <label className="signup__check">
-                  <input
-                    type="checkbox"
-                    checked={values.gift}
-                    onChange={(e) => setField('gift', e.target.checked)}
-                  />
+                  <input type="checkbox" checked={values.gift} onChange={(e) => setField('gift', e.target.checked)} />
                   <span>This is a gift</span>
                 </label>
 
@@ -431,6 +478,7 @@ export default function SignUp() {
                       <textarea
                         id="su-message"
                         className="signup__input signup__textarea"
+                        dir="auto"
                         value={values.giftMessage}
                         maxLength={GIFT_MESSAGE_MAX}
                         aria-describedby="su-message-count"
@@ -443,6 +491,59 @@ export default function SignUp() {
                   </div>
                 )}
 
+                <div className="co-pay">
+                  <div className="co-pay__head">
+                    <h2 className="co-panel__title">Payment (demo card)</h2>
+                    <span className="co-chip">Test card</span>
+                  </div>
+                  <p className="signup__required" id="co-card-note">
+                    These are fixed test numbers and can’t be changed. There is nothing real to enter.
+                  </p>
+                  {/* Locked on purpose: disabled, not editable, no autofill, no card-type hints. */}
+                  <div className="signup__field">
+                    <label className="signup__label" htmlFor="co-card">
+                      Card number
+                    </label>
+                    <input
+                      id="co-card"
+                      className="signup__input signup__input--locked"
+                      value="4242 4242 4242 4242"
+                      disabled
+                      readOnly
+                      autoComplete="off"
+                      aria-describedby="co-card-note"
+                    />
+                  </div>
+                  <div className="signup__pair">
+                    <div className="signup__field">
+                      <label className="signup__label" htmlFor="co-expiry">
+                        Expiry
+                      </label>
+                      <input
+                        id="co-expiry"
+                        className="signup__input signup__input--locked"
+                        value="12/34"
+                        disabled
+                        readOnly
+                        autoComplete="off"
+                      />
+                    </div>
+                    <div className="signup__field">
+                      <label className="signup__label" htmlFor="co-cvc">
+                        CVC
+                      </label>
+                      <input
+                        id="co-cvc"
+                        className="signup__input signup__input--locked"
+                        value="123"
+                        disabled
+                        readOnly
+                        autoComplete="off"
+                      />
+                    </div>
+                  </div>
+                </div>
+
                 <div className="signup__terms">
                   <label className="signup__check">
                     <input
@@ -451,6 +552,7 @@ export default function SignUp() {
                         refs.current.terms = el
                       }}
                       type="checkbox"
+                      required
                       checked={values.terms}
                       aria-invalid={errorFor('terms') ? true : undefined}
                       aria-describedby={errorFor('terms') ? `${FIELD_IDS.terms}-error` : undefined}
@@ -462,53 +564,46 @@ export default function SignUp() {
                   <ErrorText id={`${FIELD_IDS.terms}-error`} message={errorFor('terms')} />
                 </div>
 
-                <div className="page__actions">
-                  <button type="submit" className="btn btn--primary">
-                    Finish the demo
-                  </button>
-                </div>
+                {serverError && (
+                  <p className="signup__error" role="alert"><span aria-hidden="true">!</span> {serverError}</p>
+                )}
+
+                <button type="submit" className="co-btn co-btn--full" disabled={submitting}>
+                  {submitting ? 'Finishing…' : 'Finish the demo'}
+                </button>
               </motion.form>
             )}
           </AnimatePresence>
         </div>
 
-        <aside className="card card--dark signup__summary" aria-labelledby="su-summary-title">
-          <div className="signup__box">
-            <BoxRender size="clamp(200px, 19vw, 270px)" slide={done ? 0.35 : 0} />
-            {/* the shipping label, filled in as the form is typed (the same details are in the summary below) */}
-            <div className="signup__ship" aria-hidden="true">
-              <span>{plan.name} · ${plan.price}/mo</span>
-              <strong>{to ? `To: ${to}` : 'To: you'}</strong>
-              <span>{place || 'Your state'}</span>
-            </div>
-            <p className="signup__box-note">{done ? 'Demo complete.' : 'The label fills in as you type.'}</p>
-          </div>
-          <h2 id="su-summary-title" className="signup__summary-title">
-            Demo summary
-          </h2>
-          <p className="signup__summary-plan">{plan.name}</p>
-          <p className="signup__summary-price">
-            ${plan.price} <span>/ month</span>
-          </p>
-          <dl className="signup__facts">
-            <div>
-              <dt>First city</dt>
-              <dd>Announced before launch</dd>
-            </div>
-            <div>
-              <dt>Would ship to</dt>
-              <dd>{[to, place].filter(Boolean).join(' · ') || 'Fill in the form'}</dd>
-            </div>
-            {values.gift && (
-              <div>
-                <dt>Gift</dt>
-                <dd>{values.recipient.trim() ? `For ${values.recipient.trim()}` : 'For your recipient'}</dd>
-              </div>
+        <aside className="co-panel co-summary" aria-label="Order summary">
+          <div className="co-summary__top">
+            <h2 className="co-summary__plan">{plan.name}</h2>
+            {!done && (
+              <Link to="/plans" className="co-summary__change">
+                Change plan
+              </Link>
             )}
-          </dl>
-          <p className="page__note">{PLANS_NOTE}</p>
+          </div>
+          <p className="co-summary__price">
+            <span>${plan.price}</span> a month
+          </p>
+          <ul className="co-summary__list">
+            {plan.includes.map((item) => (
+              <li key={item}>{item}</li>
+            ))}
+          </ul>
+          {values.gift && (
+            <p className="co-summary__gift">
+              A gift{values.recipient.trim() ? <> for <bdi>{values.recipient.trim()}</bdi></> : ''}
+            </p>
+          )}
+          <p className="co-summary__charge">
+            <span>Charged today</span> <strong>$0 (demo)</strong>
+          </p>
+          <p className="co-summary__note">{PLANS_NOTE}</p>
         </aside>
       </div>
-    </section>
+    </div>
   )
 }

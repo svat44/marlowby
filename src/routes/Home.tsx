@@ -29,6 +29,6 @@ export default function Home() {
   return <div className="editorial-home unified-home">
     <ScrollVoyage city={city} items={productsForCity(city.photo.file)} controls={controls} />
     <ExperienceScene />
-    <section className="journey-colophon"><span>Six cities. A different perspective.</span><Link to="/cities">Explore the collection ↗</Link><a href="#choose-destination">Change your city ↑</a><Link to="/credits">Artwork & photography credits</Link></section>
+    <section className="journey-colophon"><span>Six cities, one box a month.</span><Link to="/cities">Explore the collection ↗</Link><a href="#choose-destination">Change your city ↑</a><Link to="/credits">Artwork & photography credits</Link></section>
   </div>
 }

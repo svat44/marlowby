@@ -1,3 +1,7 @@
+# No longer shipped
+
+Removed from `public/media/` because no page uses them: `nyc-play*.mp4`, `intro-plate-*.webp`, `about-plane.webp`, `unboxing/*` and `editorial/{box,lid}.webp`, and the components `CityPhoto` and `RouteMap` (the U.S. state-outline map, drawn from us-atlas and the U.S. Census Bureau's boundary files). Their credit entries stay below as a record, and the files are in Git history. Fill in the footage owner and permission before using it again.
+
 # Interactive design additions (December 2026)
 
 - Latest matched carton: `public/media/editorial/box-pair-v2.webp`, generated with the built-in OpenAI image tool. Base and lid are display crops from one transparent sheet, so perspective and footprint match.
@@ -17,7 +21,7 @@
 
 # Box frame credit
 
-The supporting pages retain wooden box frames derived from Wooden box by PrafullSingh (CC BY 4.0): https://sketchfab.com/3d-models/wooden-box-fcfae1d44a6f4b75b5f393dd374f21bf . Simplified, textured and rendered into frames. The retired 3D journey models and videos have been removed.
+The wooden box frames (removed from `public/media/box/` once the red carton replaced them everywhere; they remain in Git history) were derived from Wooden box by PrafullSingh (CC BY 4.0): https://sketchfab.com/3d-models/wooden-box-fcfae1d44a6f4b75b5f393dd374f21bf . Simplified, textured and rendered into frames. The retired 3D journey models and videos have been removed.
 
 # City photo credits
 
@@ -91,6 +95,20 @@ rather than a hand-traced outline. The page credits it under the map.
 | File in `public/media/` | What it is | Source and permission | What we changed |
 |---|---|---|---|
 | `nyc-hero.mp4`, `nyc-hero.webm`, `nyc-poster.jpg`, `nyc-scrub.mp4`, `nyc-scrub-small.mp4`, `nyc-play.mp4`, `nyc-play-small.mp4` | Drone footage over New York City, the homepage opening | Supplied by the team and used with the owner's permission. **Still to fill in before submission: the owner's name, where it came from and the permission on record.** | Cut to 12 s and re-encoded at smaller sizes; `nyc-play*` is smoothed from 25 to 50 frames a second (`scripts/encode-play.mjs`) so it does not step when played slowly |
+| `splash/splash-cities.mp4`, `splash/splash-cities-poster.jpg` | Five short clips of real U.S. cities played behind the Plans page splash: Chicago, Austin, a Los Angeles street, a New York crosswalk and Los Angeles at night | [Chicago City at late afternoon](https://mixkit.co/free-stock-video/chicago-city-at-late-afternoon-1773/), [Aerial view of Austin Texas power plant](https://mixkit.co/free-stock-video/aerial-view-of-austin-texas-power-plant-49827/), [The streets of Los Angeles](https://mixkit.co/free-stock-video/the-streets-of-los-angeles-4243/), [Busy street in the city](https://mixkit.co/free-stock-video/busy-street-in-the-city-4000/) (listed on Mixkit under New York), [View deck over a city at night](https://mixkit.co/free-stock-video/view-deck-over-a-city-at-night-4183/) (Los Angeles from above), all from [Mixkit](https://mixkit.co/). Each page was checked on 2026-12-09 and is under the **Mixkit Stock Video Free License** ([terms](https://mixkit.co/license/#videoFree)), which allows use in projects like this one without attribution. Clips on Mixkit marked "Restricted" (personal and educational use only) were not used | About 2.4 s taken from each clip (the Austin one cropped to the towers, which also leaves out the building's name sign), turned to one tone and mapped between the brand red and cream, cross-faded together and re-encoded to a 10 s, 1600px-wide, silent loop; poster is its first frame |
 | `intro-plate-wide.webp`, `intro-plate-tall.webp` | A single frame of the recorded 3D city at evening, used as the sunset the footage fades into | Made from `public/media/story/` (the 3D models credited above) | One frame taken out and compressed |
 
 | `public/media/about-plane.webp` | A frame of our recorded 3D story video (the plane and the box on its parachute), made from the models credited above | CC BY 4.0 / CC BY-SA 4.0 as listed for the airplane and carton models | Single frame, resized to 1280px wide; used in the about tour |
+
+## AI use (BPA Level 2: permitted with citation)
+
+- OpenAI Codex: implementation help and verification on the site.
+- Anthropic Claude Code: implementation, the Flask demo API in `backend/`, its tests, documentation and accessibility checks.
+- Google Stitch: one reference layout for the sign-in page (project "Marlowby Editorial Sign-In Page"). The final page in `src/routes/SignIn.tsx` was rebuilt in code and differs from the Stitch output (real brand imagery, motion, validation).
+- OpenAI image generation: the sample product art listed above. The turntable box frames in `public/media/turn/` were rendered locally with three.js.
+
+## Fonts
+
+- Bodoni Moda (Variable, via Fontsource) and Manrope: SIL Open Font License 1.1. Manrope's license is `public/fonts/Manrope-OFL.txt`.
+- Charger Pro Extended by Jasper @ Cannot Into Space Fonts: SIL OFL 1.1, license in `src/assets/fonts/charger-pro-OFL.txt`.
+- Trueno by Julieta Ulanovsky: SIL OFL 1.1, license in `src/assets/fonts/trueno-OFL.txt`.

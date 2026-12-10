@@ -1,0 +1,14 @@
+ * Serving Flask app 'marlowby_api'
+ * Debug mode: off
+WARNING: This is a development server. Do not use it in a production deployment. Use a production WSGI server instead.
+ * Running on http://127.0.0.1:5000
+Press CTRL+C to quit
+127.0.0.1 - - [09/Dec/2026 08:25:36] "GET /api/csrf HTTP/1.1" 200 -
+127.0.0.1 - - [09/Dec/2026 08:25:38] "GET /api/csrf HTTP/1.1" 200 -
+127.0.0.1 - - [09/Dec/2026 08:25:40] "GET /api/csrf HTTP/1.1" 200 -
+127.0.0.1 - - [09/Dec/2026 08:25:42] "GET /api/me HTTP/1.1" 200 -
+127.0.0.1 - - [09/Dec/2026 08:25:42] "GET /api/me HTTP/1.1" 200 -
+127.0.0.1 - - [09/Dec/2026 18:43:00] "GET /api/me HTTP/1.1" 200 -
+127.0.0.1 - - [09/Dec/2026 18:43:01] "GET /api/me HTTP/1.1" 200 -
+127.0.0.1 - - [09/Dec/2026 18:54:10] "GET /api/me HTTP/1.1" 200 -
+127.0.0.1 - - [09/Dec/2026 18:54:10] "GET /api/me HTTP/1.1" 200 -

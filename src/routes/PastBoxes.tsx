@@ -1,17 +1,18 @@
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { motion, type MotionStyle } from 'motion/react'
-import { BoxRender } from '../components/page/BoxRender'
 import { PackingList } from '../components/page/PackingList'
 import { RouteLeg } from '../components/page/RouteLeg'
 import { ArrowRight } from '../components/Icons'
 import { PAST_BOXES, type PastBox } from '../data/pastBoxes'
 import './PastBoxes.css'
 
-/** The city's symbol: its Blender render when there is one, otherwise the wooden box, which opens on hover. */
+/** The city's picture: its render when there is one, otherwise the city photograph. */
 function Art({ box, open }: { box: PastBox; open: boolean }) {
   if (box.art) return <img className="past__render" src={box.art} alt="" loading="lazy" />
-  return <BoxRender className="past__object" size="min(100%, 360px)" open={open} />
+  void open
+  const slug = box.city.toLowerCase().replace(/[^a-z]+/g, '-')
+  return <img className="past__photo" src={`/media/cities/${slug}-960.webp`} alt="" loading="lazy" />
 }
 
 function Card({ box, i }: { box: PastBox; i: number }) {

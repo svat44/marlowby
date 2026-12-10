@@ -72,3 +72,5 @@
 .experience-editorial__toggle:hover > span { transform:translate(2px,-2px); }
 .experience-editorial__toggle:focus-visible { outline:2px solid var(--editorial-paper); outline-offset:5px; }
 @media(max-width:760px) { .experience-editorial__toggle { flex-basis:100%; justify-content:flex-start; } }
+/* On phones the postcard is sized by its text, so a long city name stays on the card. */
+@media(max-width:760px) { .experience-editorial__art .unboxing-scene__postcard { width:max-content; aspect-ratio:auto; padding:.7em 1.8em .7em .7em; } }

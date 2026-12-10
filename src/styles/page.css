@@ -208,19 +208,6 @@
   pointer-events: none;
 }
 
-/* The wooden box from the homepage story, as pictures (BoxRender); sized by an inline width */
-.box-render {
-  position: relative;
-  max-width: 100%;
-  transition: transform 0.7s var(--ease-standard);
-}
-.box-render img {
-  display: block;
-  width: 100%;
-  height: auto;
-  user-select: none;
-}
-
 /* ---------- Page header: chapter label, rising title, one line, and the main action up front ---------- */
 
 .page__head--split {
@@ -416,52 +403,33 @@
   stroke: var(--ink);
 }
 
-/* A city's street photo with its credit (CityPhoto). The picture sits 6px larger than its frame on every side,
-   so the small pointer shift never shows an edge. */
-.city-photo {
-  margin: 0;
-  display: grid;
-  gap: 0.5rem;
+/* The same page on cream, for the pages that sit with the cream homepage, plans and checkout. It only remaps the tokens. */
+.page--paper {
+  --ground: var(--editorial-paper);
+  --ground-raised: #efe4d3;
+  --cream: var(--editorial-ink);
+  --cream-rgb: 17 17 14;
+  --cream-muted: var(--ink-muted);
+  --coral: var(--editorial-red-deep);
+  --coral-hover: #ad2b0d;
 }
 
-.city-photo__frame {
-  position: relative;
-  aspect-ratio: 12 / 5;
-  overflow: hidden;
-  border-radius: var(--radius-lg);
-  background-color: var(--ground-raised);
+/* the closing band stays dark on the cream pages */
+.page--paper .cta-band {
+  background-color: var(--editorial-ink);
+  color: var(--editorial-paper);
 }
 
-.city-photo__img {
-  position: absolute;
-  inset: -6px;
-  width: calc(100% + 12px);
-  height: calc(100% + 12px);
-  object-fit: cover;
-  display: block;
-  translate: var(--shift-x, 0) var(--shift-y, 0);
-  transition: translate 0.6s var(--ease-out);
+.page--paper .btn--primary {
+  color: #fff;
 }
 
-.city-photo__credit {
-  margin: 0;
-  font-size: var(--step--1);
-  color: var(--cream-muted);
+/* the ghost button on the dark closing band needs light text */
+.page--paper .cta-band .btn--ink {
+  background-color: rgb(247 238 225 / 0.14);
+  color: var(--editorial-paper);
 }
 
-.city-photo__credit a {
-  color: inherit;
-}
-
-@media (max-width: 860px) {
-  .city-photo__frame {
-    aspect-ratio: 3 / 2;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .city-photo__img {
-    translate: none;
-    transition: none;
-  }
+.page--paper .cta-band .btn--ink:hover {
+  background-color: rgb(247 238 225 / 0.24);
 }
