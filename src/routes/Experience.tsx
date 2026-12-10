@@ -3,10 +3,12 @@ import{motion,useReducedMotion}from'motion/react';
 import{Link,useSearchParams}from'react-router-dom';
 import{usePageTitle}from'../components/page/usePageTitle';
 import{UnboxingScene}from'../components/page/UnboxingScene';
+import{ProductChapters}from'../components/page/ProductChapters';
 import{cityImage,citySrcSet}from'../data/cityMedia';
 import{cityFromSlug,productsForCity}from'../data/cityProducts';
 import'./Experience.css';
 export function ExperienceScene({standalone=false}:{standalone?:boolean;}){const Title=standalone?'h1':'h2';const[box_query,set_box_query]=useSearchParams();const box_city=cityFromSlug(box_query.get('city'));const box_products=productsForCity(box_city.photo.file);const lid_open=box_query.get('open')!=='0';const product_index=Math.max(0,box_products.findIndex(item=>item.id===box_query.get('item')));const selected_product=box_products[product_index];const reduce_motion=useReducedMotion();const product_tabs=useRef<HTMLDivElement>(null);const select_product=(id:string)=>set_box_query(previous=>{const next=new URLSearchParams(previous);next.set('item',id);next.set('open','1');return next;},{preventScrollReset:true});const toggle_lid=()=>set_box_query(previous=>{const next=new URLSearchParams(previous);next.set('open',lid_open?'0':'1');return next;},{preventScrollReset:true});return<div className="experience-editorial experience-editorial--continuous"id="inside-the-box">
+    {!reduce_motion?<ProductChapters city={box_city}items={box_products}Heading={Title}/>:
     <section className="experience-editorial__hero"aria-labelledby="experience-title">
       <div className="experience-city-window"aria-hidden="true"><img src={cityImage(box_city.photo.file)}srcSet={citySrcSet(box_city.photo.file)}sizes="100vw"alt=""/></div>
       <header><p className="editorial-index">The unboxing / {box_city.city} edition</p><Title className="experience-title"id="experience-title">Inside your<br/><em>{box_city.city} box.</em></Title></header>
@@ -29,7 +31,7 @@ export function ExperienceScene({standalone=false}:{standalone?:boolean;}){const
         <span className="experience-editorial__scroll">A little of {box_city.city}<br/>Yours to discover.</span>
       </div>
       <p className="visually-hidden"role="status">{lid_open?`Box open. Selected: ${selected_product.label}.`:'Box closed. Lift the lid to explore.'}</p>
-    </section>
+    </section>}
 
     <section className="city-discoveries"aria-labelledby="city-story-title">
       <div><p className="editorial-index">The sample contents</p><h2 id="city-story-title">A little of<br/><em>{box_city.city}.</em></h2><p>{box_city.line}</p><Link to={`/cities?city=${box_city.photo.file}`}>Explore the city collection ↗</Link></div>

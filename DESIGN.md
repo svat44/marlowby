@@ -2,7 +2,7 @@
 
 Use the existing red carton, city-specific goods and city photography to explain a monthly subscription. Preserve the scroll opening and interactive unboxing: these demonstrate the product, rather than decorate it.
 
-- Typography: Bodoni Moda for editorial headings; Manrope for body text and controls. Use the shared variables in src/styles/tokens.css. Avoid additional type families.
+- Typography: Bodoni Moda for upright editorial headings; Fraunces (--editorial-italic) for all italic accents and for the whole week section (ProductChapters); Manrope for body text and controls. Use the shared variables in src/styles/tokens.css. Avoid additional type families.
 - Color: paper #f7eee1, ink #11110e, night #12100e, red-orange #e73e18 and cobalt #193de4. Keep text contrast readable on colored controls.
 - Materials: frosted navigation is intentional. Content and product controls use solid surfaces. Do not spread glass to cards and every section.
 - Shape: rounded floating navigation; 8px action buttons; 12px grouped content. Circular product hotspots identify physical objects. Do not turn all content into pills.
