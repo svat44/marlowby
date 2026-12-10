@@ -15,7 +15,9 @@ Keep the cream, ink, red-orange and cobalt palette; Bodoni Moda and Manrope typo
 - Frosted navigation and responsive menus.
 - Supporting pages, sample plans, demo signup and attribution.
 
-## Next: Flask backend integration
+## Done: Flask backend integration
+
+Steps 1 to 8 below are built and tested (`backend/tests`, 13 passing). The React app signs in, registers, runs the mock checkout, gates `/dashboard` and talks to the API through `src/lib`. Remaining before release: production secrets and HTTPS, migrations, static hosting with the API behind it.
 
 1. Set up Flask, Flask-Login, SQLAlchemy and SQLite in a separate backend directory.
 2. Add users with unique usernames/emails, hashed passwords and pending subscription status.

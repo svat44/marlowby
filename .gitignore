@@ -9,3 +9,10 @@ dist
 .impeccable/config.local.json
 public/_specimen/
 assets-src/
+backend/.venv/
+backend/instance/
+backend/**/__pycache__/
+backend/.pytest_cache/
+*.sqlite3
+vite.log
+backend/flask.log

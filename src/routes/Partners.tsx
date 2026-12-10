@@ -34,12 +34,12 @@ export default function Partners(){usePageTitle('Local partners');return<div cla
             </div>
           </div>)}
         <p className="page__note partners__apply">
-          Run a small business? Partner applications open with the first featured cities.
+          Run a small business? We aren’t taking applications yet.
         </p>
       </section>
 
       <div className="cta-band">
-        <p className="cta-band__title">Taste a city through its makers</p>
+        <p className="cta-band__title">Preview a city’s box</p>
         <div className="cta-band__actions">
           <Link to="/plans"className="btn btn--primary">
             See plans <ArrowRight/>

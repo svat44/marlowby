@@ -1,4 +1,4 @@
-import{Route,Routes}from'react-router-dom';
+import{Route,Routes,useLocation}from'react-router-dom';
 import{MotionConfig}from'motion/react';
 import Nav from'./components/Nav';
 import Footer from'./components/Footer';
@@ -13,9 +13,12 @@ import About from'./routes/About';
 import SignUp from'./routes/SignUp';
 import Experience from'./routes/Experience';
 import Credits from'./routes/Credits';
-export default function App(){return<MotionConfig reducedMotion="user">
+import SignIn from'./routes/SignIn';
+import Dashboard from'./routes/Dashboard';
+import{AuthProvider}from'./lib/auth';
+export default function App(){const{pathname}=useLocation();const app_shell=pathname==='/dashboard';return<MotionConfig reducedMotion="user"><AuthProvider>
       <a className="skip-link"href="#main">Skip to content</a>
-      <Nav/>
+      {!app_shell&&<Nav/>}
       <main id="main"tabIndex={-1}>
         <Routes>
           <Route path="/"element={<Home/>}/>
@@ -28,8 +31,10 @@ export default function App(){return<MotionConfig reducedMotion="user">
           <Route path="/partners"element={<Partners/>}/>
           <Route path="/about"element={<About/>}/>
           <Route path="/subscribe"element={<SignUp/>}/>
+          <Route path="/sign-in"element={<SignIn/>}/>
+          <Route path="/dashboard"element={<Dashboard/>}/>
           <Route path="*"element={<Upcoming title="Page not found"notFound/>}/>
         </Routes>
       </main>
-      <Footer/>
-    </MotionConfig>;}
+      {!app_shell&&<Footer/>}
+    </AuthProvider></MotionConfig>;}
