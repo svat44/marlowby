@@ -9,33 +9,40 @@ import { dayNumber, greeting, parts, shipDate, useNow } from '../data'
 import { QUESTION_POOL, photo, photoSet } from '../guides'
 import { GAMES } from '../games'
 import { award, dayKey, levelTitle, streakOf, update, useStore, useXp } from '../store'
-import { Bar, IconKey, IconLock, PageHead, Ring, fmtDate, shuffled } from '../ui'
+import { Bar, IconGamepad, IconKey, IconLock, Ring, fmtDate, shuffled } from '../ui'
 
 export default function HomePage({ name }: { name: string }) {
   usePageTitle('Dashboard')
   const now = useNow(30_000)
+  const navigate = useNavigate()
   const { cities, ownedCount } = useCollection()
-  const first = name.split(/\s+/)[0]
-  const opened = cities.filter((c) => c.owned).sort((a, b) => (b.openedAt ?? 0) - (a.openedAt ?? 0))
-  const sealed = cities.filter((c) => !c.owned)
-  const lede =
+  const explorerName = name.split(/\s+/)[0]
+  const openedCities = cities.filter((c) => c.owned).sort((a, b) => (b.openedAt ?? 0) - (a.openedAt ?? 0))
+  const sealedCities = cities.filter((c) => !c.owned)
+  const collectionNote =
     ownedCount === 0
       ? 'Your first city is one code away. It’s printed on the card under the lid.'
       : ownedCount === cities.length
         ? 'Every sample city is open. Now finish the maps.'
-        : `${ownedCount} of ${cities.length} cities open. ${sealed[0].guide.name} is still sealed.`
+        : `${ownedCount} of ${cities.length} cities open. ${sealedCities[0].guide.name} is still sealed.`
 
   return (
     <div className="dpage dpage--home">
-      <PageHead title={`${greeting(now)}, ${first}.`} meta={fmtDate(now.getTime(), { weekday: 'long', month: 'long', day: 'numeric' })}>{lede}</PageHead>
-      <div className="hgrid">
-        {opened[0] ? <ContinueCard city={opened[0]} /> : <FirstCode />}
-        <LevelCard />
-        <Collection cities={cities} />
-        <DailyQuestion />
-        <NextBox now={now} />
-        <Week />
-        <TodayGame />
+      <div className="home-layout">
+        <div className="home-layout__main">
+          <header className="home-heading"><div><h1 className="phead__title" tabIndex={-1} data-page-heading>Your discoveries</h1><p className="home-heading__intro">Small finds. A little further from the everyday.</p></div><p>{fmtDate(now.getTime(), { month: 'long', day: 'numeric' })}</p></header>
+          <section className="home-code" aria-labelledby="home-code-title"><div className="home-code__heading"><h2 id="home-code-title">Have a new box?</h2><p>Enter the code on your city card.</p></div><CodeForm compact onOpened={({ city, xp }) => navigate(`/dashboard/cities/${city.guide.slug}`, { state: { opened: true, xp } })}/></section>
+          {openedCities[0] ? <ContinueCard city={openedCities[0]} /> : <FirstCode />}
+          <Collection cities={cities} />
+          <TodayGame />
+          <DailyQuestion />
+        </div>
+        <aside className="home-layout__rail" aria-label="Your explorer profile">
+          <header className="home-profile"><span className="home-profile__avatar" aria-hidden="true">{explorerName.slice(0,1).toUpperCase()}</span><h2>{greeting(now)}, {explorerName}.</h2><p>{collectionNote}</p><Link to="/dashboard/settings">Your account ↗</Link></header>
+          <LevelCard />
+          <Week />
+          <NextBox now={now} />
+        </aside>
       </div>
     </div>
   )
@@ -70,18 +77,14 @@ function ContinueCard({ city }: { city: CityState }) {
 }
 
 function FirstCode() {
-  const navigate = useNavigate()
+  const { openCode } = useDash()
   return (
     <section className="hcard hcard--kraft hgrid__hero" aria-labelledby="h-first">
-      <div className="kraftbox" aria-hidden="true">
-        <span className="kraftbox__lid" />
-        <span className="kraftbox__body"><span className="kraftbox__label">marlowby</span></span>
-        <span className="kraftbox__card">CITY-····</span>
-      </div>
+      <img className="home-box-photo" src="/media/editorial/marlowby-signin.png" width="1448" height="1086" alt="A Marlowby box filled with coffee, pralines, hot sauce and a city guide." />
       <div className="hcard__body">
         <h2 id="h-first" className="hcard__title hcard__title--xl">Open your first city</h2>
-        <p className="hcard__text">Lift the lid and find the city card. Its code opens the city here: a map of places to go, missions, a quiz and a postcard to write.</p>
-        <CodeForm onOpened={({ city, xp }) => navigate(`/dashboard/cities/${city.guide.slug}`, { state: { opened: true, xp } })} />
+        <p className="hcard__text">Your box is just the beginning. Unlock local places, stories and challenges with the card inside.</p>
+        <button type="button" className="btn btn--forest" onClick={openCode}>Unlock your city <span aria-hidden="true">↗</span></button>
       </div>
     </section>
   )
@@ -99,7 +102,7 @@ function LevelCard() {
         </div>
         <div>
           <h2 id="h-level" className="hcard__title">{levelTitle(level)}<span className="visually-hidden">, level {level}</span></h2>
-          <p className="hcard__meta">{next - into} XP to level {level + 1} · {xp.toLocaleString()} XP in all</p>
+          <p className="hcard__meta">{next - into} XP to level {level + 1} · <span key={xp} className="marlowby-number">{xp.toLocaleString()}</span> XP in all</p>
         </div>
       </div>
       {s.log.length ? (
@@ -130,7 +133,8 @@ function Collection({ cities }: { cities: CityState[] }) {
           <li key={c.guide.slug}>
             <Link to={`/dashboard/cities/${c.guide.slug}`} className={`stamp${c.owned ? ' is-open' : ''}`} style={{ ['--city' as string]: c.guide.box.accent }}>
               <span className="stamp__art">
-                {c.owned ? <img src={photo(c.guide.slug, 480)} alt="" loading="lazy" /> : <IconLock className="dicon" />}
+                <img src={photo(c.guide.slug, 480)} alt="" loading="lazy" />
+                {!c.owned && <span className="home-city-lock"><IconLock className="dicon" /></span>}
               </span>
               <span className="stamp__name">{c.guide.name}</span>
               <span className="stamp__state">{c.owned ? `${c.guide.state} · open` : 'Sealed'}</span>
@@ -211,7 +215,7 @@ function TodayGame() {
   const best = s.best[game.id] ?? 0
   return (
     <section className="hcard hcard--forest hgrid__wide" aria-labelledby="h-game" style={{ ['--game' as string]: game.accent }}>
-      <span className="hcard__emoji" aria-hidden="true">{game.emoji}</span>
+      <span className="home-game-icon" aria-hidden="true"><IconGamepad className="dicon" /></span>
       <div className="hcard__body">
         <h2 id="h-game" className="hcard__title">Today’s challenge: {game.title}</h2>
         <p className="hcard__meta">{game.city} · score {game.goal.toLocaleString()} {game.unit} or more for a 50 XP bonus</p>

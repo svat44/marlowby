@@ -6,7 +6,7 @@ import { demoCode, type Guide } from './guides'
  * The box-code form. With `expect`, it is the form on one sealed city's page; without, it opens any city.
  * Demo codes are shown openly: this is a student demo and the sample codes are public.
  */
-export function CodeForm({ expect, autoFocus, onOpened, tone = 'light' }: { expect?: Guide; autoFocus?: boolean; onOpened: (c: Claimed) => void; tone?: 'light' | 'dark' }) {
+export function CodeForm({ expect, autoFocus, onOpened, tone = 'light', compact = false }: { expect?: Guide; autoFocus?: boolean; onOpened: (c: Claimed) => void; tone?: 'light' | 'dark'; compact?: boolean }) {
   const { claim, cities } = useCollection()
   const [code, setCode] = useState('')
   const [busy, setBusy] = useState(false)
@@ -14,7 +14,7 @@ export function CodeForm({ expect, autoFocus, onOpened, tone = 'light' }: { expe
   const input = useRef<HTMLInputElement>(null)
   const id = useId()
   const live = useRef(true)
-  useEffect(() => () => { live.current = false }, [])
+  useEffect(() => { live.current = true; return () => { live.current = false } }, [])
   useEffect(() => { if (autoFocus) input.current?.focus() }, [autoFocus])
 
   async function submit(e: FormEvent) {
@@ -46,6 +46,7 @@ export function CodeForm({ expect, autoFocus, onOpened, tone = 'light' }: { expe
     <form className={`codeform codeform--${tone}`} onSubmit={submit} noValidate>
       <label className="codeform__label" htmlFor={id}>Box code</label>
       <div className="codeform__row">
+        <div className="codeform__entry">
         <input
           ref={input}
           id={id}
@@ -60,12 +61,14 @@ export function CodeForm({ expect, autoFocus, onOpened, tone = 'light' }: { expe
           aria-invalid={error ? true : undefined}
           aria-describedby={`${id}-hint${error ? ` ${id}-err` : ''}`}
         />
+        <button type="button" className="marlowby-clear" aria-label="Clear box code" disabled={!code || busy} onClick={() => { setCode(''); setError(''); input.current?.focus() }}>×</button>
+        </div>
         <button type="submit" className={`btn ${tone === 'dark' ? 'btn--mustard' : 'btn--forest'} codeform__go`} disabled={busy}>
-          {busy ? 'Checking…' : expect ? `Open ${expect.name}` : 'Open city'}
+          <span key={busy ? 'checking' : 'ready'} className="marlowby-state">{busy ? 'Checking…' : expect ? `Open ${expect.name}` : 'Open city'}</span>
         </button>
       </div>
       {error && <p id={`${id}-err`} className="codeform__error" role="alert">{error}</p>}
-      <div id={`${id}-hint`} className="codeform__demo">
+      <details className="codeform__samples" open={compact ? undefined : true}><summary>Sample demo codes</summary><div id={`${id}-hint`} className="codeform__demo">
         {expect ? (
           <p>Demo account? This city’s sample code is <button type="button" className="codechip" onClick={() => fill(demoCode(expect.slug))}>{demoCode(expect.slug)}</button></p>
         ) : sealed.length ? (
@@ -78,7 +81,7 @@ export function CodeForm({ expect, autoFocus, onOpened, tone = 'light' }: { expe
         ) : (
           <p>Every sample city is open. New cities arrive with each box.</p>
         )}
-      </div>
+      </div></details>
     </form>
   )
 }

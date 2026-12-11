@@ -17,7 +17,7 @@ export function ExperienceScene({standalone=false}:{standalone?:boolean;}){const
         <div role="tabpanel"id="product-detail"aria-labelledby={`tab-${selected_product.id}`}tabIndex={0}>
           <motion.div key={selected_product.id}initial={{opacity:reduce_motion?1:0,y:reduce_motion?0:60,rotate:reduce_motion?0:3}}animate={{opacity:1,y:0,rotate:0}}transition={{duration:reduce_motion?0:.7,ease:[.22,1,.36,1]}}>
             <h2><em>{selected_product.name}.</em></h2>
-            <p className="experience-editorial__description">{selected_product.detail}</p>
+            <p className="experience-editorial__description">{selected_product.detail}</p><p className="experience-editorial__benefit">{selected_product.benefit}</p>
           </motion.div>
         </div>
         <Link className="editorial-button editorial-button--paper"to="/plans">Compare box sizes ↗</Link>
@@ -27,13 +27,12 @@ export function ExperienceScene({standalone=false}:{standalone?:boolean;}){const
         <div className="experience-editorial__tabs"role="tablist"aria-label="Explore the sample products"ref={product_tabs}>
           {box_products.map((product,i)=><button key={product.id}type="button"role="tab"id={`tab-${product.id}`}aria-controls="product-detail"aria-selected={product_index===i}tabIndex={product_index===i?0:-1}onClick={()=>select_product(product.id)}onKeyDown={event=>{let next:number;if(event.key==='ArrowRight')next=(product_index+1)%box_products.length;else if(event.key==='ArrowLeft')next=(product_index+box_products.length-1)%box_products.length;else if(event.key==='Home')next=0;else if(event.key==='End')next=box_products.length-1;else return;event.preventDefault();select_product(box_products[next].id);product_tabs.current?.querySelectorAll<HTMLButtonElement>('[role="tab"]')[next]?.focus();}}>{product.label}</button>)}
         </div>
-        <span className="experience-editorial__scroll">A little of {box_city.city},<br/>yours to discover.</span>
       </div>
       <p className="visually-hidden"role="status">{lid_open?`Box open. Selected: ${selected_product.label}.`:'Box closed. Lift the lid to explore.'}</p>
     </section>}
 
     <section className="city-discoveries"aria-labelledby="city-story-title">
-      <div><h2 id="city-story-title">A little of<br/><em>{box_city.city}.</em></h2><p>{box_city.line}</p><Link to={`/cities?city=${box_city.photo.file}`}>Explore the city collection ↗</Link></div>
+      <div><h2 id="city-story-title">A little of<br/><em>{box_city.city}.</em></h2><p>{box_city.line}</p><p className="city-discoveries__why">Marlowby brings the pleasure of finding somewhere new into everyday life: something to taste, something to keep, and a reason to keep exploring. Open the city code in your box to discover places, take on challenges and grow your collection.</p><Link to={`/cities?city=${box_city.photo.file}`}>Explore the city collection ↗</Link></div>
       <div className="city-discoveries__contents">{box_products.map(product=><details key={product.id}><summary>{product.label}<span aria-hidden="true">+</span></summary><div><img src={product.image}width="627"height="627"alt={product.label}loading="lazy"/><p>{product.detail}</p></div></details>)}</div>
     </section>
     <section className="experience-editorial__finale"id="experience-finale"><h2>Choose your box<br/><em>and we’ll pick the city.</em></h2><p className="experience-editorial__finale-line">A different U.S. city arrives each month.</p><Link className="editorial-button editorial-button--paper"to="/plans">Choose your plan ↗</Link><p className="editorial-note">Photo: <a href={box_city.photo.source}>{box_city.photo.author}</a> · <a href={box_city.photo.license.url}>{box_city.photo.license.name}</a> · Resized. AI-created sample artwork for the Marlowby student concept. Products are illustrative. <Link to="/credits">View credits</Link>.</p></section>

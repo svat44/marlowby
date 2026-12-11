@@ -42,7 +42,7 @@ export default function MissionsTab({ city, goals, onGo }: { city: CityState; go
           {city.missions.map((m, i) => (
             <li key={m.id}>
               <button type="button" className={`mission${m.done ? ' is-done' : ''}`} aria-pressed={m.done} disabled={busy === m.id} onClick={() => void toggle(m.id, i, m.title, !m.done)}>
-                <span className="mission__check" aria-hidden="true">{m.done && <IconCheck className="dicon" />}</span>
+                <span className="mission__check" aria-hidden="true"><IconCheck className="dicon" /></span>
                 <span className="mission__text">
                   <b>{m.title}</b>
                   <span>{m.detail}</span>

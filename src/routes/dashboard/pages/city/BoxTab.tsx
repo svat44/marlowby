@@ -64,7 +64,7 @@ export default function BoxTab({ city, onShowSpot }: { city: CityState; onShowSp
       <section className="facts" aria-labelledby="facts-title">
         <h2 id="facts-title" className="tabhead__title">Did you know</h2>
         <div className="facts__card">
-          <p className="facts__text" aria-live="polite">{g.facts[fact]}</p>
+          <p className="facts__text" aria-live="polite"><span key={fact} className="marlowby-state">{g.facts[fact]}</span></p>
           <div className="facts__nav">
             <span className="facts__count">{fact + 1} of {g.facts.length}</span>
             <button type="button" className="btn btn--sm btn--ghost" onClick={() => setFact((f) => (f + 1) % g.facts.length)}>Next fact</button>

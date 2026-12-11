@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState, type KeyboardEvent } from 'react'
 import { Link, useLocation, useNavigate, useParams, useSearchParams } from 'react-router-dom'
+import { BoxConfetti } from '../../../components/MarlowbyMotion'
 import { usePageTitle } from '../../../components/page/usePageTitle'
 import { useCollection, explored, type CityState } from '../collection'
 import { useDash } from '../ctx'
@@ -196,7 +197,7 @@ function Explorer({ city, name }: { city: CityState; name: string }) {
 function Reveal({ g, xp, onClose }: { g: Guide; xp: number; onClose: () => void }) {
   return (
     <Modal onClose={onClose} title={`${g.name} is open`} className="reveal" dark>
-      <div className="reveal__stage" aria-hidden="true">
+      <BoxConfetti/><div className="reveal__stage" aria-hidden="true">
         <div className="reveal__box">
           <span className="reveal__base" />
           <img className="reveal__photo" src={photo(g.slug, 480)} alt="" />
@@ -207,7 +208,7 @@ function Reveal({ g, xp, onClose }: { g: Guide; xp: number; onClose: () => void 
           <small>Opened {fmtDate(Date.now())}</small>
         </div>
       </div>
-      {xp > 0 && <p className="reveal__xp">+{xp} XP</p>}
+      {xp > 0 && <p className="reveal__xp"><span className="marlowby-number">+{xp} XP</span></p>}
       <p className="reveal__text">{g.intro}</p>
       <button type="button" className="btn btn--mustard reveal__go" data-autofocus onClick={onClose}>Start exploring</button>
     </Modal>

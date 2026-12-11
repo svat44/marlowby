@@ -106,6 +106,7 @@ rather than a hand-traced outline. The page credits it under the map.
 - Anthropic Claude Code: implementation, the Flask demo API in `backend/`, its tests, documentation and accessibility checks.
 - Google Stitch: one reference layout for the sign-in page (project "Marlowby Editorial Sign-In Page"). The final page in `src/routes/SignIn.tsx` was rebuilt in code and differs from the Stitch output (real brand imagery, motion, validation).
 - OpenAI image generation: the sample product art listed above. The turntable box frames in `public/media/turn/` were rendered locally with three.js.
+- OpenAI built-in image generation: `public/media/editorial/marlowby-signin.png`, a photorealistic concept image of the New Orleans subscription box, generated on 2026-12-11. Native output is 1448 × 1086, not 4K. See [the generation prompt](prompts/marlowby-signin-image.md). The separate Higgsfield 4K request was rejected for insufficient credits and produced no image.
 
 ## Fonts
 

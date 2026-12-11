@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react'
 import { Link, Navigate, useNavigate, useSearchParams } from 'react-router-dom'
 import { usePageTitle } from '../components/page/usePageTitle'
-import AuthBox from '../components/page/AuthBox'
+import { useKraftTheme } from '../components/page/useKraftTheme'
 import { useAuth } from '../lib/auth'
 import './SignIn.css'
 
@@ -24,6 +24,7 @@ const GoogleG = () => (
 
 export default function SignIn() {
   usePageTitle('Sign in')
+  useKraftTheme()
   const [params] = useSearchParams()
   const navigate = useNavigate()
   const { user, demoSignIn } = useAuth()
@@ -55,15 +56,15 @@ export default function SignIn() {
 
   return (
     <div className="auth">
-      <aside className="auth__stage" data-auth-stage>
+      <aside className="auth__stage">
         <p className="auth__voice">
-          <span className="auth__voice-line"><span>Welcome back</span></span>
-          <span className="auth__voice-line"><span>to your city.</span></span>
+          <span className="auth__voice-line">Small finds.</span>
+          <span className="auth__voice-line">Big stories.</span>
         </p>
         <div className="auth__box">
-          <AuthBox className="auth__canvas" />
+          <img className="auth__still" src="/media/editorial/marlowby-signin.png" width="1448" height="1086" alt="An open terracotta Marlowby box with chicory coffee, pecan pralines, hot sauce and a New Orleans guide, in warm sunlight." decoding="async" />
         </div>
-        <p className="auth__slogan">Explore Your City, One Box at a Time.</p>
+        <Link className="auth__slogan" to="/cities">Explore the cities ↗</Link>
       </aside>
 
       <section className="auth__panel" aria-labelledby="auth-title">

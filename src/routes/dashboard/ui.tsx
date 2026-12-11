@@ -36,7 +36,7 @@ export const IconRefresh = ({ className }: P) => (
   <svg className={className} viewBox="0 0 24 24" {...S}><path d="M20 11a8 8 0 1 0-2.3 5.7M20 4v7h-7" /></svg>
 )
 export const IconHeart = ({ className }: P) => (
-  <svg className={className} viewBox="0 0 24 24" {...S}><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z" /></svg>
+  <svg className={`marlowby-heart ${className ?? ''}`} viewBox="0 0 24 24" {...S}><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z" /></svg>
 )
 export const IconGamepad = ({ className }: P) => (
   <svg className={className} viewBox="0 0 24 24" {...S}><path d="M7 8h10a4 4 0 0 1 4 4v1.5a3.5 3.5 0 0 1-6.3 2.1L14 15h-4l-.7.6A3.5 3.5 0 0 1 3 13.5V12a4 4 0 0 1 4-4z" /><path d="M8 11v3M6.5 12.5h3" /><circle cx="15.5" cy="11.5" r=".8" fill="currentColor" /><circle cx="17.5" cy="13.5" r=".8" fill="currentColor" /></svg>

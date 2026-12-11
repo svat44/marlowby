@@ -78,7 +78,7 @@ export const IconClock = ({ className }: P) => (
   <Line className={className}><circle cx="12" cy="12" r="8.500" /><path d="M12 7.500V12l3 2" /></Line>
 )
 export const IconCheck = ({ className }: P) => (
-  <Line className={className}><path d="m5 12.500 4.500 4.500L19 7.500" /></Line>
+  <Line className={`marlowby-check ${className ?? ''}`}><path d="m5 12.500 4.500 4.500L19 7.500" /></Line>
 )
 export const IconBolt = ({ className }: P) => (
   <Line className={className}><path d="M13 3 5 13.500h6L10 21l8-10.500h-6z" /></Line>

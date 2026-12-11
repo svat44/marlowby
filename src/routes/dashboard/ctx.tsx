@@ -1,6 +1,7 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { PLANS, PLANS_NOTE, type Plan } from '../../data/plans'
+import { AnimatePresence, motion, useReducedMotion } from 'motion/react'
 import { IconCheck } from '../../components/Icons'
 import { Modal } from './ui'
 import { CodeForm } from './CodeForm'
@@ -33,6 +34,7 @@ const readMotion = () => {
 /** Shared dashboard state: toasts, the demo plan, the code dialog and the upgrade dialog. */
 export function DashProvider({ initialPlan, children }: { initialPlan: PlanId; children: (reduceMotion: boolean) => ReactNode }) {
   const navigate = useNavigate()
+  const systemReduced = useReducedMotion()
   const [plan, setPlan] = useState<PlanId>(initialPlan)
   const [upgrade, setUpgrade] = useState(false)
   const [code, setCode] = useState(false)
@@ -101,7 +103,7 @@ export function DashProvider({ initialPlan, children }: { initialPlan: PlanId; c
           </ul>
         </Modal>
       )}
-      <div className="dtoast-root" role="status" aria-live="polite">{message && <p className="dtoast"><IconCheck className="dicon" />{message}</p>}</div>
+      <div className="dtoast-root" role="status" aria-live="polite"><AnimatePresence initial={false}>{message && <motion.p key={message} className="dtoast" style={{animation:'none'}} initial={{opacity:0,transform:systemReduced||reduceMotion?'none':'translateY(12px)'}} animate={{opacity:1,transform:'translateY(0)'}} exit={{opacity:0,transform:systemReduced||reduceMotion?'none':'translateY(12px)'}} transition={{duration:systemReduced||reduceMotion?0:.25,ease:[.16,1,.3,1]}}><IconCheck className="dicon" />{message}</motion.p>}</AnimatePresence></div>
     </DashCtx.Provider>
   )
 }

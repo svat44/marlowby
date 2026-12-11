@@ -15,6 +15,7 @@ import PlayPage from './dashboard/pages/Play'
 import RewardsPage from './dashboard/pages/Rewards'
 import SettingsPage from './dashboard/pages/Settings'
 import './dashboard/app.css'
+import './dashboard/home-layout.css'
 
 type NavItem = { to: string; label: string; short?: string; Icon: ComponentType<{ className?: string }>; end?: boolean; tab?: boolean }
 const NAV: NavItem[] = [
@@ -47,7 +48,6 @@ function Account({ user }: { user: ApiUser }) {
   )
 }
 
-/** The dashboard always wears the Kraft and forest theme: paper ground, forest and mustard accents. */
 function useDashTheme() {
   useLayoutEffect(() => {
     const root = document.documentElement
@@ -56,7 +56,7 @@ function useDashTheme() {
     root.style.colorScheme = 'light'
     const meta = document.querySelector('meta[name="theme-color"]')
     const before = meta?.getAttribute('content')
-    meta?.setAttribute('content', '#f3ead8')
+    meta?.setAttribute('content', '#f7f8f6')
     return () => {
       root.classList.remove('theme-kraft', 'dash-theme')
       if (before) meta?.setAttribute('content', before)
@@ -77,14 +77,12 @@ function Shell({ user, reduce }: { user: ApiUser; reduce: boolean }) {
   const first = useRef(true)
 
   useEffect(() => { markToday() }, [])
-  // The in-app "Reduce motion" switch also has to reach dialogs, which render outside .app.
   useEffect(() => {
     const root = document.documentElement
     root.classList.toggle('dash-reduced', reduce)
     return () => root.classList.remove('dash-reduced')
   }, [reduce])
 
-  // A new page: back to the top, and move focus to its heading so screen readers hear where they are.
   useEffect(() => {
     if (first.current) { first.current = false; return }
     window.scrollTo({ top: 0, behavior: 'instant' as ScrollBehavior })

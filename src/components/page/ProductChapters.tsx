@@ -9,12 +9,10 @@ import './ProductChapters.css'
 
 /**
  * The second section. The first section already opened the box and revealed the city, so this one never
- * shows the carton again: it follows the box through its first week, one product per day, scrubbed by scroll.
+ * shows the carton again: it presents one product at a time, scrubbed by scroll.
  * If /media/showcase/marlowby-week.mp4 exists, it plays as a scroll-scrubbed backdrop.
  */
 const VIDEO_SRC = '/media/showcase/marlowby-week.mp4'
-const DAYS = [1, 3, 5, 7]
-const MOMENTS = ['Open it first', 'Share it at the table', 'Keep it close', 'Take it outside']
 const INTRO = 0.1
 
 export function ProductChapters({ city, items, Heading }: { city: PastBox; items: CityProduct[]; Heading: 'h1' | 'h2' }) {
@@ -58,7 +56,6 @@ export function ProductChapters({ city, items, Heading }: { city: PastBox; items
   const titleY = useTransform(p, [0, INTRO], ['0vh', phone ? '-6vh' : '-25vh'])
   const titleX = useTransform(p, [0, INTRO], ['0vw', phone ? '0vw' : '-24vw'])
   const titleOpacity = useTransform(p, [0, INTRO * 0.5, INTRO], [1, 1, phone ? 0 : 1])
-  const leadOpacity = useTransform(p, [0, INTRO * 0.6], [1, 0])
   const photoScale = useTransform(p, [0, 1], [1.15, 1])
   const photoX = useTransform(p, [0, 1], ['3%', '-3%'])
   const fill = useTransform(p, [INTRO, 1], [0, 1])
@@ -75,21 +72,18 @@ export function ProductChapters({ city, items, Heading }: { city: PastBox; items
 
         <motion.header className="chapters__title" style={{ scale: titleScale, y: titleY, x: titleX, opacity: titleOpacity }}>
           <Heading className="experience-title" id="experience-title">Meet your next <br /><em>obsession.</em></Heading>
-          <motion.p className="chapters__lead" style={{ opacity: leadOpacity }}>
-            Seven days, four small finds from {city.city}.
-          </motion.p>
         </motion.header>
 
         {items.map((it, i) => (
-          <Chapter key={it.id} it={it} i={i} n={items.length} p={p} start={INTRO + i * slot} slot={slot} active={active === i} city={city.city} Title={Heading === 'h1' ? 'h2' : 'h3'} />
+          <Chapter key={it.id} it={it} i={i} n={items.length} p={p} start={INTRO + i * slot} slot={slot} active={active === i} Title={Heading === 'h1' ? 'h2' : 'h3'} />
         ))}
 
-        <motion.nav className="chapters__week" style={{ opacity: chromeOpacity }} aria-label="Jump to a day">
+        <motion.nav className="chapters__week" style={{ opacity: chromeOpacity }} aria-label="Explore products">
           <ol>
             {items.map((it, i) => (
               <li key={it.id}>
                 <button type="button" className={i === active ? 'is-on' : i < active ? 'is-done' : undefined} aria-current={i === active ? 'step' : undefined} onClick={() => goTo(i)}>
-                  <b>Day {DAYS[i] ?? i + 1}</b><span>{it.label}</span>
+                  <span>{it.label}</span>
                 </button>
               </li>
             ))}
@@ -105,7 +99,7 @@ export function ProductChapters({ city, items, Heading }: { city: PastBox; items
   )
 }
 
-function Chapter({ it, i, n, p, start, slot, active, city, Title }: { it: CityProduct; i: number; n: number; p: MotionValue<number>; start: number; slot: number; active: boolean; city: string; Title: 'h2' | 'h3' }) {
+function Chapter({ it, i, n, p, start, slot, active, Title }: { it: CityProduct; i: number; n: number; p: MotionValue<number>; start: number; slot: number; active: boolean; Title: 'h2' | 'h3' }) {
   const last = i === n - 1
   const s = start, e = last ? 3 : start + slot
   const inEnd = s + slot * 0.28, outStart = last ? 2 : s + slot * 0.78
@@ -125,14 +119,8 @@ function Chapter({ it, i, n, p, start, slot, active, city, Title }: { it: CityPr
   // Copy and callouts.
   const copyOpacity = useTransform(p, [s + slot * 0.12, inEnd, outStart, e - slot * 0.05], [0, 1, 1, 0])
   const copyY = useTransform(p, [s + slot * 0.12, inEnd, outStart, e - slot * 0.05], [50, 0, 0, -40])
-  const line = useTransform(p, [inEnd - slot * 0.05, inEnd + slot * 0.18], [0, 1])
-  const tagOpacity = useTransform(p, [inEnd + slot * 0.08, inEnd + slot * 0.22, outStart, e - slot * 0.05], [0, 1, 1, 0])
-  const dayNum = useTransform(p, [s, inEnd], [i === 0 ? 0 : DAYS[i - 1] ?? i, DAYS[i] ?? i + 1])
-  const [day, setDay] = useState(0)
-  useMotionValueEvent(dayNum, 'change', (v) => setDay(Math.round(v)))
 
-  const [lead] = it.detail.split(/(?<=\.)\s/)
-  const tags = [`From ${city}`, MOMENTS[i] ?? 'One for later']
+  const [lead, ...story] = it.detail.split(/(?<=\.)\s/)
 
   return (
     <div className={`chapter${active ? ' is-active' : ''}`} aria-hidden={!active}>
@@ -140,19 +128,13 @@ function Chapter({ it, i, n, p, start, slot, active, city, Title }: { it: CityPr
 
       <motion.figure className="chapter__product" style={{ x, y, rotate: rot, scale, opacity }}>
         <img src={it.image} alt={active ? it.label : ''} width="627" height="627" />
-        <svg className="chapter__lines" viewBox="0 0 400 400" aria-hidden="true">
-          <motion.path d="M285 80 C 292 55, 296 30, 298 2" style={{ pathLength: line }} />
-          <motion.path d="M250 330 C 254 355, 257 372, 258 392" style={{ pathLength: line }} />
-        </svg>
-        {tags.map((t, k) => (
-          <motion.span key={t} className={`chapter__tag chapter__tag--${k}`} style={{ opacity: tagOpacity }}>{t}</motion.span>
-        ))}
       </motion.figure>
 
       <motion.article className="chapter__copy" style={{ opacity: copyOpacity, y: copyY }}>
-        <p className="chapter__day"><span>Day</span><b>{day}</b></p>
         <Title className="chapter__name"><em>{it.name}.</em></Title>
         <p className="chapter__lede">{lead}</p>
+        <p className="chapter__detail">{story.join(' ')}</p>
+        <p className="chapter__benefit">{it.benefit}</p>
       </motion.article>
     </div>
   )

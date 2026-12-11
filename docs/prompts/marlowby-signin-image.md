@@ -1,0 +1,12 @@
+# Marlowby sign-in image
+
+Generated 2026-12-11 using OpenAI built-in image generation. Installed asset: `public/media/editorial/marlowby-signin.png`. Verified native dimensions: 1448 × 1086. No upscaling or cropping was applied.
+
+A separate Higgsfield request for 4K, high quality, 4:3 WebP was quoted at 3.25 credits, but rejected because the account was out of credits. No 4K asset was produced.
+
+## Prompt
+
+Use case: product-mockup. Create a brand-new photorealistic commercial still-life photograph for the Marlowby city subscription box website sign-in page. Output at 4K resolution if supported, ideally 3840 x 2880 landscape 4:3, with exceptionally sharp real material detail. Not an illustration, not a CGI render.
+Scene: an inviting warm cream tabletop and seamless warm sand background, soft daylight from a large window on the left, gentle true contact shadows. A real terracotta-orange corrugated cardboard mailer box sits centrally in a three-quarter view, its attached hinged lid naturally open behind the contents (physically connected, no floating pieces). The front of the box is printed with the exact lowercase word "marlowby" in elegant warm ivory serif lettering, easily readable and correctly spelled. Tasteful forest-green and warm cream details complement the orange box.
+Contents: a forest-green matte paper bag of chicory coffee with a small cream label reading "CHICORY COFFEE"; a small clear glass bottle of red hot sauce with a cream label reading "HOT SAUCE"; an open small kraft tray of realistic pecan pralines, with crinkled ivory tissue paper; a folded cream city-guide card with a delicate line drawing of New Orleans balconies and the text "NEW ORLEANS". Two pralines and one postcard placed naturally just in front of the box. Everything grounded and packed plausibly, each object anatomically and physically accurate, no duplicates.
+Photography: editorial product photography, 50mm lens, f/8, controlled perspective, crisp cardboard fibers, paper folds, glass reflections and nut texture. Warm, approachable, curious, artisanal; not glossy luxury. The box and goods occupy 75% of the frame, with breathing room on all sides. Keep all products and the whole box visible. No people, no hands, no floating objects, no additional headline, no watermark, no illegible blocks of small text. This should look like a professionally photographed real subscription box, not a toy or a video-game model.

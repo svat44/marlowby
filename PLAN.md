@@ -4,7 +4,7 @@
 
 One continuous experience: choose a city, open a new world, reveal the city's goods and photography, explore the contents, then choose a plan.
 
-Keep the cream, ink, red-orange and cobalt palette; Bodoni Moda and Manrope typography; large scroll-driven animation; and the red carton. Use frosted rounded navigation and grouped controls instead of long dividers. Preserve keyboard access, readable contrast, mobile layouts and reduced-motion support.
+Home, Cities, Sign in and the dashboard use cream, forest green, Young Serif and Work Sans. Keep the large home scroll animation and the existing opening. The dashboard follows the supplied three-column reference, with the sign-in form styled to match. Supporting public pages retain their existing palette until separately revised. Preserve keyboard access, readable contrast, mobile layouts and reduced-motion support.
 
 ## Implemented
 
@@ -17,7 +17,7 @@ Keep the cream, ink, red-orange and cobalt palette; Bodoni Moda and Manrope typo
 
 ## Done: Flask backend integration
 
-Steps 1 to 8 below are built and tested (`backend/tests`, 13 passing). The React app signs in, registers, runs the mock checkout, gates `/dashboard` and talks to the API through `src/lib`. Remaining before release: production secrets and HTTPS, migrations, static hosting with the API behind it.
+The Flask endpoints and frontend API client are present. The current Sign in page intentionally opens a browser-local demo explorer; it does not validate credentials against Flask, and its Google button is a demo rather than OAuth. Registration/mock checkout and collection code retain their API integration. Before release, wire the sign-in form to the existing API login, remove the demo Google control or implement OAuth, and verify pending/active session routing end to end. Production secrets, HTTPS, migrations and hosting also remain.
 
 1. Set up Flask, Flask-Login, SQLAlchemy and SQLite in a separate backend directory.
 2. Add users with unique usernames/emails, hashed passwords and pending subscription status.
@@ -26,7 +26,7 @@ Steps 1 to 8 below are built and tested (`backend/tests`, 13 passing). The React
 5. Validate mock checkout fields, discard them, and activate the subscription. Never store real card data.
 6. Add cities, account-bound claim codes and user-city ownership with uniqueness constraints and atomic redemption.
 7. Add challenges and progress after authentication and claims work.
-8. Connect the React pages to the API and replace demo behavior.
+8. Finish connecting sign-in to the API and replace presentation-only demo behavior before release.
 
 ## First backend milestone
 
