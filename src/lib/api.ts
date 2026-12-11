@@ -10,7 +10,7 @@ export type ApiUser = {
 }
 
 export type DashboardChallenge = { id: number; title: string; detail: string; done: boolean }
-export type DashboardCity = { slug: string; name: string; tagline: string; challenges: DashboardChallenge[] }
+export type DashboardCity = { slug: string; name: string; tagline: string; claimedAt?: string | null; challenges: DashboardChallenge[] }
 export type Dashboard = { user: ApiUser; cities: DashboardCity[] }
 
 export class ApiError extends Error {

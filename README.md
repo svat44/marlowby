@@ -31,12 +31,14 @@ npm run preview
 - Cities: swipe the gallery and expand the selected city's packing list.
 - Experience: select products and use the corner text control to close or reopen the lid.
 - Supporting pages: plans, sample boxes, how it works, about, partners, checkout and credits.
-- Accounts (with the demo API running): create an account or sign in, try the mock checkout, then open the dashboard to claim a city with a demo code and tick off challenges.
+- Home: previews the kraft-and-forest theme (Young Serif, Work Sans); the other public pages keep the red carton for now.
+- Dashboard (sign in with any email; it's a local demo): enter a box code such as `BOSTON-DEMO` to open that city. Each city has an explorer with its box, a map of places to visit, missions, a quiz and a postcard to write. There's also a passport of stamps, levels and badges, settings, and four games: Taxi Flyer, Deep Dish Drop, Postcard Pairs and Pin Drop. The demo explorer keeps everything in the browser; accounts on the demo API keep their claimed cities on the server.
 - Floating frosted navigation, rounded controls, responsive layouts and reduced-motion alternatives.
 
 ## Project map
 
 - `src/routes/`: pages.
+- `src/routes/dashboard/`: the signed-in app: pages, city guides, games and its scoped styles.
 - `src/components/page/`: scroll story, carton, unboxing and shared page controls.
 - `src/components/references/`: adapted carousel and magnetic button components.
 - `src/data/`: sample cities, goods and plans.

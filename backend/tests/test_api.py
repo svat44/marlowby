@@ -89,6 +89,8 @@ def test_claim_code_unlocks_city_once(client):
     _active(client)
     r = client.post("/api/claims", {"code": " boston-demo "})
     assert r.status_code == 201 and r.get_json()["cities"][0]["slug"] == "boston"
+    claimed = r.get_json()["cities"][0]["claimedAt"]
+    assert claimed.endswith("+00:00")  # an ISO time in UTC, so the app can show when the city was opened
     again = client.post("/api/claims", {"code": "BOSTON-DEMO"})
     assert again.status_code == 409 and again.get_json()["error"] == "already_owned"
     assert client.post("/api/claims", {"code": "NOPE"}).status_code == 404

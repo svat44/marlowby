@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+from datetime import timezone
+
 from flask import Blueprint, jsonify
 from flask_login import current_user, login_required
 from sqlalchemy import update
@@ -29,10 +31,19 @@ def subscriber_required(view):
     return wrapper
 
 
+def _iso(moment):
+    """SQLite hands back naive datetimes; they were stored in UTC."""
+    if moment is None:
+        return None
+    if moment.tzinfo is None:
+        moment = moment.replace(tzinfo=timezone.utc)
+    return moment.isoformat()
+
+
 def _dashboard_payload():
     user_id = current_user.id
     owned = (
-        db.session.query(City)
+        db.session.query(City, UserCity.claimed_at)
         .join(UserCity, UserCity.city_id == City.id)
         .filter(UserCity.user_id == user_id)
         .order_by(UserCity.claimed_at, City.id)
@@ -44,11 +55,12 @@ def _dashboard_payload():
             "slug": c.slug,
             "name": c.name,
             "tagline": c.tagline,
+            "claimedAt": _iso(claimed_at),
             "challenges": [
                 {"id": ch.id, "title": ch.title, "detail": ch.detail, "done": ch.id in done} for ch in c.challenges
             ],
         }
-        for c in owned
+        for c, claimed_at in owned
     ]
     return {"user": user_json(current_user), "cities": cities}
 

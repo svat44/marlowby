@@ -29,7 +29,7 @@ Start the Vite dev server in the project root as well; it forwards `/api` here.
 | `POST /api/register` | CSRF | Creates a pending account and signs in |
 | `POST /api/login`, `/api/logout` | CSRF | Session cookie; login is rate-limited |
 | `POST /api/checkout` | sign-in | Validates the mock card, discards it, activates the plan |
-| `GET /api/dashboard` | active plan | Owned cities with challenges and progress (403 while pending) |
+| `GET /api/dashboard` | active plan | Owned cities with challenges, progress and `claimedAt` (ISO 8601, UTC) (403 while pending) |
 | `POST /api/claims` | active plan | Redeems a code once, atomically |
 | `PUT /api/progress/<id>` | active plan | Marks a challenge done or not done |
 | `GET /api/cities` | | The six sample cities |

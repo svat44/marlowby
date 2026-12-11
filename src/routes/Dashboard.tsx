@@ -1,169 +1,210 @@
-import { useEffect, useRef, useState, type ComponentType } from 'react'
-import { Link, Navigate, useNavigate } from 'react-router-dom'
+import { useEffect, useLayoutEffect, useRef, useState, type ComponentType } from 'react'
+import { Link, Navigate, NavLink, Route, Routes, useLocation, useNavigate } from 'react-router-dom'
 import type { ApiUser } from '../lib/api'
-import { usePageTitle } from '../components/page/usePageTitle'
 import { useAuth } from '../lib/auth'
-import { IconBox, IconClose, IconFlag, IconGift, IconHome, IconMap, IconMenu, IconPassport, IconSettings, IconSidebar, IconSignOut } from '../components/Icons'
-import { GoalCard, MonthCard, MysteryHeroCard, PassportCard, StreakCard, TriviaCard, XpCard } from './dashboard/cards'
-import { greeting, useNow } from './dashboard/data'
-import { useXp } from './dashboard/xp'
+import { IconBox, IconGift, IconHome, IconPassport, IconSettings, IconSidebar, IconSignOut } from '../components/Icons'
 import { DashProvider, useDash } from './dashboard/ctx'
-import MyBoxes from './dashboard/sections/MyBoxes'
-import Passport from './dashboard/sections/Passport'
-import Challenges from './dashboard/sections/Challenges'
-import Settings from './dashboard/sections/Settings'
-import Rewards from './dashboard/sections/Rewards'
-import Explore from './dashboard/sections/Explore'
-import './Dashboard.css'
-import './dashboard/sections.css'
+import { CollectionProvider, useCollection } from './dashboard/collection'
+import { levelTitle, markToday, selectAccount, useXp } from './dashboard/store'
+import { Bar, IconGamepad, IconKey, IconRefresh } from './dashboard/ui'
+import HomePage from './dashboard/pages/Home'
+import CitiesPage from './dashboard/pages/Cities'
+import CityPage from './dashboard/pages/CityPage'
+import PassportPage from './dashboard/pages/Passport'
+import PlayPage from './dashboard/pages/Play'
+import RewardsPage from './dashboard/pages/Rewards'
+import SettingsPage from './dashboard/pages/Settings'
+import './dashboard/app.css'
 
-type NavItem = { id: string; label: string; Icon: ComponentType<{ className?: string }>; blurb: string }
+type NavItem = { to: string; label: string; short?: string; Icon: ComponentType<{ className?: string }>; end?: boolean; tab?: boolean }
 const NAV: NavItem[] = [
-  { id: 'home', label: 'Home', Icon: IconHome, blurb: '' },
-  { id: 'boxes', label: 'My Boxes', Icon: IconBox, blurb: 'Every box you have opened, with its goods, stories and guide.' },
-  { id: 'passport', label: 'Cities / Passport', Icon: IconPassport, blurb: 'Your stamps, levels and the cities still waiting for you.' },
-  { id: 'map', label: 'Explore Map', Icon: IconMap, blurb: 'A map of each city’s finds, with the places behind them.' },
-  { id: 'challenges', label: 'Challenges', Icon: IconFlag, blurb: 'Weekly missions to take your box out into the city.' },
-  { id: 'rewards', label: 'Rewards', Icon: IconGift, blurb: 'Things you unlock by exploring.' },
-  { id: 'settings', label: 'Settings', Icon: IconSettings, blurb: 'Your profile, plan and delivery details.' },
+  { to: '/dashboard', label: 'Home', Icon: IconHome, end: true, tab: true },
+  { to: '/dashboard/cities', label: 'Cities', Icon: IconBox, tab: true },
+  { to: '/dashboard/play', label: 'Play', Icon: IconGamepad, tab: true },
+  { to: '/dashboard/passport', label: 'Passport', Icon: IconPassport, tab: true },
+  { to: '/dashboard/rewards', label: 'Rewards', Icon: IconGift, tab: true },
+  { to: '/dashboard/settings', label: 'Settings', Icon: IconSettings },
 ]
 
-const initials = (name: string) => name.split(/\s+/).map((w) => w[0]).join('').slice(0, 2).toUpperCase()
+const initials = (name: string) => name.split(/\s+/).filter(Boolean).map((w) => w[0]).join('').slice(0, 2).toUpperCase() || 'M'
 
 export default function Dashboard() {
-  usePageTitle('Dashboard')
   const { status, user } = useAuth()
-  if (status === 'loading') return <div className="app"><p className="app__loading" role="status">Opening your boxes…</p></div>
-  if (!user) return <Navigate to="/sign-in?next=%2Fdashboard" replace />
+  const location = useLocation()
+  useDashTheme()
+  if (status === 'loading') return <div className="app app--wait"><p className="app__wait" role="status">Opening your boxes…</p></div>
+  if (!user) return <Navigate to={`/sign-in?next=${encodeURIComponent(location.pathname + location.search)}`} replace />
   if (user.status !== 'active') return <Navigate to="/subscribe" replace />
-  return <DashProvider initialPlan={user.planId ?? 'explorer'}>{(reduce) => <Shell user={user} reduce={reduce} />}</DashProvider>
+  return <Account user={user} />
+}
+
+function Account({ user }: { user: ApiUser }) {
+  selectAccount(user.id === 0 ? `demo:${user.email}` : String(user.id))
+  return (
+    <CollectionProvider user={user}>
+      <DashProvider initialPlan={user.planId ?? 'explorer'}>{(reduce) => <Shell user={user} reduce={reduce} />}</DashProvider>
+    </CollectionProvider>
+  )
+}
+
+/** The dashboard always wears the Kraft and forest theme: paper ground, forest and mustard accents. */
+function useDashTheme() {
+  useLayoutEffect(() => {
+    const root = document.documentElement
+    root.classList.add('theme-kraft', 'dash-theme')
+    root.classList.remove('is-dark')
+    root.style.colorScheme = 'light'
+    const meta = document.querySelector('meta[name="theme-color"]')
+    const before = meta?.getAttribute('content')
+    meta?.setAttribute('content', '#f3ead8')
+    return () => {
+      root.classList.remove('theme-kraft', 'dash-theme')
+      if (before) meta?.setAttribute('content', before)
+    }
+  }, [])
 }
 
 function Shell({ user, reduce }: { user: ApiUser; reduce: boolean }) {
   const { signOut } = useAuth()
-  const { level } = useXp()
-  const { openUpgrade } = useDash()
+  const { level, into, next } = useXp()
+  const { openCode, toast } = useDash()
+  const coll = useCollection()
   const navigate = useNavigate()
-  const now = useNow(60_000)
-  const [section, setSection] = useState('home')
+  const { pathname } = useLocation()
   const [collapsed, setCollapsed] = useState(() => {
     try { return window.localStorage.getItem('marlowby:sidebar') === 'collapsed' } catch { return false }
   })
-  const [drawer, setDrawer] = useState(false)
-  const drawerButton = useRef<HTMLButtonElement>(null)
+  const first = useRef(true)
 
-  // The marketing nav is hidden here, so set the page theme it would have set.
+  useEffect(() => { markToday() }, [])
+  // The in-app "Reduce motion" switch also has to reach dialogs, which render outside .app.
   useEffect(() => {
-    document.documentElement.style.colorScheme = 'light'
-    document.documentElement.classList.remove('is-dark')
-    document.querySelector('meta[name="theme-color"]')?.setAttribute('content', '#f7eee1')
-  }, [])
+    const root = document.documentElement
+    root.classList.toggle('dash-reduced', reduce)
+    return () => root.classList.remove('dash-reduced')
+  }, [reduce])
 
+  // A new page: back to the top, and move focus to its heading so screen readers hear where they are.
   useEffect(() => {
-    if (!drawer) return
-    const close = (e: KeyboardEvent) => { if (e.key === 'Escape') { setDrawer(false); drawerButton.current?.focus() } }
-    window.addEventListener('keydown', close)
-    return () => window.removeEventListener('keydown', close)
-  }, [drawer])
+    if (first.current) { first.current = false; return }
+    window.scrollTo({ top: 0, behavior: 'instant' as ScrollBehavior })
+    document.querySelector<HTMLElement>('[data-page-heading]')?.focus({ preventScroll: true })
+  }, [pathname])
 
   const name = user.fullName ?? user.username
-  const first = name.split(' ')[0]
-  const current = NAV.find((n) => n.id === section) ?? NAV[0]
-
   function toggleCollapsed() {
     setCollapsed((c) => {
       try { window.localStorage.setItem('marlowby:sidebar', c ? 'open' : 'collapsed') } catch { /* ignore */ }
       return !c
     })
   }
-  function pick(id: string) {
-    setSection(id)
-    setDrawer(false)
-  }
   async function leave() {
     if (await signOut()) navigate('/', { replace: true })
+    else toast('Could not reach the server to sign out. Try again.')
   }
 
   return (
-    <div className={`app${collapsed ? ' is-collapsed' : ''}${drawer ? ' is-drawer-open' : ''}${reduce ? ' is-reduce-motion' : ''}`}>
-      <header className="app__topbar">
-        <button type="button" ref={drawerButton} className="dicon-btn" aria-label="Open menu" aria-expanded={drawer} aria-controls="app-sidebar" onClick={() => setDrawer(true)}><IconMenu className="dicon" /></button>
-        <Brand />
-      </header>
-
-      <div className="app__scrim" onClick={() => setDrawer(false)} aria-hidden="true" />
-
-      <aside id="app-sidebar" className="app__sidebar" aria-label="Dashboard">
-        <div className="app__sidebar-head">
+    <div className={`app${collapsed ? ' is-collapsed' : ''}`}>
+      <aside className="side" aria-label="Dashboard">
+        <div className="side__head">
           <Brand />
-          <button type="button" className="dicon-btn app__collapse" aria-label={collapsed ? 'Expand sidebar' : 'Collapse sidebar'} aria-pressed={collapsed} onClick={toggleCollapsed}><IconSidebar className="dicon" /></button>
-          <button type="button" className="dicon-btn app__drawer-close" aria-label="Close menu" onClick={() => setDrawer(false)}><IconClose className="dicon" /></button>
+          <button type="button" className="iconbtn side__collapse" aria-label={collapsed ? 'Expand sidebar' : 'Collapse sidebar'} aria-pressed={collapsed} onClick={toggleCollapsed}><IconSidebar className="dicon" /></button>
         </div>
-        <hr className="app__rule" />
-        <nav className="app__nav" aria-label="App sections">
+        <nav className="side__nav" aria-label="Sections">
           <ul>
-            {NAV.map(({ id, label, Icon }) => (
-              <li key={id}>
-                <button type="button" className={`app__link${id === section ? ' is-active' : ''}`} aria-current={id === section ? 'page' : undefined} title={collapsed ? label : undefined} onClick={() => pick(id)}>
+            {NAV.map(({ to, label, Icon, end }) => (
+              <li key={to}>
+                <NavLink to={to} end={end} className="side__link" title={collapsed ? label : undefined}>
                   <Icon className="dicon" />
-                  <span className="app__link-label">{label}</span>
-                </button>
+                  <span className="side__label">{label}</span>
+                </NavLink>
               </li>
             ))}
           </ul>
         </nav>
-        <div className="app__sidebar-foot">
-          <div className="app__user">
-            <span className="app__avatar" aria-hidden="true">{initials(name)}</span>
-            <div className="app__user-text">
+        <button type="button" className="btn btn--mustard side__code" onClick={openCode} title={collapsed ? 'Enter a box code' : undefined}>
+          <IconKey className="dicon" />
+          <span className="side__label">Enter a box code</span>
+        </button>
+        <div className="side__foot">
+          <Link to="/dashboard/rewards" className="side__user">
+            <span className="avatar" aria-hidden="true">{initials(name)}</span>
+            <span className="side__who">
               <strong>{name}</strong>
-              <span>Level {level}</span>
-            </div>
-            <button type="button" className="dicon-btn app__signout" aria-label="Sign out" title="Sign out" onClick={() => void leave()}><IconSignOut className="dicon" /></button>
-          </div>
-          <button type="button" className="dbtn dbtn--red app__upgrade" title={collapsed ? 'Upgrade' : undefined} onClick={openUpgrade}>
-            <span className="app__upgrade-icon" aria-hidden="true">↑</span>
-            <span className="app__link-label">Upgrade</span>
-          </button>
+              <span>Level {level} · {levelTitle(level)}</span>
+              <Bar value={into / next} label={`${into} of ${next} XP to level ${level + 1}`} />
+            </span>
+          </Link>
+          <button type="button" className="iconbtn side__signout" aria-label="Sign out" title="Sign out" onClick={() => void leave()}><IconSignOut className="dicon" /></button>
         </div>
       </aside>
 
-      <div className="app__main">
-        <div className="app__inner">
-          <header className="app__greeting">
-            <h1>{section === 'home' ? `${greeting(now)}, ${first}` : current.label}</h1>
-            <p className="app__date">{new Intl.DateTimeFormat('en-US', { weekday: 'long', month: 'long', day: 'numeric' }).format(now)}</p>
-            {section === 'home' && <p className="app__lede">A mystery box is on its way, and there is plenty to find first.</p>}
-          </header>
-
-          {section === 'home' && (
-            <div className="dgrid">
-              <XpCard />
-              <MysteryHeroCard onSeeBoxes={() => pick('boxes')} />
-              <StreakCard />
-              <GoalCard />
-              <MonthCard />
-              <TriviaCard />
-              <PassportCard onOpen={() => pick('passport')} />
-            </div>
-          )}
-          {section === 'boxes' && <MyBoxes />}
-          {section === 'passport' && <Passport name={name} />}
-          {section === 'map' && <Explore />}
-          {section === 'challenges' && <Challenges />}
-          {section === 'rewards' && <Rewards />}
-          {section === 'settings' && <Settings name={name} email={user.email} onSignOut={() => void leave()} />}
+      <header className="topbar">
+        <Brand />
+        <div className="topbar__end">
+          <button type="button" className="btn btn--mustard btn--sm" onClick={openCode}><IconKey className="dicon" />Code</button>
+          <NavLink to="/dashboard/settings" className="avatar avatar--link" aria-label="Settings">{initials(name)}</NavLink>
         </div>
+      </header>
+
+      <div className="app__main">
+        {coll.status === 'loading' ? (
+          <p className="app__wait" role="status">Opening your boxes…</p>
+        ) : coll.status === 'error' ? (
+          <div className="dcard app__error" role="alert">
+            <h1 className="phead__title">Your cities didn’t load</h1>
+            <p>{coll.error}</p>
+            <button type="button" className="btn btn--forest" onClick={coll.retry}><IconRefresh className="dicon" />Try again</button>
+          </div>
+        ) : (
+          <Routes>
+            <Route index element={<HomePage name={name} />} />
+            <Route path="cities" element={<CitiesPage />} />
+            <Route path="cities/:slug" element={<CityPage name={name} />} />
+            <Route path="passport" element={<PassportPage name={name} />} />
+            <Route path="play" element={<PlayPage />} />
+            <Route path="rewards" element={<RewardsPage />} />
+            <Route path="settings" element={<SettingsPage name={name} email={user.email} onSignOut={() => void leave()} />} />
+            <Route path="*" element={<Missing />} />
+          </Routes>
+        )}
       </div>
+
+      <nav className="tabbar" aria-label="Sections">
+        <ul>
+          {NAV.filter((n) => n.tab).map(({ to, label, Icon, end }) => (
+            <li key={to}>
+              <NavLink to={to} end={end} className="tabbar__link">
+                <Icon className="dicon" />
+                <span>{label}</span>
+              </NavLink>
+            </li>
+          ))}
+        </ul>
+      </nav>
     </div>
   )
 }
 
 function Brand() {
   return (
-    <Link to="/" className="app__brand" aria-label="Marlowby home" translate="no">
-      <span className="app__logo" aria-hidden="true">M</span>
-      <span className="app__wordmark">marlowby</span>
+    <Link to="/" className="brand" aria-label="Marlowby home" translate="no">
+      <span className="brand__mark" aria-hidden="true">m</span>
+      <span className="brand__word">marlowby</span>
     </Link>
+  )
+}
+
+function Missing() {
+  return (
+    <div className="dpage">
+      <header className="phead">
+        <div className="phead__text">
+          <h1 className="phead__title" tabIndex={-1} data-page-heading>Nothing here</h1>
+          <p className="phead__lede">That page isn’t part of the dashboard.</p>
+        </div>
+      </header>
+      <Link className="btn btn--forest" to="/dashboard">Back to Home</Link>
+    </div>
   )
 }

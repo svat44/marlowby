@@ -1,0 +1,72 @@
+/*
+ * Kraft and forest, with Young Serif and Work Sans: the theme on preview.
+ * The home page puts .theme-kraft on <html> while it is open, so the nav and footer change with it.
+ * Every other public page keeps the red-carton theme until this one is adopted.
+ *
+ * Contrast (WCAG): ink on paper 12.4:1, forest on paper 5.3:1, paper on forest 5.3:1, white on forest 6.3:1,
+ * mustard on night 7.4:1, ink on mustard 6.6:1. Mustard is never text on paper (1.9:1): accents only there.
+ */
+html.theme-kraft {
+  --editorial-paper: #f3ead8;
+  --editorial-ink: #1f2a22;
+  --editorial-night: #16201a;
+  --editorial-card: #fbf6ea;
+  --editorial-red: #2f6b4f;
+  --editorial-red-deep: #2f6b4f;
+  --editorial-blue: #1f4a37;
+  --editorial-rule: rgb(31 42 34 / .5);
+  --editorial-serif: "Young Serif", Georgia, serif;
+  --editorial-italic: "Young Serif", Georgia, serif;
+  --editorial-sans: "Work Sans Variable", "Work Sans", system-ui, sans-serif;
+  --on-night-muted: #cdd5c8;
+  --on-night-dim: #b3beb1;
+  --on-night-faint: #93a092;
+  --on-photo: #fbf4e4;
+  --accent-on-night: #d9a521;
+  --coral: #2f6b4f;
+  --coral-hover: #3d8463;
+  --coral-ink: #2f6b4f;
+  --ink-muted: #4a5a4e;
+  --cream-muted: #cdd5c8;
+  --cream-rgb: 243 234 216;
+  --ink-rgb: 31 42 34;
+  --scrim-rgb: 22 32 26;
+  --glass-light: rgb(243 234 216 / .84);
+  --glass-dark: rgb(22 32 26 / .86);
+  --glass-shadow: 0 8px 32px rgb(22 32 26 / .14), inset 0 1px 0 var(--glass-highlight);
+  --surface-light: rgb(31 42 34 / .06);
+  --surface-dark: rgb(243 234 216 / .08);
+  /* Young Serif has one weight and no italic: never let the browser fake either. */
+  font-synthesis: none;
+}
+
+/* On dark surfaces the accent turns mustard: forest on night is only 2.7:1. */
+.theme-kraft :is(.voyage__night, .voyage__middle, .chapters, .experience-editorial, .experience-direct, .journey-colophon, .footer, .editorial-nav--dark) {
+  --editorial-red: #d9a521;
+  --editorial-blue: #d9a521;
+}
+
+/* No italics in this theme: emphasis is carried by color instead. */
+html.theme-kraft * { font-style: normal; }
+.theme-kraft em { color: var(--editorial-red); }
+.theme-kraft .voyage__middle em { color: var(--accent-on-night); }
+
+/* Young Serif is wider and rounder than Bodoni, so the display sizes loosen a little. */
+.theme-kraft :is(.voyage__city-title, .voyage__middle em, .chapters__title .experience-title, .chapter__name, .chapter__day b, .experience-editorial__hero .experience-title, .experience-editorial__details h2, .experience-editorial__finale h2, .city-discoveries h2) {
+  letter-spacing: -0.02em;
+}
+.theme-kraft .voyage__city-title { font-size: clamp(56px, 15vw, 260px); }
+.theme-kraft .voyage__middle em { font-size: 11vw; }
+.theme-kraft .voyage__headline { font-weight: 700; letter-spacing: -0.04em; }
+.theme-kraft .voyage__progress { background: #d9a521; }
+.theme-kraft .voyage__stamp { background: #2f6b4f; }
+.theme-kraft .destination-picker select { font-size: 23px; }
+.theme-kraft .chapter__word { -webkit-text-stroke-color: rgb(243 234 216 / .75); }
+
+@media (max-width: 760px) {
+  .theme-kraft .voyage__city-title { font-size: 16vw; }
+  .theme-kraft .voyage__middle em { font-size: 16vw; }
+}
+
+/* The carton photo is red; for this preview a filter turns it kraft without new artwork. */
+.theme-kraft :is(.voyage__base, .voyage__lid) { filter: hue-rotate(22deg) saturate(.6) brightness(1.22); }
